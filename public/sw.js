@@ -10,8 +10,83 @@
 // for them OfflineQueue's own `online` listener + manual flush() is the
 // entire fallback path, so this worker doing nothing there is expected,
 // not a bug.
-const CACHE = 'cth-shell-v2';
-const PRECACHE = ['/', '/offline.html'];
+const CACHE = 'cth-shell-v3';
+// Only the static offline page is precached. '/' is NOT precached: the layout
+// renders the logged-in nav (account/log out) for authenticated users, so it is
+// cached at runtime only when the response carries the guest marker.
+const PRECACHE = ['/offline.html'];
+const MAX_RUNTIME_ENTRIES = 60;
+
+// Paths that must never be cached or intercepted (authenticated / stateful areas).
+const DENY_PREFIXES = [
+    '/admin', '/dashboard', '/exporter', '/account', '/messages', '/rfq', '/orders',
+    '/login', '/logout', '/register', '/forgot-password', '/reset-password', '/password',
+    '/email', '/security', '/settings', '/disputes', '/billing', '/payments',
+    '/api', '/livewire', '/inspector', '/logistics/shipments', '/order-documents',
+    '/documents', '/compliance-pack', '/certificates', '/demo', '/request-quote',
+];
+// Public pages that may be cached for offline reading (exact match or prefix + '/').
+const PUBLIC_PREFIXES = [
+    '/marketplace', '/companies', '/species', '/pricing', '/about', '/how-it-works',
+    '/contact', '/mobile-app', '/knowledge', '/insights', '/terms', '/privacy', '/cookies',
+    '/carbon-projects', '/made-in-cameroon', '/buy-cameroon-wood', '/verification',
+];
+
+function matchesPrefix(path, prefixes) {
+    return prefixes.some((p) => path === p || path.startsWith(p + '/'));
+}
+
+function isDeniedPath(path) {
+    return matchesPrefix(path, DENY_PREFIXES);
+}
+
+function isPublicPath(path) {
+    return path === '/' || matchesPrefix(path, PUBLIC_PREFIXES);
+}
+
+// Pure check on the response headers/status (no body access).
+function isCacheableResponse(resp) {
+    if (!resp || !resp.ok || resp.status !== 200 || resp.type !== 'basic') return false;
+    const cc = (resp.headers.get('Cache-Control') || '').toLowerCase();
+    if (cc.includes('private') || cc.includes('no-store')) return false;
+    // Set-Cookie is hidden from SW code (forbidden header): best-effort only; the guest marker check is the real guard.
+    if (resp.headers.has('Set-Cookie')) return false;
+    return true;
+}
+
+async function trimRuntimeCache(cache) {
+    const keys = await cache.keys();
+    const excess = keys.length - MAX_RUNTIME_ENTRIES;
+    for (let i = 0; i < excess; i++) {
+        await cache.delete(keys[i]); // oldest first (insertion order)
+    }
+}
+
+async function cacheNavigation(req, resp) {
+    if (!isCacheableResponse(resp)) return;
+    const ct = resp.headers.get('Content-Type') || '';
+    if (!ct.includes('text/html')) return;
+    const body = await resp.clone().text();
+    // Guest variant only: a logged-in render is personalised.
+    if (!body.includes('name="cth-auth" content="guest"')) return;
+    const cache = await caches.open(CACHE);
+    await cache.put(req, resp.clone());
+    await trimRuntimeCache(cache);
+}
+
+async function cacheAsset(req, resp) {
+    if (!isCacheableResponse(resp)) return;
+    const cache = await caches.open(CACHE);
+    await cache.put(req, resp);
+    await trimRuntimeCache(cache);
+}
+
+async function clearAllCaches() {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((k) => caches.delete(k)));
+    // Keep the offline fallback available after a logout.
+    try { const c = await caches.open(CACHE); await c.addAll(PRECACHE); } catch (e) {}
+}
 
 const QUEUE_DB_NAME = 'cth-offline-queue';
 const QUEUE_DB_VERSION = 1;
@@ -93,6 +168,11 @@ self.addEventListener('message', (event) => {
     if (event.data && event.data.type === 'FLUSH_QUEUE') {
         event.waitUntil(replayQueue());
     }
+    // Sent by the page on logout: drop every cached page so a later user on a
+    // shared device cannot be served the previous session's HTML offline.
+    if (event.data && (event.data === 'logout' || event.data.type === 'logout')) {
+        event.waitUntil(clearAllCaches());
+    }
 });
 
 self.addEventListener('install', (event) => {
@@ -114,19 +194,20 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(req.url);
     if (url.origin !== location.origin) return;
 
-    // Never intercept the authenticated panels.
-    if (url.pathname.startsWith('/admin') || url.pathname.startsWith('/dashboard')) return;
+    // Never intercept authenticated / stateful areas.
+    if (isDeniedPath(url.pathname)) return;
 
-    // Page navigations: network-first, fall back to a cached offline shell.
+    // Page navigations: network-first; only public guest pages are stored.
     if (req.mode === 'navigate') {
         event.respondWith(
             fetch(req)
                 .then((resp) => {
-                    const copy = resp.clone();
-                    caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+                    if (isPublicPath(url.pathname)) {
+                        event.waitUntil(cacheNavigation(req, resp.clone()).catch(() => {}));
+                    }
                     return resp;
                 })
-                .catch(() => caches.match(req).then((r) => r || caches.match('/offline.html')))
+                .catch(() => Promise.resolve(isPublicPath(url.pathname) ? caches.match(req) : null).then((r) => r || caches.match('/offline.html')))
         );
         return;
     }
@@ -135,8 +216,7 @@ self.addEventListener('fetch', (event) => {
     if (url.pathname.startsWith('/build/') || url.pathname.startsWith('/icons/') || url.pathname.includes('/fonts')) {
         event.respondWith(
             caches.match(req).then((cached) => cached || fetch(req).then((resp) => {
-                const copy = resp.clone();
-                caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+                event.waitUntil(cacheAsset(req, resp.clone()).catch(() => {}));
                 return resp;
             }))
         );

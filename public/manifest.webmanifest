@@ -1,17 +1,26 @@
 {
+    "id": "/",
     "name": "Cameroon Timber Hub",
     "short_name": "Timber Hub",
     "description": "Verified Cameroonian timber exporters, species and quotes.",
+    "lang": "en",
+    "dir": "ltr",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
-    "orientation": "portrait",
-    "background_color": "#1b3425",
-    "theme_color": "#1b3425",
+    "orientation": "any",
+    "background_color": "#FCFCF9",
+    "theme_color": "#07533D",
     "categories": ["business", "shopping"],
     "icons": [
         { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
         { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-        { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+        { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        { "name": "Marketplace", "short_name": "Marketplace", "url": "/marketplace" },
+        { "name": "Companies", "short_name": "Companies", "url": "/companies" },
+        { "name": "Request a quote", "short_name": "Quote", "url": "/request-quote" },
+        { "name": "Species guide", "short_name": "Species", "url": "/species" }
     ]
 }

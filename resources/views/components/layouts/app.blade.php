@@ -129,11 +129,14 @@
     <link rel="sitemap" type="application/xml" href="{{ url('/sitemap.xml') }}">
 
     <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#173526">
+    <meta name="theme-color" content="#07533D">
+    {{-- Guest marker: the service worker only caches a page when this is present, so a personalised (logged-in) page is never stored for offline use. --}}
+    @guest<meta name="cth-auth" content="guest">@endguest
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Timber Hub">
-    <link rel="apple-touch-icon" href="/brand/icon-256.png">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <link rel="icon" href="/brand/icon-96.png">
 
     @fonts
@@ -439,17 +442,22 @@
         {{ $slot }}
     </main>
 
-    {{-- Install-to-home-screen chip (PWA) --}}
-    <div x-data="{ installable: false }" @pwa-installable.window="installable = true"
+    {{-- Install-to-home-screen chip (PWA). Android/desktop: shown on beforeinstallprompt.
+         iOS Safari (never fires that event): shown as a manual hint. Dismissal is snoozed 14 days in app.js. --}}
+    <div x-data="{ installable: false, ios: false }"
+         @pwa-installable.window="installable = true"
+         @pwa-ios-hint.window="installable = true; ios = true"
+         @pwa-dismissed.window="installable = false"
          x-show="installable" x-cloak x-transition
          class="fixed inset-x-3 z-40 mx-auto max-w-sm rounded-2xl bg-forest-800 p-3 text-white shadow-xl lg:hidden"
          style="bottom: calc(5rem + env(safe-area-inset-bottom))">
         <div class="flex items-center gap-3">
             <img src="/brand/icon-96.png" alt="" class="h-9 w-9 shrink-0" width="96" height="94">
-            <p class="flex-1 text-sm">{{ __('messages.footer.install_app') }}</p>
-            <button @click="window.__installPwa && window.__installPwa(); installable = false"
+            <p class="flex-1 text-sm" x-show="!ios">{{ __('messages.footer.install_app') }}</p>
+            <p class="flex-1 text-sm" x-show="ios" x-cloak>{{ __('messages.footer.install_ios_hint') }}</p>
+            <button x-show="!ios" @click="window.__installPwa && window.__installPwa(); installable = false"
                     class="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-forest-800">{{ __('messages.footer.install') }}</button>
-            <button @click="installable = false" class="text-forest-200" aria-label="Dismiss">
+            <button @click="installable = false; window.__dismissInstall && window.__dismissInstall()" class="text-forest-200" aria-label="Dismiss">
                 <x-heroicon-m-x-mark class="h-5 w-5" />
             </button>
         </div>

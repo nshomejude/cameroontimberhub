@@ -11,19 +11,57 @@ if ('serviceWorker' in navigator) {
     });
 }
 
+// 1b. Logout: tell the service worker to drop every cached page so offline copies
+//     from this session are gone for the next user of a shared device.
+document.addEventListener('submit', (e) => {
+    const form = e.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    let path = '';
+    try { path = new URL(form.action, location.href).pathname; } catch (_) { return; }
+    if (path !== '/logout') return;
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage('logout');
+    }
+    if (window.caches) { caches.keys().then((ks) => ks.forEach((k) => caches.delete(k))).catch(() => {}); }
+}, true);
+
 // 2. Install-to-home-screen prompt.
+//    Dismissal is remembered for 14 days (localStorage; storage errors ignored).
+const INSTALL_SNOOZE_KEY = 'pwa-install-dismissed-at';
+const INSTALL_SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
+const installSnoozed = () => {
+    try {
+        const at = parseInt(localStorage.getItem(INSTALL_SNOOZE_KEY) || '', 10);
+        return Number.isFinite(at) && Date.now() - at < INSTALL_SNOOZE_MS;
+    } catch (_) { return false; }
+};
+window.__dismissInstall = () => {
+    try { localStorage.setItem(INSTALL_SNOOZE_KEY, String(Date.now())); } catch (_) {}
+};
+
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    window.dispatchEvent(new CustomEvent('pwa-installable'));
+    if (!installSnoozed()) window.dispatchEvent(new CustomEvent('pwa-installable'));
 });
 window.__installPwa = async () => {
     if (!deferredPrompt) return;
     deferredPrompt.prompt();
     await deferredPrompt.userChoice.catch(() => {});
     deferredPrompt = null;
+    window.__dismissInstall();
 };
+
+// iOS Safari never fires beforeinstallprompt: show a manual hint (not when already installed).
+(() => {
+    const ua = navigator.userAgent || '';
+    const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+    const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+    if (!isIos || !isSafari || standalone || installSnoozed()) return;
+    window.addEventListener('load', () => setTimeout(() => window.dispatchEvent(new CustomEvent('pwa-ios-hint')), 3000));
+})();
 
 // 3. SPA navigation: intercept internal <a> clicks and route through Livewire's
 //    navigate (instant, no full reload) when available.
@@ -59,7 +97,7 @@ document.addEventListener('livewire:navigated', () => {
     window.scrollTo({ top: 0 });
     // Keep the status-bar tint in sync after an SPA navigation re-renders <head>.
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', document.documentElement.classList.contains('dark') ? '#14130f' : '#1b3425');
+    if (meta) meta.setAttribute('content', document.documentElement.classList.contains('dark') ? '#14130f' : '#07533D');
 });
 
 // 5. Swipe from the left edge to go back (native gesture).
@@ -119,7 +157,7 @@ window.__toggleTheme = () => {
     root.classList.toggle('dark', dark);
     try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#14130f' : '#1b3425');
+    if (meta) meta.setAttribute('content', dark ? '#14130f' : '#07533D');
     window.dispatchEvent(new CustomEvent('theme-changed', { detail: { dark } }));
 };
 
@@ -128,5 +166,5 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e)
     try { if (localStorage.getItem('theme')) return; } catch (_) {}
     document.documentElement.classList.toggle('dark', e.matches);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', e.matches ? '#14130f' : '#1b3425');
+    if (meta) meta.setAttribute('content', e.matches ? '#14130f' : '#07533D');
 });
