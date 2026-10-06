@@ -173,7 +173,22 @@ Omitting `account_type` registers a buyer — existing clients need no update.
 | `POST /api/v1/auth/reset-password` | Revokes **all** tokens of the user (and a web reset does the same) — every device must sign in again. |
 | `POST /api/v1/auth/two-factor/enable` | When 2FA is already confirmed, `password` (current password) is **required**, otherwise `422` — re-enrolling would otherwise silently disable 2FA. `two-factor/confirm` is rate-limited (6/min). |
 
-`UserResource` now carries the RBAC fields every population needs:
+#### Profile photo (avatar)
+
+| | |
+|---|---|
+| `POST /api/v1/auth/me/avatar` | `multipart/form-data`, field `avatar`. jpg/png/webp only (real content type is checked, not the extension), max **5 MB**. The server centre-crops to a 512x512 square and re-encodes as JPEG (EXIF/metadata stripped), replacing and deleting any previous photo. Returns `{ "data": { …UserResource } }`. Throttled with `throttle:api-upload` (60/hour per user). |
+| `DELETE /api/v1/auth/me/avatar` | Removes the photo. Returns `{ "data": { …UserResource } }` with `avatar_url: null`. |
+
+Failures use the standard envelope: `422` with `error.details.avatar = ["..."]`, `401` when unauthenticated.
+
+`avatar_url` (additive) is an absolute URL, or `null` when no photo is set. It
+appears on `UserResource` (`/auth/me`, register/login payloads) and on user rows
+of `GET /follow/following` / `GET /follow/followers`. The URL changes on every
+upload (unguessable filename), so it is safe to cache aggressively.
+
+`UserResource` now carries the RBAC fields every population needs
+(plus `avatar_url`, omitted from the sketch below):
 
 ```json
 {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Account\StoreAvatar;
 use App\Actions\Auth\RegisterAccount;
 use App\Exceptions\Api\ApiException;
 use App\Http\Controllers\Controller;
@@ -10,6 +11,7 @@ use App\Http\Requests\Api\V1\ForgotPasswordRequest;
 use App\Http\Requests\Api\V1\LoginRequest;
 use App\Http\Requests\Api\V1\RegisterRequest;
 use App\Http\Requests\Api\V1\ResetPasswordRequest;
+use App\Http\Requests\Api\V1\UpdateAvatarRequest;
 use App\Http\Requests\Api\V1\UpdateMeRequest;
 use App\Http\Requests\Api\V1\UpdatePasswordRequest;
 use App\Http\Resources\Api\V1\UserResource;
@@ -148,6 +150,18 @@ class AuthController extends Controller
         $user->save();
 
         return new UserResource($user->fresh());
+    }
+
+    /** Uploads (or replaces) the caller's profile photo. */
+    public function updateAvatar(UpdateAvatarRequest $request, StoreAvatar $store): UserResource
+    {
+        return new UserResource($store($request->user(), $request->file('avatar')));
+    }
+
+    /** Removes the caller's profile photo. */
+    public function destroyAvatar(Request $request, StoreAvatar $store): UserResource
+    {
+        return new UserResource($store->remove($request->user()));
     }
 
     /**

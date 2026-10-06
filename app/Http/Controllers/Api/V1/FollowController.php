@@ -58,9 +58,8 @@ class FollowController extends Controller
     /**
      * Who the caller follows. Each row is shaped `{id, type, name, slug,
      * logo_url|avatar_url, followed_at}` — a company row carries `slug` +
-     * `logo_url`; a user row carries neither `slug` nor `avatar_url` (the
-     * `User` model has no avatar column, so that field is always `null`
-     * rather than an invented one).
+     * `logo_url`; a user row carries a null `slug` and `avatar_url` (absolute
+     * URL or `null`).
      */
     public function following(Request $request): JsonResponse
     {
@@ -133,7 +132,7 @@ class FollowController extends Controller
             'type' => 'user',
             'name' => $subject?->name,
             'slug' => null,
-            'avatar_url' => null,
+            'avatar_url' => $subject?->avatarUrl(),
             'followed_at' => $followedAt?->toIso8601String(),
         ];
     }

@@ -160,6 +160,10 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
             Route::post('logout', [AuthController::class, 'logout'])->name('logout');
             Route::get('me', [AuthController::class, 'me'])->name('me');
             Route::patch('me', [AuthController::class, 'updateMe'])->name('me.update');
+            Route::post('me/avatar', [AuthController::class, 'updateAvatar'])
+                ->middleware('throttle:api-upload')->name('me.avatar.update');
+            Route::delete('me/avatar', [AuthController::class, 'destroyAvatar'])
+                ->middleware('throttle:api-upload')->name('me.avatar.destroy');
             // In-app account deletion (App Store / Play requirement) — see
             // AccountDeletionController / Actions\Account\DeleteAccount.
             Route::delete('me', [\App\Http\Controllers\Api\V1\AccountDeletionController::class, 'destroy'])
