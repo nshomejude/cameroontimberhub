@@ -999,6 +999,97 @@ Web: `GET /account/delete` (route `account.delete`, confirmation page for
 settings pages to link to) and `POST /account/delete` (`password`, `confirm`)
 do the same through `App\Actions\Account\DeleteAccount`.
 
+### Staff admin — companies, documents, dashboard, moderation
+
+Mobile twin of the admin panel's work queues, all under `/api/v1/staff/*`.
+Every endpoint sits behind, in order: `auth:sanctum` (401 `unauthenticated`),
+`api.staff` (buyer/supplier tokens get **403 `staff_only`**),
+`api.staff.2fa` (staff without confirmed 2FA get **403
+`two_factor_enrollment_required`**), then a per-action permission check
+(**403 `permission_denied`**). Mutations use the `api-decision` throttle
+(10/min, 120/h per user). Business rules are the same services/actions the
+Filament resources call; every mutation writes the activity log with the staff
+user as causer.
+
+Common errors: `404` unknown id; `422 validation_failed` (`error.details.reason`
+etc.; `reason` is required, 10-500 chars where listed); `422
+invalid_transition` when the action is not legal from the record's current
+state (same source states the admin buttons are visible for).
+
+Paginated lists return `{data:[...], meta:{current_page,last_page,per_page,total}, links:{next,prev}}`;
+`?per_page=` (1-50, default 15).
+
+| Endpoint | Permission |
+|---|---|
+| `GET staff/dashboard` | per section, see below |
+| `GET staff/companies`, `GET staff/companies/{id}` | `companies.view` |
+| `POST staff/companies/{id}/approve` · `reject` · `return-to-draft` | `companies.manage` |
+| `POST staff/companies/{id}/suspend` · `reinstate` | `companies.suspend` |
+| `GET staff/documents`, `GET staff/documents/{id}/download`, `POST .../approve` · `reject` · `needs-correction` | `documents.review` |
+| `GET staff/moderation/inquiries`, `POST staff/moderation/inquiries/{id}/approve` · `reject` · `spam` | `inquiries.review` |
+| `GET staff/moderation/rfqs`, `POST staff/moderation/rfqs/{id}/approve` · `reject` · `spam` | `rfqs.triage` |
+| `GET staff/moderation/products`, `POST staff/moderation/products/{id}/publish` · `unpublish` | `products.manage` (or `agent-submissions.moderate` for agent-sourced products) |
+
+#### `GET /staff/dashboard`
+Response `{data:{pending_verifications, pending_documents, open_tickets,
+open_disputes, expiring_badges, rfqs_to_triage}}`. Each value is an integer, or
+**`null` when the caller lacks the permission for that section** (distinct from
+a real `0`): `pending_verifications` and `expiring_badges` need
+`companies.view`; `pending_documents` `documents.review`; `open_tickets`
+`support.manage`; `open_disputes` `disputes.manage`; `rfqs_to_triage`
+`rfqs.triage`. Definitions: open verification requests (pending + in review);
+pending documents; support tickets with status `open`; disputes not
+resolved/closed; active badges expiring within 30 days; e-mail-verified RFQs
+with status `new`.
+
+#### Companies
+- `GET /staff/companies?status=draft|pending|verified|suspended|rejected|archived&per_page=`
+  → rows `{id, legal_name, trade_name, status, region, needs_review, source, products_count, created_at}`.
+- `GET /staff/companies/{id}` → the same plus `slug, verified_at,
+  verification_stage` (polymorphic Verification stage or null), `documents:[{id,type,status,expiry}]`,
+  `badges:[{type,valid_until}]` (active badges).
+- `POST /staff/companies/{id}/approve` (no body) — only from `pending`.
+- `POST .../reject` `{reason}` — only from `pending`.
+- `POST .../return-to-draft` `{reason}` — only from `pending`.
+- `POST .../suspend` `{reason}` — only from `verified`. **Two-person control:
+  this only records a pending suspension request** (same as the admin
+  "Request suspension"); a different staff member approves it in the admin.
+  Returns **202** with `suspension_request:{id,status:"pending"}` and the company
+  still `verified`. A second request while one is pending is `422 invalid_transition`.
+- `POST .../reinstate` `{reason}` — only from `suspended`, back to `verified`.
+
+Mutations (except suspend) return `{message, data:<company detail>}`.
+
+#### Documents
+- `GET /staff/documents?status=pending` (default `pending`; also
+  `approved|rejected|needs_correction`) → `{id, company_id, company, type,
+  status, expiry, original_filename, mime_type, file_size, rejection_reason, uploaded_at}`, oldest first.
+- `GET /staff/documents/{id}/download` — streams the file and records the
+  access in `document_access_logs` via `DocumentService`. **404
+  `document_file_missing`** if the file is gone from storage (no access logged).
+- `POST .../approve` `{expiry_date?}` — required (`422`, `details.expiry_date`)
+  for document types that require an expiry and have none.
+- `POST .../reject` `{reason}`; `POST .../needs-correction` `{reason}` (the
+  reason is the correction instructions shown to the supplier).
+
+All three only from `pending`; they return `{message, data:<document>}`.
+
+#### Moderation
+- `GET /staff/moderation/{products|inquiries|rfqs}?status=&per_page=` — status
+  is `draft|active|archived` for products, `new|in_review|approved|rejected|spam|closed`
+  for inquiries/rfqs. Rows: products `{id,name,company_id,company,species,product_type,status,needs_review,source,created_at}`;
+  inquiries `{id,company_id,company,buyer_name,buyer_email,message(300 chars),email_verified,status,created_at}`;
+  rfqs `{id,reference_code,buyer_name,buyer_company,buyer_country_code,type,requested,status,spam_score,is_spam,email_verified,created_at}`.
+- `POST /staff/moderation/{inquiries|rfqs}/{id}/approve` · `spam` (no body),
+  `reject` `{reason}` — `InquiryTriageService` / `RfqTriageService` transitions
+  (RFQ approve also auto-routes, as in the admin; the response adds `auto_routed_to`).
+- `POST /staff/moderation/products/{id}/publish` — draft → active through
+  `ProductPublishingRules` (same gate as the supplier API: `409
+  company_cannot_publish` for suspended/rejected/archived companies; `422` field
+  errors for the listing-quality minimum) and `PublishProductCommand`; clears `needs_review`.
+  `POST .../unpublish` — active → draft. The admin has no product "reject" flow,
+  so none is exposed.
+
 ### Released-app compatibility notes
 
 - **Supplier orders without a conversation**: `GET /supplier/orders/{ref}`
@@ -1087,6 +1178,7 @@ The per-resource sections above go deep on the original surface. This map lists 
 | Favorites and follows | `favorites` (GET/POST/DELETE), `follow` (POST/DELETE), `following`, `followers`, `supply-chain/relationships` | auth |
 | Referrals | `referrals`, `referrals/me`, `referrals/earnings` | auth |
 | Support | `support/tickets` (list/create), `{reference}`, `{reference}/reply`; staff mirror `staff/support/tickets` (list, show, reply) | auth / staff |
+| Staff admin | `staff/dashboard`, `staff/companies` (+ `{id}`, `approve`, `reject`, `return-to-draft`, `suspend`, `reinstate`), `staff/documents` (+ `{id}/download`, `approve`, `reject`, `needs-correction`), `staff/moderation/{products,inquiries,rfqs}` (+ `{id}/approve`, `reject`, `spam`, `publish`, `unpublish`) | staff + 2FA + permission |
 | Messaging | see the Messaging section | auth |
 | Transformation requests | `transformation/requests` + `{reference}` and `accept`, `decline`, `quote`, `start`, `complete`, `accept-quote`, `decline-quote`, `cancel` | auth |
 | Buyer: RFQs, quotes, orders | `rfqs` (+ `{reference}`, `quotes`, `cancel`, `resend-verification`), `quotes/{reference}` (+ `accept`, `decline`), `orders` (+ shipments, trade-assurance, disputes, documents, reorder, review), `disputes`, `receipts` | buyer |
