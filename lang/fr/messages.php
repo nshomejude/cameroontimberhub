@@ -404,6 +404,7 @@ return [
     ],
 
     'marketplace' => [
+        'no_image' => 'Photo bientôt disponible',
         'meta_title' => 'Marché du bois — produits de bois dur camerounais',
         'meta_description' => 'Parcourez le bois scié, les grumes, le placage, les parquets et les lames de terrasse proposés par des exportateurs camerounais vérifiés. Filtrez par type de produit, essence et région, puis demandez un devis.',
         'browse_categories' => 'Parcourir les catégories',

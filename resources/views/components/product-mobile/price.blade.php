@@ -8,8 +8,8 @@
 <section class="mx-4 mt-5 rounded-2xl bg-forest-50 px-4 py-4" aria-labelledby="m-price-heading">
     <h2 id="m-price-heading" class="sr-only">Price and minimum order</h2>
 
-    <div class="flex items-stretch gap-4">
-        <div class="min-w-0 flex-1">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-stretch">
+        <div class="min-w-0 sm:flex-1">
             <p class="text-[1.125rem] text-ink-soft">Price (FOB)</p>
 
             @if ($product->price_amount !== null)
@@ -36,11 +36,11 @@
         </div>
 
         @if ($moq)
-            <div class="flex min-w-0 flex-1 items-start gap-2.5 border-l border-forest-200 pl-4">
+            <div class="flex min-w-0 items-start gap-2.5 border-t border-forest-200 pt-4 sm:flex-1 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
                 <x-heroicon-o-cube class="mt-0.5 h-7 w-7 shrink-0 text-forest-700" aria-hidden="true" />
                 <div class="min-w-0">
                     <p class="text-[1.0625rem] leading-tight text-ink-soft">Minimum Order Quantity</p>
-                    <p class="mt-1 text-[1.25rem] font-bold leading-none text-ink">{{ $moq }}</p>
+                    <p class="mt-1 break-words text-[1.25rem] font-bold leading-tight text-ink">{{ $moq }}</p>
                 </div>
             </div>
         @endif

@@ -387,3 +387,16 @@ it('renders the supplier stat strip from real counts, never rounded marketing nu
     $strip = str($html)->after('m-supplier-heading')->before('m-details-heading')->value();
     expect($strip)->toContain('>3</dd>')->toContain('>18</dd>');
 });
+
+it('renders responsive-safe mobile markup: action bar, placeholder, wrapping-safe chips', function () {
+    $product = Product::factory()->active()->for(visibleSupplier())->create(['name' => 'Responsive Ayous Sawn Timber']);
+
+    $html = $this->get(route('products.show', $product->slug))->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('data-product-action-bar')
+        ->toContain('data-image-placeholder')
+        ->toContain(__('messages.marketplace.no_image'))
+        ->toContain('data-product-mobile')
+        ->toContain('pb-24 lg:pb-0');
+});
