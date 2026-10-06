@@ -120,6 +120,12 @@ class DashboardController extends Controller
                         ->all(),
                 ],
                 'value_trend' => $this->dashboard->valueTrend($user),
+                // One entry per currency, awarded order value since 1 January
+                // (cancelled orders excluded). `amount` is a decimal string.
+                'awarded_value_this_year' => collect($this->dashboard->awardedValueThisYear($user))
+                    ->map(fn (array $row) => ['amount' => $row['total'], 'currency' => $row['currency']])
+                    ->values()
+                    ->all(),
                 'activity' => $activity,
             ],
         ];

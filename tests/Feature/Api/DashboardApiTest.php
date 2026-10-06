@@ -90,6 +90,35 @@ it('returns the buyer dashboard feed with no web urls', function () {
     }
 });
 
+it('reports awarded value this year per currency in the buyer dashboard', function () {
+    $buyer = User::factory()->create();
+    dashboardOrder($buyer);
+
+    $rows = $this->actingAs($buyer, 'sanctum')
+        ->getJson('/api/v1/dashboard')
+        ->assertOk()
+        ->json('data.awarded_value_this_year');
+
+    expect($rows)->not->toBeEmpty();
+
+    foreach ($rows as $row) {
+        expect($row)->toHaveKeys(['amount', 'currency'])
+            ->and($row['currency'])->toBeString()
+            ->and((float) $row['amount'])->toBeGreaterThan(0);
+    }
+
+    expect(collect($rows)->pluck('currency')->unique()->count())->toBe(count($rows));
+});
+
+it('returns an empty awarded value list for a buyer with no orders', function () {
+    $buyer = User::factory()->create();
+
+    $this->actingAs($buyer, 'sanctum')
+        ->getJson('/api/v1/dashboard')
+        ->assertOk()
+        ->assertJsonPath('data.awarded_value_this_year', []);
+});
+
 it('returns an empty-state dashboard without throwing', function () {
     $buyer = User::factory()->create();
 
