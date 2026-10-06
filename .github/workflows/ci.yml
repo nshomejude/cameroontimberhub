@@ -11,8 +11,15 @@ concurrency:
 
 jobs:
   test:
+    name: Test (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # 8.3 is the PRODUCTION version and must pass (mark it required in
+        # branch protection). 8.4 guards forward compatibility.
+        php: ['8.3', '8.4']
 
     services:
       postgres:
@@ -50,10 +57,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up PHP 8.4
+      - name: Set up PHP ${{ matrix.php }}
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: ${{ matrix.php }}
           extensions: mbstring, pdo, pdo_pgsql, pgsql, redis, intl, bcmath, gd, zip, exif, pcntl
           coverage: none
           tools: composer:v2
@@ -76,6 +83,10 @@ jobs:
 
       - name: Install PHP dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Platform requirements (fail if a locked package needs newer PHP)
+        if: matrix.php == '8.3'
+        run: composer check-platform-reqs --no-dev
 
       - name: Install JS dependencies
         run: npm ci
