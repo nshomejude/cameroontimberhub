@@ -10,8 +10,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -33,13 +31,12 @@ class AccountDeletionController extends Controller
         $request->validate([
             'password' => ['required', 'string'],
             'confirm' => ['accepted'],
+            'code' => ['nullable', 'string'],
         ]);
 
         $user = $request->user();
 
-        if (! Hash::check((string) $request->input('password'), (string) $user->password)) {
-            throw ValidationException::withMessages(['password' => __('The provided password does not match your current password.')]);
-        }
+        $deleteAccount->assertReauthenticated($user, $request->input('password'), $request->input('code'));
 
         try {
             $deleteAccount($user);
