@@ -104,7 +104,7 @@ class DemoLoginSeeder extends Seeder
     /** The dedicated demo company the `carbon_developer` persona owns. */
     private const CARBON_DEVELOPER_COMPANY = 'Dja Forest Carbon Sarl';
 
-    /** `carbon_buyer`: a buyer-side organisation (no dedicated carbon-buyer org type exists). */
+    /** Legacy demo company the `carbon_buyer` persona used to be a member of; the seeder now detaches it. */
     private const CARBON_BUYER_COMPANY = 'Equator Carbon Offsets Ltd';
 
     /** `non_trading`: a non-trading organisation (training provider, the closest valid OrganisationType). */
@@ -133,7 +133,7 @@ class DemoLoginSeeder extends Seeder
         $this->wireArtisan($artisan);
         $this->wireRetailer($retailer);
         $this->wireCarbonDeveloper($carbonDeveloper);
-        $this->wireOrgPersona($this->persona('carbon_buyer'), self::CARBON_BUYER_COMPANY, 'Equator Carbon Offsets', OrganisationType::Buyer, 'Douala', 'Littoral', 'offsets@equatorcarbon.example', 'Equator Carbon Offsets buys verified forest carbon credits to offset corporate emissions.');
+        $this->wireCarbonBuyer($this->persona('carbon_buyer'));
         $this->wireOrgPersona($this->persona('non_trading'), self::NON_TRADING_COMPANY, 'Cameroon Timber Academy', OrganisationType::TrainingProvider, 'Yaoundé', 'Centre', 'info@timberacademy.example', 'Cameroon Timber Academy trains sawmill and forestry workers and does not trade timber.');
 
         $this->seedNotifications($buyer, $supplier, $logistics);
@@ -1199,6 +1199,29 @@ class DemoLoginSeeder extends Seeder
         }
 
         $this->attachPrimary($user, $company);
+    }
+
+    /**
+     * carbon_buyer is a pure-demand account (RegisterAccount: no company), so
+     * it must read as a buyer-side account in /auth/me and /dashboard: the
+     * carbon_buyer + uyer spatie roles and NO company_user membership. An
+     * earlier version of this seeder attached it to a uyer-type company, which
+     * made it a seller (role=supplier) in the mobile app; re-running detaches it.
+     * The orphaned demo company is left in place (harmless, idempotent).
+     */
+    private function wireCarbonBuyer(User $user): void
+    {
+        $company = Company::query()->where('slug', Str::slug(self::CARBON_BUYER_COMPANY))->first();
+
+        if ($company !== null) {
+            $user->companies()->detach($company->getKey());
+        }
+
+        foreach (['carbon_buyer', 'buyer'] as $role) {
+            if (Role::query()->where('name', $role)->where('guard_name', 'web')->exists()) {
+                $user->assignRole($role);
+            }
+        }
     }
 
     private function attachPrimary(User $user, Company $company): void

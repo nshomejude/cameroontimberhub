@@ -95,7 +95,6 @@ it('gives each new persona\'s company the correct organisation type', function (
 })->with([
     ['processor', 'processor'],
     ['carbon_developer', 'carbon_developer'],
-    ['carbon_buyer', 'buyer'],
     ['non_trading', 'training_provider'],
 ]);
 
@@ -160,4 +159,30 @@ it('does not duplicate personas, companies or seeded RFQ/order when seeded twice
     expect(Company::count())->toBe($companyCount)
         ->and(Rfq::count())->toBe($rfqCount)
         ->and(Vehicle::count())->toBe($vehicleCount);
+});
+
+it('gives the carbon_buyer persona a buyer-side carbon_buyer account with no seller company', function () {
+    $token = $this->postJson('/api/v1/auth/demo-login/carbon_buyer')->assertOk()->json('data.token');
+
+    $me = $this->withToken($token)->getJson('/api/v1/auth/me')->assertOk();
+
+    expect($me->json('data.account_type'))->toBe('carbon_buyer')
+        ->and($me->json('data.role'))->toBe('buyer')
+        ->and($me->json('data.company'))->toBeNull();
+
+    $dash = $this->withToken($token)->getJson('/api/v1/dashboard')->assertOk();
+    expect($dash->json('data.account_type'))->toBe('carbon_buyer')
+        ->and($dash->json('data.company'))->toBeNull();
+});
+
+it('detaches a carbon_buyer persona that an older seed attached to a company, idempotently', function () {
+    $user = \App\Models\User::where('email', config('demo.personas.carbon_buyer.email'))->firstOrFail();
+    $company = Company::factory()->create(['slug' => 'equator-carbon-offsets-ltd']);
+    $user->companies()->attach($company, ['role' => 'owner', 'is_primary' => true]);
+
+    $this->seed(DemoLoginSeeder::class);
+    $this->seed(DemoLoginSeeder::class);
+
+    expect($user->companies()->count())->toBe(0)
+        ->and($user->fresh()->hasRole('carbon_buyer'))->toBeTrue();
 });
