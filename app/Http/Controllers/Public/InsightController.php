@@ -213,6 +213,18 @@ class InsightController extends Controller
         ];
     }
 
+    /** Inline Organization (name, url, logo) for Article author/publisher. */
+    private function organisationNode(): array
+    {
+        return [
+            '@type' => 'Organization',
+            '@id' => url('/#organization'),
+            'name' => config('app.name'),
+            'url' => url('/'),
+            'logo' => ['@type' => 'ImageObject', 'url' => url('/brand/logo-600.png'), 'width' => 600, 'height' => 200],
+        ];
+    }
+
     /**
      * Article + FAQPage graph.
      *
@@ -242,12 +254,12 @@ class InsightController extends Controller
             'wordCount' => str_word_count(strip_tags((string) $article->body)) ?: null,
             'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $article->url()],
             'isPartOf' => ['@id' => url('/#website')],
-            'publisher' => ['@id' => url('/#organization')],
+            'publisher' => $this->organisationNode(),
             // E-E-A-T: the organisation authors by default. A Person is only
             // claimed when a real name has actually been recorded.
             'author' => $article->hasNamedAuthor()
                 ? array_filter(['@type' => 'Person', 'name' => $article->author_name, 'jobTitle' => $article->author_role])
-                : ['@id' => url('/#organization')],
+                : $this->organisationNode(),
         ], fn ($v): bool => $v !== null && $v !== []);
 
         if ($faqs = $article->faqPairs()) {

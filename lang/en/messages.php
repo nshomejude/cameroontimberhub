@@ -399,7 +399,7 @@ return [
     ],
 
     'marketplace' => [
-        'meta_title' => 'Timber Marketplace — Cameroon hardwood products',
+        'meta_title' => 'Cameroon Timber Marketplace: Sawn Timber, Logs, Veneer | Cameroon Timber Hub',
         'meta_description' => 'Browse sawn timber, logs, veneer, flooring and decking listed by verified Cameroon exporters. Filter by product type, species and supplier region, then request a quote.',
         'browse_categories' => 'Browse Categories',
         'breadcrumb_home' => 'Home',

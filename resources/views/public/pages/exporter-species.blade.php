@@ -1,6 +1,7 @@
 <x-layouts.app
-    :title="$species->common_name . ' exporters from Cameroon — verified suppliers'"
-    :description="'Find verified Cameroon ' . $species->common_name . ' timber exporters. ' . ($species->meta_description ?: 'Connect directly with PEFC/FSC-tracked suppliers and request a quote.')"
+    :title="$species->common_name . ' Exporters from Cameroon'"
+    :description="'Find verified Cameroon ' . $species->common_name . ' timber exporters. ' . ($species->meta_description ?: 'Connect directly with verified suppliers and request a quote.')"
+    :breadcrumbs="$breadcrumbs"
     :schema="$schema">
 
     <section class="relative overflow-hidden border-b border-sand-200 dark:border-[#2c2a24] bg-gradient-to-br from-forest-800 to-forest-950 text-sand-100">

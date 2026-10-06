@@ -62,12 +62,12 @@ it('serves a working locale switcher that flips <html lang>', function () {
         ->assertSee(route('locale.set', 'fr'), false);
 });
 
-it('emits hreflang alternates for en and fr on the canonical URL', function () {
+it('emits a single self-referencing en hreflang plus x-default, with no fr duplicate', function () {
     $html = $this->get('/')->getContent();
 
     expect($html)->toContain('hreflang="en"')
-        ->toContain('hreflang="fr"')
-        ->toContain('hreflang="x-default"');
+        ->toContain('hreflang="x-default"')
+        ->not->toContain('hreflang="fr"');
 });
 
 it('actually translates a known heading per locale', function () {

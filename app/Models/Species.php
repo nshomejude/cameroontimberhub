@@ -117,7 +117,23 @@ class Species extends Model
     protected function metaDescription(): Attribute
     {
         return Attribute::make(
-            get: fn (?string $value) => $value === null ? null : static::wordSafeExcerpt($value, self::META_DESCRIPTION_LIMIT),
+            get: function (?string $value) {
+                if ($value === null) {
+                    return null;
+                }
+
+                // Legacy rows were stored with a trailing literal "..." - drop it
+                // and end on the last whole sentence when there is one.
+                if (preg_match('/(\.{3}|…)\s*$/u', $value)) {
+                    $value = rtrim(preg_replace('/(\.{3}|…)\s*$/u', '', $value), " ,;:-");
+                    if (! preg_match('/[.!?]$/u', $value) && preg_match('/^(.*[.!?])\s/su', $value, $m)
+                        && mb_strlen($m[1]) >= (int) (mb_strlen($value) * 0.4)) {
+                        $value = $m[1];
+                    }
+                }
+
+                return static::wordSafeExcerpt($value, self::META_DESCRIPTION_LIMIT);
+            },
         );
     }
 
@@ -136,13 +152,21 @@ class Species extends Model
         }
 
         $truncated = mb_substr($text, 0, $limit);
+
+        // Prefer ending on a whole sentence when one lands in the back half of
+        // the window; otherwise fall back to the last whole word. Never append
+        // a literal "..." (it reads as an unfinished snippet in search results).
+        if (preg_match('/^(.*[.!?])(?:\s|$)/su', $truncated, $m) && mb_strlen($m[1]) >= (int) ($limit * 0.5)) {
+            return $m[1];
+        }
+
         $lastSpace = mb_strrpos($truncated, ' ');
 
         if ($lastSpace !== false) {
             $truncated = mb_substr($truncated, 0, $lastSpace);
         }
 
-        return rtrim($truncated, " \t\n\r\0\x0B.,;:").'...';
+        return rtrim($truncated, " \t\n\r\0\x0B,;:-");
     }
 
     /** "450–650 kg/m³", or null when no density is recorded. */

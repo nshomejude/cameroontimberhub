@@ -1,7 +1,8 @@
 <x-layouts.app
     :title="$page->title"
     :description="$page->meta_description"
-    :canonical="$page->canonical_url">
+    :breadcrumbs="$breadcrumbs ?? null"
+    :schema="$schema ?? null">
 
     {{-- Hero --}}
     <section class="relative overflow-hidden border-b border-sand-200 dark:border-[#2c2a24] bg-gradient-to-b from-forest-50 dark:from-forest-950 to-sand-50 dark:to-[#14130f]">

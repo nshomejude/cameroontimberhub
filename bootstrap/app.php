@@ -78,6 +78,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // re-asserts the nginx X-* set in-app, adds HSTS (HTTPS only),
             // Content-Security-Policy-Report-Only and Permissions-Policy.
             SecurityHeaders::class,
+            \App\Http\Middleware\NoindexPrivatePages::class,
         ]);
 
         // CSP violation reports are token-less browser beacons — exempt the

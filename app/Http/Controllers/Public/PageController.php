@@ -29,6 +29,24 @@ class PageController extends Controller
                 ->orderByDesc('is_featured')
                 ->orderByDesc('verified_at')
                 ->paginate(12);
+
+            $data['breadcrumbs'] = [
+                ['label' => 'Home', 'url' => route('home')],
+                ['label' => $page->title, 'url' => url()->current()],
+            ];
+            $data['schema'] = [
+                '@context' => 'https://schema.org',
+                '@type' => 'ItemList',
+                'name' => $page->title,
+                'url' => url()->current(),
+                'numberOfItems' => $data['companies']->total(),
+                'itemListElement' => $data['companies']->values()->map(fn (Company $c, int $i): array => [
+                    '@type' => 'ListItem',
+                    'position' => ($data['companies']->firstItem() ?? 1) + $i,
+                    'name' => $c->name,
+                    'url' => route('companies.show', $c->slug),
+                ])->all(),
+            ];
         }
 
         if ($page->template === 'about') {
