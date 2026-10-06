@@ -547,6 +547,7 @@
                         [__('messages.footer.link_terms'), '/terms'],
                         [__('messages.footer.link_privacy'), '/privacy'],
                         [__('messages.footer.link_cookies'), '/cookies'],
+                        [__('site.delete_account.footer_link'), route('account.delete.info')],
                     ]],
                 ] as $col)
                     <div>

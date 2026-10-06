@@ -80,6 +80,7 @@ class SitemapController extends Controller
             ['loc' => route('sme.programme'), 'priority' => '0.6', 'label' => 'SME programme — sell timber on Cameroon Timber Hub'],
             ['loc' => route('about'), 'priority' => '0.5', 'label' => 'About'],
             ['loc' => route('contact'), 'priority' => '0.5', 'label' => 'Contact'],
+            ['loc' => route('account.delete.info'), 'priority' => '0.3', 'label' => 'How to delete your account'],
         ];
     }
 

@@ -314,6 +314,8 @@ Route::redirect('/help', '/contact', 301)->name('help');
 
 // Contact page — dedicated controller for the POST handler.
 Route::get('/contact', [ContactController::class, 'show'])->name('contact');
+// Public "how to delete your account" explainer (Google Play data-safety URL); the signed-in form is account.delete.
+Route::get('/delete-account', \App\Http\Controllers\Public\DeleteAccountInfoController::class)->name('account.delete.info');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:6,1')->name('contact.store');
 
 // SEO landing pages for primary keywords (landing template, shows company grid).
