@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Per-product compliance documents over token auth — the API counterpart of
+ * Per-product compliance documents over token auth â€” the API counterpart of
  * the exporter panel's Products\RelationManagers\DocumentsRelationManager.
  *
  * Rows live on the shared polymorphic `documents` store (owner = the
@@ -39,6 +39,12 @@ class SupplierProductDocumentController extends Controller
         'other' => 'Other',
     ];
 
+    /** Mobile-app aliases accepted on upload; stored under the canonical kind. */
+    public const KIND_ALIASES = [
+        'legality' => 'legal_origin',
+        'certificate' => 'fsc_pefc',
+    ];
+
     public function __construct(private readonly SupplierApiScope $scope) {}
 
     public function index(Request $request, int|string $product): JsonResponse
@@ -47,7 +53,7 @@ class SupplierProductDocumentController extends Controller
 
         return response()->json([
             'data' => $record->documents()->latest('id')->get()->map(fn (Document $d) => $this->payload($record, $d))->values(),
-            'meta' => ['kinds' => collect(self::KINDS)->map(fn ($label, $key) => ['value' => $key, 'label' => $label])->values()],
+            'meta' => ['kinds' => collect(self::KINDS)->map(fn ($label, $key) => ['value' => $key, 'label' => $label])->values(), 'aliases' => self::KIND_ALIASES],
         ]);
     }
 
@@ -57,7 +63,7 @@ class SupplierProductDocumentController extends Controller
         SupplierProductController::assertCanManage($request, $record);
 
         $data = $request->validate([
-            'kind' => ['required', 'string', Rule::in(array_keys(self::KINDS))],
+            'kind' => ['required', 'string', Rule::in([...array_keys(self::KINDS), ...array_keys(self::KIND_ALIASES)])],
             'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'mimetypes:application/pdf,image/jpeg,image/png', 'max:10240'],
             'issued_at' => ['nullable', 'date', 'before_or_equal:today'],
             'expires_at' => ['nullable', 'date', 'after_or_equal:issued_at'],
@@ -69,7 +75,7 @@ class SupplierProductDocumentController extends Controller
         $name = basename(str_replace('\\', '/', (string) $file->getClientOriginalName()));
 
         $document = $record->documents()->create([
-            'type' => $data['kind'],
+            'type' => self::KIND_ALIASES[$data['kind']] ?? $data['kind'],
             'original_filename' => mb_substr(preg_replace('/[^\w \-.()]+/u', '_', $name) ?: 'document', 0, 250),
             'disk' => 'documents',
             'storage_path' => $path,

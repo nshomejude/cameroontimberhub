@@ -290,3 +290,23 @@ it('refuses publishing an archived product', function () {
     $this->patchJson("/api/v1/supplier/products/{$p->id}", ['status' => 'active'], sellerAs($user))
         ->assertStatus(409)->assertJsonPath('error.code', 'product_archived');
 });
+
+it('accepts the legality and certificate kind aliases and stores canonical kinds', function (string $alias, string $canonical) {
+    [$user, , $p] = parityCatalogue();
+
+    $this->post("/api/v1/supplier/products/{$p->id}/documents", [
+        'kind' => $alias,
+        'file' => UploadedFile::fake()->create('doc.pdf', 100, 'application/pdf'),
+    ], sellerAs($user))->assertCreated()->assertJsonPath('data.kind', $canonical);
+
+    expect($p->documents()->latest('id')->first()->type)->toBe($canonical);
+})->with([['legality', 'legal_origin'], ['certificate', 'fsc_pefc'], ['other', 'other']]);
+
+it('still rejects an unknown product document kind', function () {
+    [$user, , $p] = parityCatalogue();
+
+    $this->post("/api/v1/supplier/products/{$p->id}/documents", [
+        'kind' => 'banana',
+        'file' => UploadedFile::fake()->create('doc.pdf', 100, 'application/pdf'),
+    ], sellerAs($user))->assertStatus(422);
+});
