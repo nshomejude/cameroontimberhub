@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use App\Models\Company;
 use App\Models\Order;
@@ -284,4 +284,33 @@ it('401s a guest on a single supplier order', function () {
     $order = awardedOrderFor($company);
 
     $this->getJson('/api/v1/supplier/orders/'.$order->reference_code)->assertUnauthorized();
+});
+
+/* ------------------------------------------------- payment_status filter */
+
+it('filters supplier orders by payment_status and reports awaiting_payment_count', function () {
+    [$user, $company] = supplierOrderApiUser();
+    $other = Company::factory()->publiclyVisible()->create();
+
+    $unpaid = awardedOrderFor($company);
+    $part = awardedOrderFor($company);
+    $paid = awardedOrderFor($company);
+    $foreign = awardedOrderFor($other);
+    $part->forceFill(['payment_status' => 'partially_paid'])->save();
+    $paid->forceFill(['payment_status' => 'paid'])->save();
+    $foreign->forceFill(['payment_status' => 'unpaid'])->save();
+
+    $token = $user->createToken('t')->plainTextToken;
+
+    $res = $this->withToken($token)->getJson('/api/v1/supplier/orders?payment_status=paid')->assertOk();
+    expect(collect($res->json('data'))->pluck('reference')->all())->toBe([$paid->reference_code]);
+    expect($res->json('meta.awaiting_payment_count'))->toBe(2);
+
+    $res = $this->withToken($token)->getJson('/api/v1/supplier/orders?payment_status=unpaid')->assertOk();
+    expect(collect($res->json('data'))->pluck('reference')->all())->toBe([$unpaid->reference_code]);
+
+    $this->withToken($token)->getJson('/api/v1/supplier/orders')->assertOk()
+        ->assertJsonPath('meta.awaiting_payment_count', 2)->assertJsonCount(3, 'data');
+
+    $this->withToken($token)->getJson('/api/v1/supplier/orders?payment_status=bogus')->assertStatus(422);
 });

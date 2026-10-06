@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\OrderPaymentStatus;
 use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\OrderDocumentResource;
@@ -39,14 +40,23 @@ class SupplierOrderController extends Controller
     {
         $request->validate([
             'status' => ['nullable', Rule::enum(OrderStatus::class)],
+            'payment_status' => ['nullable', Rule::enum(OrderPaymentStatus::class)],
         ]);
 
         $orders = $this->scope->orders($request->user())
             ->when($request->filled('status'), fn (Builder $q) => $q->where('status', $request->string('status')))
+            ->when($request->filled('payment_status'), fn (Builder $q) => $q->where('payment_status', $request->string('payment_status')))
             ->with('conversation')
             ->paginate(15);
 
-        return SupplierOrderResource::collection($orders);
+        // Independent of filters/pagination: every order of the caller's company not fully paid.
+        $awaitingPayment = $this->scope->orders($request->user())
+            ->reorder()
+            ->where('payment_status', '!=', OrderPaymentStatus::Paid->value)
+            ->count();
+
+        return SupplierOrderResource::collection($orders)
+            ->additional(['meta' => ['awaiting_payment_count' => $awaitingPayment]]);
     }
 
     /** One of the caller's own sales orders by reference code, or 404. */
