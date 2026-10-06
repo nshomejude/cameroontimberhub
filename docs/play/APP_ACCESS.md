@@ -5,6 +5,12 @@ https://support.google.com/googleplay/android-developer/answer/9859455
 (give ALL details for functional access; max 5 instruction sets; reviewers must not
 need to create accounts; credentials must not expire).
 
+**What to paste into Play Console:** ONLY section 2 (the five instruction sets) and the
+'Any other instructions' block, plus the overview in section 1. Sections 'BLOCKER', 3 and 4
+are internal notes for the owner and the app team: do NOT paste them. The pasted text covers
+only these demo sign-ins: Buyer, Supplier, Logistics, Processor (transformer), Carbon
+developer, plus Carbon buyer and Non-trading in the extra instructions.
+
 ## BLOCKER (owner / app team: resolve BEFORE submitting)
 
 The demo-login entry EXISTS in the app source but is **hidden in release builds**.
@@ -115,12 +121,12 @@ Known risks:
   Reviewers on one IP signing into several personas quickly can hit HTTP 429 (shown as "Demo sign-in failed").
   Instructions tell them to wait a minute between personas. If reviewers report it, raise the limit or whitelist.
 - `DEMO_LOGINS_ENABLED` must stay `true` on production for the whole review window (false = empty persona list, no buttons, 403).
-- Whitelist excludes `admin`; never add it for review.
+- The persona whitelist in `config/demo.php` is fixed to the seven personas above; do not add any other persona for review.
 - Demo data reset: confirm the scheduled reset keeps all 7 personas populated.
 
 ## 4. Do not
 
-- Do NOT enter real user credentials, the owner's password, or any admin/staff account in the form.
+- Do NOT enter real user credentials, the owner's password, or any staff account in the form.
 - Do NOT use accounts that need OTP/2FA/email verification, or that expire.
 - Do NOT ask reviewers to register an account.
-- Do NOT mention the removed `admin` demo persona.
+- Do NOT describe any staff or back-office sign-in in the pasted text: it is not part of the app review.
