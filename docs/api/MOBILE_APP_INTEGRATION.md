@@ -17,8 +17,8 @@ The app now serves three populations from one `/api/v1` surface:
   dashboard) plus any route behind the `api.supplier` gate. Cannot reach the
   buyer-only endpoints above — a supplier acts as a supplier, not a buyer.
 - **staff** — a signed-in `User` holding one of the platform staff spatie
-  roles (`super_admin`, `admin`, `verification_officer`,
-  `content_manager`). Same shared-endpoint access as a supplier; the admin
+  roles (e.g. `super_admin`, `admin`, `verification_officer`,
+  `content_manager`, `finance_officer`, `billing_officer`; the seeder is the source of truth). Same shared-endpoint access as a supplier; the admin
   panel itself stays on the web.
 
 `GET /api/v1/auth/me` (and the register response) tells the client which
@@ -276,6 +276,9 @@ Personas and what they demonstrate:
 | `admin` | staff | Real `super_admin` — full `/admin` access. |
 | `logistics` | supplier | Owner of a `company.type: "logistics"` company with seeded vehicles/drivers — exercises the Fleet endpoints. |
 | `pending_supplier` | supplier | Owner of a company with `company.status: "pending"` — exercises the pending/read-only verification banner. |
+| `processor` / `manufacturer` / `artisan` | supplier | Owner of a transformation-provider company; default `received` box on `transformation/requests`. |
+| `retailer` | supplier | Owner of a retailer company. |
+| `carbon_developer` | supplier | Owner of a carbon-developer company (carbon signup is flagged off in production). |
 
 No password is ever involved, transmitted, or displayed for any persona —
 `DemoLoginController` resolves the literal `{persona}` key to a config-defined
@@ -643,22 +646,33 @@ A review is **published immediately** — there is no pending-moderation state o
 
 A second `POST` on the same order — by the same buyer or a race between two requests — is blocked by the service's real guard (the eligibility check, or the UNIQUE index catching a concurrent write) and surfaces as `422 review_not_eligible`, never a silent duplicate.
 
-### Messaging — plain buyer<->supplier chat
+### Messaging — buyer and supplier chat, with in-thread commerce
 
-| Method | Path | Auth | Purpose |
+Both sides of a conversation use the same endpoints (`auth:sanctum`). A caller who is not a participant gets `404` (never `403`) for a conversation id, so ids cannot be enumerated. Source of truth: `routes/api.php` ("conversations" block) and `MessagingService::find()`.
+
+| Method | Path | Who | Purpose |
 |---|---|---|---|
-| GET | `/conversations` | 🔑 | The buyer's inbox, paginated. Query: `q` (search subject/company/buyer name/message body). |
-| POST | `/conversations` | 🔑 buyer only | Start (or reuse) a thread with a supplier company and post the first message. Body: `{ "company": "sam-timber-co" \| 5, "body": "...", "product_id"?: 12, "order"?: "ORD-2026-000001", "topic"?: "general\|rfq\|order\|product\|support", "subject"?: "..." }`. `company` is the slug or numeric id; `product_id` must belong to that company and `order` must be the caller's own order with that company (else `422`). → `201` with `ConversationResource` for a new thread, `200` when an open thread with the same company/order was reused. **Unavailable supplier:** a company that is not publicly visible (suspended, archived, pending, rejected, or missing its required profile/badge) is refused with `422` `company_unavailable` — even when an old thread with it exists. **Thread reuse:** if the buyer already has a non-closed thread with the same company *and* the same order (or both without an order), that thread is reused and `body` is appended to it (`200`); `product_id`/`topic`/`subject` do not create a separate thread. A closed thread is never reused — a new one is opened (`201`). **Unverified email:** a NEW thread is refused with `403` `email_unverified` (reusing an existing open one still works) — prompt the user to verify (`POST /auth/email/verification-notification`). Rate-limited (`throttle:message-start`, 30/h). A supplier account gets `403` (suppliers reply in existing threads). |
-| GET | `/conversations/{id}` | 🔑 | One conversation (`ConversationResource`). |
-| GET | `/conversations/{id}/messages` | 🔑 | The thread, **oldest-first** (same order the web thread renders). Query: `limit` (default/max 200). |
-| POST | `/conversations/{id}/messages` | 🔑 | Post a plain-text message. Body: `{ "body": "..." }` (required, 1–4000 chars). Rate-limited (`throttle:api-decision`). → `201`. |
-| POST | `/conversations/{id}/read` | 🔑 | Mark the thread read up to its latest message. → `{ data: { unread_count: 0 } }`. |
+| GET | `/conversations` | buyer or supplier | The caller's inbox (threads where they are the buyer, or where their company is the supplier), paginated. Query: `q` (subject/company/name/message body). |
+| POST | `/conversations` | buyer only (`api.buyer`) | Start or reuse a thread with a supplier company. Body: `{ "company": slug\|id` (alias `company_slug`), `body?`, `product_id?` (alias `product_slug`), `order?`, `topic?`, `subject?` }`. `201` new thread, `200` reused. `422 company_unavailable` for a non-public company; `403 email_unverified` for a new thread from an unverified email. Throttle `message-start`. Suppliers reply in existing threads; they cannot start one. |
+| GET | `/conversations/{id}` | participant | One conversation. |
+| GET | `/conversations/{id}/messages` | participant | Thread, oldest-first (`limit`, max 200). |
+| POST | `/conversations/{id}/messages` | participant | Plain-text message `{ "body": "..." }` (1–4000 chars). `201`. |
+| POST | `/conversations/{id}/read` | participant | Mark read. `{ data: { unread_count: 0 } }`. |
+| GET | `/conversations/{id}/attachables?type=` | participant | The caller's own `order\|quote\|rfq\|receipt\|shipment` records involving the counterparty (max 30). |
 
-**Scope of this pass — read this before wiring a composer.** This is plain buyer<->supplier prose only: reading the inbox, reading a thread, posting text, and marking read. **Quotation issuance, counter-offers, contract acceptance, and starting an RFQ from chat are NOT exposed via this API yet** — those are commerce actions with side effects (`MessagingService::postQuotation()`/`postCounterOffer()`/`postContractAcceptance()`, `ChatCommerceService`) that need their own careful API design and stay **web-only** for now. However, if a conversation already contains one of those structured cards, `GET .../messages` still returns it — read-only — so the client can render e.g. "Quote QTE-2026-X issued" or "Order ORD-2026-Y referenced" in the thread; it just cannot be the thing that *creates* one.
+**Commerce inside the thread (now exposed; previously web-only).** These create structured message cards and drive the order lifecycle through `ChatCommerceService` / `OrderLifecycleService`. The service layer, not middleware, decides which party may act; a wrong-side call is rejected. Throttles: `chat-rfq`, `chat-decision`, `order-upload`, `order-review`.
 
-Every message carries a `kind` field taken directly from `App\Enums\MessageType` (no invented values): `text`, `system`, `order_reference`, `order_status`, `product_reference`, `rfq_reference`, `quotation`, `counter_offer`, `contract_acceptance`, `proforma_invoice`, `payment_request`, `payment_confirmed`, `shipment_update`, `order_delivered`, `order_documents`, `transaction_completed`, `company_review`, `reorder_request`. Only `text` messages have a non-null `body`; every other kind carries its structured data in `payload` (the same immutable snapshot the web card partials render from) — render a fallback bubble/card per `kind` for anything the client doesn't have a dedicated view for yet, rather than assuming `body` is always populated.
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/conversations/{id}/rfq` | Buyer starts an RFQ from chat. |
+| POST | `/conversations/{id}/quotes/{quote}/accept`, `/decline`, `/withdraw`, `/counter` | Accept/decline (buyer), withdraw/counter (supplier). |
+| POST | `/conversations/{id}/counter-offers/{offer}/respond` | Answer a counter-offer. |
+| GET | `/conversations/{id}/orders/{order}/proforma` | Proforma sheet. |
+| POST | `/conversations/{id}/orders/{order}/proforma`, `/payment-request`, `/payment-record`, `/confirm`, `/production`, `/ship`, `/tracking`, `/deliver`, `/complete`, `/review` | Order lifecycle steps from chat. A **shipped** order cannot be cancelled; it can only be disputed. |
+| POST / GET | `/conversations/{id}/orders/{order}/documents`, `.../documents/{document}/download` | Attach and download order documents. |
+| POST | `/conversations/{id}/reorders/{rfq}/quote` | Quote a reorder request. |
 
-A conversation id you are not a participant on (or one that does not exist) is a **`404`**, never a `403` — same enumeration-safety rule as RFQs/quotes/orders (see `MessagingService`'s class docblock): a 403 would confirm the id is real.
+Every message has a `kind` from `App\Enums\MessageType` (`text`, `system`, `order_reference`, `order_status`, `product_reference`, `rfq_reference`, `quotation`, `counter_offer`, `contract_acceptance`, `proforma_invoice`, `payment_request`, `payment_confirmed`, `shipment_update`, `order_delivered`, `order_documents`, `transaction_completed`, `company_review`, `reorder_request`). Only `text` has a `body`; every other kind carries an immutable snapshot in `payload`. Render a generic fallback card for kinds the client has no view for.
 
 ### Supplier — RFQ inbox, quotes, sales orders & fulfilment
 
@@ -956,6 +970,37 @@ do the same through `App\Actions\Account\DeleteAccount`.
 - **Demo logins** (`/auth/demo-personas`, `/auth/demo-login/{persona}`) are
   gated by `DEMO_LOGINS_ENABLED` (Pennant `DemoLoginsEnabled`): when off,
   personas returns `200 {data: []}` and login `403`.
+
+---
+
+## 3a. Endpoint map by group (from `routes/api.php`, 2026-10-06)
+
+The per-resource sections above go deep on the original surface. This map lists every group that exists in the router today so nothing is missed; the OpenAPI spec at `/docs/api.json` is authoritative for shapes. Gates: *public* (no token), *auth* (`auth:sanctum`), *buyer* (`api.buyer`), *supplier* (`api.supplier`, any company member), *staff* (`api.staff.2fa`), *agent* (machine key).
+
+| Group | Paths (under `/api/v1`) | Gate |
+|---|---|---|
+| Auth | `auth/register`, `login`, `forgot-password`, `reset-password`, `two-factor/challenge`; `auth/logout`, `me` (GET/PATCH/DELETE), `password`, `email/verification-notification`, `two-factor` (show/enable/confirm/disable) | public / auth |
+| Demo personas | `auth/demo-personas`, `auth/demo-login/{persona}` (flag `DEMO_LOGINS_ENABLED`) | public |
+| Catalogue | `products`, `species`, `suppliers` (+ `{slug}`), `search`, `search/suggest`, `nearby`, `announcements`, `contact` | public |
+| Local market | `local/listings`, `local/listings/{id}`, `local/yards/{slug}` | public |
+| Transformation directory | `transformation/providers`, `providers/{slug}`, `match` | public |
+| Certificates and passports | `certificates`, `certificates/{number}`, `lots/{lot_number}/passport` (traceability) | public |
+| Dashboard and feed | `dashboard` (role-switched), `feed` | auth |
+| Notifications and devices | `notifications` (list, `unread-count`, `read-all`, `{id}`, `{id}/read`, `preferences` GET/PATCH), `devices` (POST register push token, DELETE `{token}`) | auth |
+| Favorites and follows | `favorites` (GET/POST/DELETE), `follow` (POST/DELETE), `following`, `followers`, `supply-chain/relationships` | auth |
+| Referrals | `referrals`, `referrals/me`, `referrals/earnings` | auth |
+| Support | `support/tickets` (list/create), `{reference}`, `{reference}/reply`; staff mirror `staff/support/tickets` (list, show, reply) | auth / staff |
+| Messaging | see the Messaging section | auth |
+| Transformation requests | `transformation/requests` + `{reference}` and `accept`, `decline`, `quote`, `start`, `complete`, `accept-quote`, `decline-quote`, `cancel` | auth |
+| Buyer: RFQs, quotes, orders | `rfqs` (+ `{reference}`, `quotes`, `cancel`, `resend-verification`), `quotes/{reference}` (+ `accept`, `decline`), `orders` (+ shipments, trade-assurance, disputes, documents, reorder, review), `disputes`, `receipts` | buyer |
+| Supplier: company | `company` (GET/PATCH), `company/images/{field}`, `company/documents`, `company/verification` (+ `submit`), `company/onboarding`, `company/subscription` | supplier |
+| Supplier dashboard | `supplier/rfqs`, `rfq-board` (+ `express-interest`), `rfqs/{reference}/quote`, `quotes`, `orders` (+ confirm, production, ship, tracking, deliver, payments, cancel, documents, shipments), `leads`, `capacities`, `lot-transformations`, `products` (+ `options`, `submit`, images upload/reorder/delete) | supplier |
+| Fleet and shipments | `supplier/fleet/vehicles`, `fleet/drivers`, `supplier/shipments` (+ checkpoints, `accept`, `decline`), `supplier/carriers`, `supplier/orders/{reference}/shipments` | supplier |
+| Agent gateway | `agent/reference`, `agent/suppliers` (lookup, show, store, batch, logo), `agent/suppliers/{id}/products`, `agent/products/{id}/image`; scoped keys `agent:read` / `agent:ingest`, idempotency header; see `docs/api/AGENT_INGESTION.md` | agent |
+
+**Personas.** The `buyer`, `supplier`, `admin` (staff) populations above plus the seeded demo personas `buyer`, `supplier`, `admin`, `logistics`, `pending_supplier`, `processor`, `manufacturer`, `artisan`, `retailer`, `carbon_developer` (`config/demo.php`; `demo-personas` lists only those actually seeded). Company `type` (supplier, logistics, processor, manufacturer, artisan, retailer, ...) decides which supplier-gate features make sense (fleet for logistics, `transformation/requests` `received` box for processor/manufacturer/artisan).
+
+**Certificates and passports** are read-only and public so a buyer can verify a lot or certificate by number or QR; supplier-side issuance is web/admin only.
 
 ---
 
