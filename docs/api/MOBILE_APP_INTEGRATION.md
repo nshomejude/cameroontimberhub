@@ -1228,6 +1228,28 @@ All three only from `pending`; they return `{message, data:<document>}`.
   gated by `DEMO_LOGINS_ENABLED` (Pennant `DemoLoginsEnabled`): when off,
   personas returns `200 {data: []}` and login `403`.
 
+### Blocking users
+
+Any authenticated user can block another user (App Store / Play UGC requirement). All routes are `auth:sanctum`; writes share a `30/min` per-user throttle (`429 rate_limited`).
+
+| Method | Path | Result |
+|---|---|---|
+| `POST` | `/api/v1/users/{id}/block` | `201 {data:{user_id, blocked:true}}`; a repeat call is idempotent and returns `200` with the same body |
+| `DELETE` | `/api/v1/users/{id}/block` | `200 {data:{user_id, blocked:false}}` (idempotent) |
+| `GET` | `/api/v1/me/blocks` | `{data:[{user_id, name, company_name\|null, blocked_at}]}`, newest first, capped at 100 |
+
+Errors: `404 not_found` for an unknown user; `422 cannot_block` for blocking yourself or a platform staff account.
+
+**Enforcement rules** (a block is stored one-way but enforced in both directions for contact):
+
+1. **Writes are refused.** A conversation is blocked when its buyer and any member of its supplier company have a block between them in either direction. Starting a conversation (`POST /conversations`), posting a message, and every chat-commerce / order action in that thread (quote accept, decline, withdraw, counter, counter-offer respond, RFQ-from-chat, proforma, payment, shipping, reorder...) return `403` with code `conversation_blocked` and the same neutral message, `This conversation is unavailable.`, whichever side blocked. The text never reveals who blocked whom. Treat `conversation_blocked` as terminal and show the message as-is.
+2. **Hidden from the blocker's lists.** The user who blocked disappears from `GET /conversations` (and the web inbox) and from unread counters. The blocked user's list is unchanged, but writes fail as above.
+3. **Read-only access remains.** `GET /conversations/{id}` and `/messages` still work for both sides so the blocker can open the thread, report content or unblock. `ConversationResource` (list and detail) gains two booleans: `blocked` (a block exists in either direction) and `blocked_by_me` (the caller did the blocking). Use `blocked` to disable the composer; use `blocked_by_me` to offer an "Unblock" action. A blocked user only sees `blocked: true, blocked_by_me: false`.
+4. **RFQ routing.** When an RFQ is routed to supplier companies, any company where a member has blocked the RFQ's buyer is skipped (staff see a neutral "supplier unavailable for this buyer" reason; the buyer is not told). Those RFQs also drop off that company's open-requests board.
+5. **History is kept.** Messages already sent stay stored. No notification or email is produced for a refused message; a recipient who has blocked the sender is never notified.
+
+Unblocking restores everything immediately.
+
 ---
 
 ## 3a. Endpoint map by group (from `routes/api.php`, 2026-10-06)
