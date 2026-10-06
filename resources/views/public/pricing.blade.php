@@ -22,12 +22,27 @@
 
     {{-- Entry-choice nav — mirrors docs/PRICING_SPEC.md §24's segmentation --}}
     <nav aria-label="{{ __('messages.pricing.sections_nav_label') }}" class="sticky top-[var(--header-h,64px)] z-10 border-b border-sand-200 bg-white/95 backdrop-blur dark:border-[#2c2a24] dark:bg-[#14130f]/95">
-        <div class="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 py-2 text-sm">
-            @foreach ($segments as $segment)
-                <a href="#{{ $segment['id'] }}" class="whitespace-nowrap rounded-full px-3.5 py-1.5 font-medium text-ink-soft transition hover:bg-forest-50 hover:text-forest-800 dark:text-[#b3ab9b] dark:hover:bg-forest-950 dark:hover:text-forest-300">
-                    {{ $segment['label'] }}
-                </a>
+        {{-- Three primary audiences, everything else under "More". All 8 sections
+             below stay on the page; only the jump-links are grouped. --}}
+        @php
+            $primaryTabs = ['buy' => __('site.pricing.tab_buy'), 'sell' => __('site.pricing.tab_sell'), 'export' => __('site.pricing.tab_export')];
+            $chip = 'whitespace-nowrap rounded-full px-3.5 py-1.5 font-medium text-ink-soft transition hover:bg-forest-50 hover:text-forest-800 dark:text-[#b3ab9b] dark:hover:bg-forest-950 dark:hover:text-forest-300';
+        @endphp
+        <div class="mx-auto flex max-w-6xl items-center gap-1 px-4 py-2 text-sm">
+            @foreach ($primaryTabs as $tabId => $tabLabel)
+                <a href="#{{ $tabId }}" class="{{ $chip }}">{{ $tabLabel }}</a>
             @endforeach
+            <details class="relative">
+                <summary class="{{ $chip }} flex cursor-pointer list-none items-center gap-1">
+                    {{ __('site.pricing.tab_more') }} <x-heroicon-m-chevron-down class="h-4 w-4" />
+                </summary>
+                <div class="absolute left-0 top-full z-20 mt-1 w-56 rounded-xl border border-sand-200 bg-white py-2 shadow-lg dark:border-[#2c2a24] dark:bg-[#1f1d18]">
+                    @foreach ($segments as $segment)
+                        @continue(array_key_exists($segment['id'], $primaryTabs))
+                        <a href="#{{ $segment['id'] }}" class="block px-4 py-2 text-ink-soft transition hover:bg-forest-50 hover:text-forest-800 dark:text-[#b3ab9b]">{{ $segment['label'] }}</a>
+                    @endforeach
+                </div>
+            </details>
         </div>
     </nav>
 
@@ -74,7 +89,10 @@
                                         <li class="flex items-start gap-2"><x-heroicon-m-check-circle class="mt-0.5 h-4 w-4 shrink-0 text-forest-500" />{{ $bullet }}</li>
                                     @endforeach
                                 @else
-                                    <li class="flex items-start gap-2"><x-heroicon-m-check-circle class="mt-0.5 h-4 w-4 shrink-0 text-forest-500" />{{ __('messages.pricing.up_to_gallery_images', ['count' => (int) $plan->feature('max_gallery', 3)]) }}</li>
+                                    {{-- Gallery size only applies to supplier plans; buyer plans have no gallery. --}}
+                                    @if ($segment['id'] === 'sell')
+                                        <li class="flex items-start gap-2"><x-heroicon-m-check-circle class="mt-0.5 h-4 w-4 shrink-0 text-forest-500" />{{ __('messages.pricing.up_to_gallery_images', ['count' => (int) $plan->feature('max_gallery', 3)]) }}</li>
+                                    @endif
                                     @foreach ($featureLabels as $key => $label)
                                         @if ($plan->feature($key))
                                             <li class="flex items-start gap-2"><x-heroicon-m-check-circle class="mt-0.5 h-4 w-4 shrink-0 text-forest-500" />{{ $label }}</li>
@@ -112,6 +130,9 @@
 
     <section class="border-t border-sand-200 bg-sand-50 py-10 dark:border-[#2c2a24] dark:bg-[#14130f]">
         <div class="mx-auto max-w-3xl px-4 text-center">
+            @if (! empty($gateways))
+                <p class="mb-3 text-[0.875rem] font-medium text-ink dark:text-[#e4ddcf]">{{ __('site.pricing.payment_note', ['gateways' => implode(', ', $gateways)]) }}</p>
+            @endif
             <p class="text-[0.8125rem] text-ink-soft dark:text-[#8f887b]">
                 {{ __('messages.pricing.disclaimer') }}
             </p>

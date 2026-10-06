@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Enums\PaymentProvider;
 use App\Models\Plan;
 use Illuminate\View\View;
 
@@ -43,7 +44,33 @@ class PricingController extends Controller
             'analyzePlans' => Plan::active()->forSegment('analyze')->get(),
             'learnPlans' => Plan::active()->forSegment('learn')->get(),
             'segments' => $this->segments(),
+            'gateways' => $this->enabledGateways(),
         ]);
+    }
+
+    /**
+     * Labels of the payment gateways that are actually live (credentials present
+     * and switched on in the admin payment settings) — never a gateway that is
+     * merely supported in code.
+     *
+     * @return list<string>
+     */
+    private function enabledGateways(): array
+    {
+        $labels = [];
+
+        foreach (PaymentProvider::cases() as $provider) {
+            try {
+                $class = config("payments.providers.{$provider->value}");
+                if ($class !== null && app($class)->isConfigured()) {
+                    $labels[] = $provider->label();
+                }
+            } catch (\Throwable) {
+                // A misconfigured gateway is simply not listed.
+            }
+        }
+
+        return $labels;
     }
 
     /**
