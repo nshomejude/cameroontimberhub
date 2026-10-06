@@ -44,6 +44,7 @@ use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\SearchSuggestController;
 use App\Http\Controllers\Api\V1\SpeciesController;
 use App\Http\Controllers\Api\V1\StaffSupportTicketController;
+use App\Http\Controllers\Api\V1\SupplierCertificationController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\SupplierOrderController;
 use App\Http\Controllers\Api\V1\SupplierOrderFulfilmentController;
@@ -195,6 +196,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
 
     Route::get('suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
     Route::get('suppliers/{slug}', [SupplierController::class, 'show'])->name('suppliers.show');
+    Route::get('companies/{slug}/certifications', [SupplierCertificationController::class, 'index'])->name('companies.certifications');
 
     // Type-ahead: own 120/min limiter instead of the 60/min anonymous api-key one.
     Route::get('search/suggest', SearchSuggestController::class)
