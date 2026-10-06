@@ -13,7 +13,7 @@ it('no longer shows the inflated "thousands of businesses" homepage claim', func
         ->assertOk()
         ->assertDontSee('Join thousands of businesses worldwide who trust Cameroon Timber Hub.', false)
         ->assertDontSee('Join thousands of businesses worldwide who trust Cameroon Timber Hub for their timber needs.', false)
-        ->assertSee('Join a growing network of verified suppliers and buyers who trust Cameroon Timber Hub');
+        ->assertSee('Request quotes from document-reviewed suppliers');
 });
 
 it('shows a real computed supplier count on the homepage stats band, not a hardcoded floor', function () {
@@ -25,7 +25,14 @@ it('shows a real computed supplier count on the homepage stats band, not a hardc
 
     $response = $this->get(route('home'))->assertOk();
 
-    $response->assertSee('Verified Suppliers');
+    // Three or more badge-holding suppliers clear the display threshold; the
+    // tile is a live count, never a padded floor.
+    claimsVisibleSupplier();
+    claimsVisibleSupplier();
+
+    $response = $this->get(route('home'))->assertOk();
+    $response->assertSee('Suppliers with a verification badge')
+        ->assertDontSee('Countries Served');
 });
 
 it('shows the "Supplier-reported price" provenance label on the product card when a real price is displayed', function () {
