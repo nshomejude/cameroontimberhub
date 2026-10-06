@@ -599,6 +599,9 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
         Route::get('company/documents/{document}/download', [CompanyDocumentController::class, 'download'])
             ->name('company.documents.download');
 
+        // Seller/carrier parity block for the Expo app (BC5-BC9): own file.
+        require __DIR__.'/api_seller_parity.php';
+
         // The caller's own company's verification status (this task) â€” API
         // counterpart of the exporter panel's VerificationStatusWidget.
         Route::get('company/verification', CompanyVerificationController::class)

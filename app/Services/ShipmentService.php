@@ -284,6 +284,39 @@ class ShipmentService
     }
 
     /**
+     * The booked carrier assigns its OWN active vehicle and driver to a
+     * shipment whose booking it has accepted (PATCH
+     * /api/v1/supplier/shipments/{id}/carrier-assignment). The carrier
+     * company and booking status never change here.
+     *
+     * @throws DomainException when the booking is not accepted
+     * @throws ValidationException when the vehicle/driver is not an active one of the carrier
+     */
+    public function assignCarrierFleet(Shipment $shipment, int $vehicleId, int $driverId): Shipment
+    {
+        if ($shipment->carrier_company_id === null || $shipment->carrier_status !== ShipmentCarrierStatus::Accepted) {
+            throw new DomainException(__('logistics.errors.booking_not_accepted'));
+        }
+
+        $carrierId = $shipment->carrier_company_id;
+        $errors = [];
+        if (! Vehicle::query()->where('is_active', true)->where('company_id', $carrierId)->whereKey($vehicleId)->exists()) {
+            $errors['vehicle_id'] = __('logistics.errors.vehicle_unavailable');
+        }
+        if (! Driver::query()->where('is_active', true)->where('company_id', $carrierId)->whereKey($driverId)->exists()) {
+            $errors['driver_id'] = __('logistics.errors.driver_unavailable');
+        }
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        $shipment->fill(['vehicle_id' => $vehicleId, 'driver_id' => $driverId])->save();
+        $shipment->unsetRelation('vehicle')->unsetRelation('driver');
+
+        return $shipment;
+    }
+
+    /**
      * Validate a vehicle/driver/carrier selection for this order and return
      * the columns to store.
      *
