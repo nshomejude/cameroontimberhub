@@ -173,6 +173,17 @@ Omitting `account_type` registers a buyer — existing clients need no update.
 | `POST /api/v1/auth/reset-password` | Revokes **all** tokens of the user (and a web reset does the same) — every device must sign in again. |
 | `POST /api/v1/auth/two-factor/enable` | When 2FA is already confirmed, `password` (current password) is **required**, otherwise `422` — re-enrolling would otherwise silently disable 2FA. `two-factor/confirm` is rate-limited (6/min). |
 
+#### Profile fields and email change
+
+`PATCH /api/v1/auth/me` accepts (all `sometimes|nullable`; `null` clears, omitting leaves unchanged) in addition to `name`, `phone`, `locale`:
+`job_title` (max 100), `country` (ISO-3166 alpha-2; input is upper-cased, validated against the real code list), `timezone` (any PHP/IANA identifier, e.g. `Africa/Douala`), `bio` (max 1000, HTML tags stripped). All four are returned on `UserResource` (`/auth/me`, login, register). Validation failures use the standard `422` envelope.
+
+`POST /api/v1/auth/me/email` — body `{ email, current_password }`, bearer token, throttled 5/min.
+- Wrong password: `422`, `error.details.current_password`. Same as current email: `422`, `error.details.email`.
+- Success: `202 { "data": { "pending_email": "new@example.com" } }` (email is lower-cased). A signed link valid 60 minutes is mailed to the NEW address; the email does not change yet.
+- Non-enumerating: if the address already belongs to another account the response is the same `202`, but nothing is stored or sent. The app should show "check your inbox".
+- The link is a web route (`GET /account/email/confirm/{id}/{hash}`) that opens in a browser and shows a branded result page. On success the email is swapped, marked verified, `pending_email` cleared, every API token except the session that requested the change is revoked, and a notice goes to the old address. Expired/invalid/used links show a "link not valid" page (`403` bad signature, `410` stale/used). Re-fetch `/auth/me` afterwards.
+
 #### Profile photo (avatar)
 
 | | |

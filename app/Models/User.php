@@ -21,7 +21,7 @@ use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 use App\Models\Concerns\TwoFactorAuthenticatable;
 
-#[Fillable(['name', 'email', 'password', 'phone', 'locale'])]
+#[Fillable(['name', 'email', 'password', 'phone', 'locale', 'job_title', 'country', 'timezone', 'bio'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {

@@ -362,6 +362,9 @@ Route::get('/email/verify', [EmailVerificationController::class, 'notice'])
     ->middleware('auth')->name('verification.notice');
 Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
     ->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+// Email CHANGE confirmation (API POST /auth/me/email) — signed link to the new address.
+Route::get('/account/email/confirm/{id}/{hash}', [\App\Http\Controllers\Public\EmailChangeController::class, 'confirm'])
+    ->middleware(['signed', 'throttle:6,1'])->name('account.email.confirm');
 Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])
     ->middleware(['auth', 'throttle:6,1'])->name('verification.send');
 
