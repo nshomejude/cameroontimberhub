@@ -10,7 +10,9 @@
                 This signs you out everywhere and permanently removes your name, email and phone number.
                 Orders, quotes and messages you were part of stay on record for your trading partners,
                 shown as “Deleted user”. If you are the only member of a company, that company and its
-                products are archived. Orders, invoices, payments and disputes are kept as financial and legal records,\n                linked to the anonymised account. If you are the only owner of a company that still has open orders,\n                disputes or an active subscription, you will be asked to resolve those first. This cannot be undone.
+                products are archived. Orders, invoices, payments and disputes are kept as financial and legal records,
+                linked to the anonymised account. If you are the only owner of a company that still has open orders,
+                disputes or an active subscription, you will be asked to resolve those first. This cannot be undone.
             </p>
 
             <div class="mt-6">
