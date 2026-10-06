@@ -538,3 +538,28 @@ it('shows a supplier only their own orders in the exporter panel', function () {
     expect($visible)->toContain($mineOrder->getKey())
         ->and($visible)->not->toContain($theirOrder->getKey());
 });
+
+it('renders the receipt responsively with print rules, a status badge and the verify URL', function () {
+    [$rfq, $company] = orderContext();
+    $order = awardOrder(orderQuote($rfq, $company));
+
+    $this->get(orderAccess()->receiptUrl($rfq))
+        ->assertOk()
+        ->assertSee('md:hidden', false)
+        ->assertSee('receipt-table', false)
+        ->assertSee('@page', false)
+        ->assertSee('break-inside: avoid', false)
+        ->assertSee('Payment date')
+        ->assertSee($order->receipt->verificationUrl());
+});
+
+it('prints XAF amounts as whole FCFA without decimals on the receipt', function () {
+    [$rfq, $company] = orderContext();
+    $order = awardOrder(orderQuote($rfq, $company));
+    $order->forceFill(['currency' => \App\Enums\RfqCurrency::XAF])->save();
+
+    $this->get(orderAccess()->receiptUrl($rfq))
+        ->assertOk()
+        ->assertSee('FCFA 18 500', false)
+        ->assertDontSee('18,500.00');
+});

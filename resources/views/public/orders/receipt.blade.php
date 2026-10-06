@@ -10,7 +10,27 @@
     // a fresh order it reads "No payment recorded", because that is the truth.
     $company = $order->company;
     $paid = $order->payment_status === \App\Enums\OrderPaymentStatus::Paid;
+
+    // FCFA (XAF) has no minor unit: whole numbers only. Other currencies keep Order::money().
+    $isXaf = $order->currency->value === 'XAF';
+    $fmt = fn ($v) => $isXaf ? 'FCFA '.number_format((float) $v, 0, '.', ' ') : $order->money($v);
+    $qty = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, '.', ','), '0'), '.');
 @endphp
+
+<style>
+    .receipt-page { overflow-wrap: anywhere; }
+    @media print {
+        @page { size: A4; margin: 14mm; }
+        html, body { background: #fff !important; color: #000 !important; }
+        header[x-data], footer.bg-bark-700, .tab-bar { display: none !important; }
+        .receipt-page { max-width: none !important; padding: 0 !important; }
+        .receipt-sheet { border: 0 !important; box-shadow: none !important; padding: 0 !important; background: #fff !important; color: #000 !important; border-radius: 0 !important; }
+        .receipt-sheet * { color: #000 !important; background-color: transparent !important; }
+        .receipt-table thead tr { background: #eee !important; }
+        .receipt-table thead th { border-bottom: 1px solid #000; }
+        .receipt-avoid, .receipt-sheet section, .receipt-table tr { break-inside: avoid; page-break-inside: avoid; }
+    }
+</style>
 
 <x-layouts.app
     :title="'Receipt '.($receipt?->receipt_number ?? $order->reference_code)"
@@ -54,6 +74,11 @@
                             {{ $receipt->issued_at->isoFormat('D MMM YYYY, HH:mm') }}
                         </p>
                     @endif
+                    <p @class([
+                        'mt-3 inline-block rounded-full px-3 py-1 text-[0.9375rem] font-semibold',
+                        'bg-forest-50 text-forest-800 ring-1 ring-forest-300 dark:bg-[#1b2c22] dark:text-forest-300' => $paid,
+                        'bg-sand-100 text-ink-soft ring-1 ring-sand-300 dark:bg-[#26241e] dark:text-[#b3ab9b]' => ! $paid,
+                    ])>{{ $order->payment_status->label() }}</p>
                 </div>
             </header>
 
@@ -65,7 +90,7 @@
                         <p class="text-[1.125rem] font-semibold">{{ $order->buyer_company ?: $order->buyer_name }}</p>
                         @if ($order->buyer_company)<p class="text-ink-soft dark:text-[#8f887b]">{{ $order->buyer_name }}</p>@endif
                         @if ($order->buyer_country_code)<p class="text-ink-soft dark:text-[#8f887b]">{{ $order->buyer_country_code }}</p>@endif
-                        <p class="text-ink-soft dark:text-[#8f887b]">{{ $order->buyer_email }}</p>
+                        <p class="break-all text-ink-soft dark:text-[#8f887b]">{{ $order->buyer_email }}</p>
                     </div>
                 </div>
 
@@ -94,7 +119,7 @@
                         ]) as $label => $value)
                             <div class="flex justify-between gap-3">
                                 <dt class="text-ink-soft dark:text-[#8f887b]">{{ $label }}</dt>
-                                <dd class="text-right font-medium">{{ $value }}</dd>
+                                <dd class="min-w-0 break-words text-right font-medium">{{ $value }}</dd>
                             </div>
                         @endforeach
                     </dl>
@@ -105,59 +130,80 @@
             <section class="py-6">
                 <h2 class="text-[0.875rem] font-semibold uppercase tracking-wider text-forest-800 dark:text-forest-300">Order items</h2>
 
-                <div class="mt-3 overflow-x-auto">
-                    <table class="w-full min-w-[38rem] text-left text-[1.0625rem]">
+                {{-- Mobile: stacked cards (no scrolled micro-table) --}}
+                <ul class="mt-3 space-y-3 md:hidden print:hidden">
+                    @foreach ($order->items as $i => $item)
+                        <li class="receipt-avoid rounded-xl border border-sand-200 p-4 dark:border-[#2c2a24]">
+                            <p class="break-words font-semibold">{{ $i + 1 }}. {{ $item->description }}</p>
+                            @if ($item->species_name)<p class="break-words text-[0.9375rem] text-ink-soft dark:text-[#8f887b]">{{ $item->species_name }}</p>@endif
+                            @if ($spec = collect([$item->dimensions, $item->grade])->filter()->implode(', '))<p class="break-words text-[0.9375rem] text-ink-soft dark:text-[#8f887b]">{{ $spec }}</p>@endif
+                            <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-[1.0625rem]">
+                                <dt class="text-ink-soft dark:text-[#8f887b]">Qty</dt>
+                                <dd class="text-right">{{ $qty($item->quantity) }} {{ $item->unitLabel() }}</dd>
+                                <dt class="text-ink-soft dark:text-[#8f887b]">Unit price</dt>
+                                <dd class="break-words text-right">{{ $fmt($item->unit_price) }}</dd>
+                                <dt class="border-t border-sand-200 pt-1 font-semibold dark:border-[#2c2a24]">Total</dt>
+                                <dd class="break-words border-t border-sand-200 pt-1 text-right font-semibold dark:border-[#2c2a24]">{{ $fmt($item->line_total) }}</dd>
+                            </dl>
+                        </li>
+                    @endforeach
+                </ul>
+
+                {{-- Tablet/desktop + print: full table --}}
+                <div class="mt-3 hidden md:block print:!block">
+                    <table class="receipt-table w-full table-fixed text-left text-[1.0625rem]">
                         <thead>
                             <tr class="bg-forest-800 text-white">
-                                <th scope="col" class="rounded-l-md px-3 py-2.5 font-semibold">#</th>
-                                <th scope="col" class="px-3 py-2.5 font-semibold">Product</th>
-                                <th scope="col" class="px-3 py-2.5 font-semibold">Specification</th>
-                                <th scope="col" class="px-3 py-2.5 text-right font-semibold">Qty</th>
-                                <th scope="col" class="px-3 py-2.5 font-semibold">Unit</th>
-                                <th scope="col" class="px-3 py-2.5 text-right font-semibold">Unit price</th>
-                                <th scope="col" class="rounded-r-md px-3 py-2.5 text-right font-semibold">Total</th>
+                                <th scope="col" class="w-10 rounded-l-md px-3 py-2.5 font-semibold">#</th>
+                                <th scope="col" class="px-3 py-2.5 font-semibold">Description</th>
+                                <th scope="col" class="w-20 px-3 py-2.5 text-right font-semibold">Qty</th>
+                                <th scope="col" class="w-20 px-3 py-2.5 font-semibold">Unit</th>
+                                <th scope="col" class="w-32 px-3 py-2.5 text-right font-semibold">Unit price</th>
+                                <th scope="col" class="w-36 rounded-r-md px-3 py-2.5 text-right font-semibold">Total</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-sand-200 dark:divide-[#2c2a24]">
                             @foreach ($order->items as $i => $item)
                                 <tr class="align-top">
                                     <td class="px-3 py-3 text-ink-soft dark:text-[#8f887b]">{{ $i + 1 }}</td>
-                                    <td class="px-3 py-3 font-medium">
+                                    <td class="break-words px-3 py-3 font-medium">
                                         {{ $item->description }}
                                         @if ($item->species_name)<span class="block text-[0.9375rem] font-normal text-ink-soft dark:text-[#8f887b]">{{ $item->species_name }}</span>@endif
+                                        @if ($spec = collect([$item->dimensions, $item->grade])->filter()->implode(', '))<span class="block text-[0.9375rem] font-normal text-ink-soft dark:text-[#8f887b]">{{ $spec }}</span>@endif
                                     </td>
-                                    <td class="px-3 py-3 text-ink-soft dark:text-[#8f887b]">{{ collect([$item->dimensions, $item->grade])->filter()->implode(', ') ?: '—' }}</td>
-                                    <td class="px-3 py-3 text-right whitespace-nowrap">{{ rtrim(rtrim(number_format((float) $item->quantity, 2, '.', ','), '0'), '.') }}</td>
+                                    <td class="px-3 py-3 text-right tabular-nums">{{ $qty($item->quantity) }}</td>
                                     <td class="px-3 py-3">{{ $item->unitLabel() }}</td>
-                                    <td class="px-3 py-3 text-right whitespace-nowrap">{{ $order->money($item->unit_price) }}</td>
-                                    <td class="px-3 py-3 text-right font-semibold whitespace-nowrap">{{ $order->money($item->line_total) }}</td>
+                                    <td class="break-words px-3 py-3 text-right tabular-nums">{{ $fmt($item->unit_price) }}</td>
+                                    <td class="break-words px-3 py-3 text-right font-semibold tabular-nums">{{ $fmt($item->line_total) }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
-                        <tfoot>
-                            <tr>
-                                <td colspan="6" class="px-3 py-2 text-right text-ink-soft dark:text-[#8f887b]">Subtotal</td>
-                                <td class="px-3 py-2 text-right font-semibold">{{ $order->money($order->subtotal_amount) }}</td>
-                            </tr>
-                            @if ($order->shipping_amount !== null)
-                                <tr>
-                                    <td colspan="6" class="px-3 py-2 text-right text-ink-soft dark:text-[#8f887b]">Shipping</td>
-                                    <td class="px-3 py-2 text-right font-semibold">{{ $order->money($order->shipping_amount) }}</td>
-                                </tr>
-                            @endif
-                            @if ($order->tax_amount !== null)
-                                <tr>
-                                    <td colspan="6" class="px-3 py-2 text-right text-ink-soft dark:text-[#8f887b]">Tax</td>
-                                    <td class="px-3 py-2 text-right font-semibold">{{ $order->money($order->tax_amount) }}</td>
-                                </tr>
-                            @endif
-                            <tr class="bg-sand-100 dark:bg-[#26241e]">
-                                <td colspan="6" class="px-3 py-3 text-right font-display font-bold text-forest-950 dark:text-sand-100">Total order value</td>
-                                <td class="px-3 py-3 text-right font-display text-lg font-bold text-forest-800 dark:text-forest-300">{{ $order->money($order->total_amount) }}</td>
-                            </tr>
-                        </tfoot>
                     </table>
                 </div>
+
+                {{-- Totals block (shared by all breakpoints) --}}
+                <dl class="receipt-avoid ml-auto mt-4 w-full max-w-sm space-y-1 text-[1.0625rem]">
+                    <div class="flex justify-between gap-3 px-3 py-1">
+                        <dt class="text-ink-soft dark:text-[#8f887b]">Subtotal</dt>
+                        <dd class="break-words text-right font-semibold">{{ $fmt($order->subtotal_amount) }}</dd>
+                    </div>
+                    @if ($order->shipping_amount !== null)
+                        <div class="flex justify-between gap-3 px-3 py-1">
+                            <dt class="text-ink-soft dark:text-[#8f887b]">Shipping</dt>
+                            <dd class="break-words text-right font-semibold">{{ $fmt($order->shipping_amount) }}</dd>
+                        </div>
+                    @endif
+                    @if ($order->tax_amount !== null)
+                        <div class="flex justify-between gap-3 px-3 py-1">
+                            <dt class="text-ink-soft dark:text-[#8f887b]">Tax</dt>
+                            <dd class="break-words text-right font-semibold">{{ $fmt($order->tax_amount) }}</dd>
+                        </div>
+                    @endif
+                    <div class="flex flex-wrap justify-between gap-x-3 rounded-lg bg-sand-100 px-3 py-3 dark:bg-[#26241e]">
+                        <dt class="font-display font-bold text-forest-950 dark:text-sand-100">Total order value</dt>
+                        <dd class="break-words text-right font-display text-lg font-bold text-forest-800 dark:text-forest-300">{{ $fmt($order->total_amount) }}</dd>
+                    </div>
+                </dl>
             </section>
 
             {{-- ---------------- Summaries ---------------- --}}
@@ -166,16 +212,17 @@
                     <h2 class="text-[0.875rem] font-semibold uppercase tracking-wider text-forest-800 dark:text-forest-300">Payment summary</h2>
                     <dl class="mt-2 space-y-1 text-[1.0625rem]">
                         @foreach ([
-                            'Subtotal' => $order->money($order->subtotal_amount),
-                            'Total' => $order->money($order->total_amount),
+                            'Subtotal' => $fmt($order->subtotal_amount),
+                            'Total' => $fmt($order->total_amount),
                             'Payment terms' => $order->payment_terms ?: 'Not stated',
-                            'Recorded as paid' => $order->money($order->amount_paid),
-                            'Balance' => $order->money($order->balanceDue()),
+                            'Recorded as paid' => $fmt($order->amount_paid),
+                            'Balance' => $fmt($order->balanceDue()),
                             'Method' => $order->payment_method ?: 'Not recorded',
+                            'Payment date' => $order->payment_recorded_at?->isoFormat('D MMM YYYY') ?? 'Not recorded',
                         ] as $label => $value)
                             <div class="flex justify-between gap-3">
                                 <dt class="text-ink-soft dark:text-[#8f887b]">{{ $label }}</dt>
-                                <dd class="text-right font-medium">{{ $value }}</dd>
+                                <dd class="min-w-0 break-words text-right font-medium">{{ $value }}</dd>
                             </div>
                         @endforeach
                     </dl>
@@ -199,7 +246,7 @@
                         ] as $label => $value)
                             <div class="flex justify-between gap-3">
                                 <dt class="text-ink-soft dark:text-[#8f887b]">{{ $label }}</dt>
-                                <dd class="text-right font-medium">{{ $value }}</dd>
+                                <dd class="min-w-0 break-words text-right font-medium">{{ $value }}</dd>
                             </div>
                         @endforeach
                     </dl>
@@ -232,7 +279,7 @@
                             ] as $label => $value)
                                 <div class="flex justify-between gap-3">
                                     <dt class="text-ink-soft dark:text-[#8f887b]">{{ $label }}</dt>
-                                    <dd class="text-right font-semibold">{{ $value }}</dd>
+                                    <dd class="min-w-0 break-words text-right font-semibold">{{ $value }}</dd>
                                 </div>
                             @endforeach
                         </dl>

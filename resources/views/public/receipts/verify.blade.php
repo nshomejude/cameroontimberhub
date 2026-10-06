@@ -111,8 +111,8 @@
                             'Order status' => $result['order_status'],
                         ] as $label => $value)
                             <div class="flex flex-wrap justify-between gap-2 py-3 text-[1.125rem]">
-                                <dt class="text-ink-soft dark:text-[#8f887b]">{{ $label }}</dt>
-                                <dd class="text-right font-semibold text-ink dark:text-[#e4ddcf]">{{ $value }}</dd>
+                                <dt class="shrink-0 text-ink-soft dark:text-[#8f887b]">{{ $label }}</dt>
+                                <dd class="min-w-0 break-words text-right font-semibold text-ink dark:text-[#e4ddcf]">{{ $value }}</dd>
                             </div>
                         @endforeach
                     </dl>
