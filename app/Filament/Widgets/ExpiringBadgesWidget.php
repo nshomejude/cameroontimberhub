@@ -27,10 +27,7 @@ class ExpiringBadgesWidget extends TableWidget
             ->description(__('messages.filament.widgets.expiring_badges_desc'))
             ->query(
                 fn (): Builder => VerificationBadge::query()
-                    ->where('status', BadgeStatus::Active->value)
-                    ->whereNotNull('valid_until')
-                    ->whereDate('valid_until', '<=', now()->addDays(30))
-                    ->whereDate('valid_until', '>=', today())
+                    ->expiringSoon()
                     ->with('company:id,legal_name,trade_name,slug')
                     ->oldest('valid_until')
             )
