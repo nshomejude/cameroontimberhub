@@ -139,6 +139,15 @@ Route::prefix('v1')->name('api.v1.')->middleware([\App\Http\Middleware\AssignReq
         Route::post('reset-password', [AuthController::class, 'resetPassword'])
             ->middleware('throttle:api-forgot-password')->name('reset-password');
 
+        // Email verification. The verify link is signed and public (opened
+        // from a mail client, no bearer token); resend needs a token and its
+        // own throttle so it cannot be used to mail-bomb an inbox.
+        Route::get('email/verify/{id}/{hash}', [\App\Http\Controllers\Api\V1\EmailVerificationController::class, 'verify'])
+            ->middleware(['signed', 'throttle:6,1'])->name('email.verify');
+
+        Route::post('email/verification-notification', [\App\Http\Controllers\Api\V1\EmailVerificationController::class, 'send'])
+            ->middleware(['auth:sanctum', 'throttle:6,1'])->name('email.send');
+
         Route::middleware('auth:sanctum')->group(function (): void {
             Route::post('logout', [AuthController::class, 'logout'])->name('logout');
             Route::get('me', [AuthController::class, 'me'])->name('me');
@@ -274,10 +283,10 @@ Route::prefix('v1')->name('api.v1.')->middleware([\App\Http\Middleware\AssignReq
          * same action uses.
          */
         Route::post('conversations/{id}/rfq', [ChatCommerceController::class, 'storeRfq'])
-            ->middleware('throttle:chat-rfq')->name('conversations.rfq');
+            ->middleware(['email.verified', 'throttle:chat-rfq'])->name('conversations.rfq');
 
         Route::post('conversations/{id}/quotes/{quote}/accept', [ChatCommerceController::class, 'acceptQuote'])
-            ->middleware('throttle:chat-decision')->name('conversations.quotes.accept');
+            ->middleware(['email.verified', 'throttle:chat-decision'])->name('conversations.quotes.accept');
         Route::post('conversations/{id}/quotes/{quote}/decline', [ChatCommerceController::class, 'declineQuote'])
             ->middleware('throttle:chat-decision')->name('conversations.quotes.decline');
         Route::post('conversations/{id}/quotes/{quote}/withdraw', [ChatCommerceController::class, 'withdrawQuote'])
@@ -407,7 +416,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([\App\Http\Middleware\AssignReq
         Route::get('rfqs', [RfqController::class, 'index'])->name('rfqs.index');
 
         Route::post('rfqs', [RfqController::class, 'store'])
-            ->middleware('throttle:api-rfq')->name('rfqs.store');
+            ->middleware(['email.verified', 'throttle:api-rfq'])->name('rfqs.store');
 
         Route::get('rfqs/{reference}', [RfqController::class, 'show'])->name('rfqs.show');
 
@@ -423,7 +432,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([\App\Http\Middleware\AssignReq
         Route::get('quotes/{reference}', [QuoteController::class, 'show'])->name('quotes.show');
 
         Route::post('quotes/{reference}/accept', [QuoteController::class, 'accept'])
-            ->middleware('throttle:api-decision')->name('quotes.accept');
+            ->middleware(['email.verified', 'throttle:api-decision'])->name('quotes.accept');
 
         Route::post('quotes/{reference}/decline', [QuoteController::class, 'decline'])
             ->middleware('throttle:api-decision')->name('quotes.decline');
@@ -485,7 +494,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([\App\Http\Middleware\AssignReq
             ->name('orders.reorder.eligibility');
 
         Route::post('orders/{orderReference}/reorder', [ReorderController::class, 'store'])
-            ->middleware('throttle:api-decision')->name('orders.reorder.store');
+            ->middleware(['email.verified', 'throttle:api-decision'])->name('orders.reorder.store');
 
         // Order review (buyer-initiated only): the buyer's own review of the
         // supplier on a completed order, via CompanyReviewService — the same
@@ -530,7 +539,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([\App\Http\Middleware\AssignReq
             ->name('company.verification');
 
         Route::post('company/verification/submit', [CompanyVerificationController::class, 'submit'])
-            ->middleware('throttle:api-rfq')->name('company.verification.submit');
+            ->middleware(['email.verified', 'throttle:api-rfq'])->name('company.verification.submit');
 
         // The caller's own company profile (this task) — API counterpart of
         // the exporter panel's "Edit company" form. Siblings of
@@ -563,7 +572,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([\App\Http\Middleware\AssignReq
             // Quote submission (this task): wraps QuoteService::open()/submit(),
             // the exact same write path the exporter "Create Quote" form uses.
             Route::post('rfqs/{reference}/quote', [SupplierQuoteController::class, 'store'])
-                ->middleware('throttle:api-decision')->name('rfqs.quote.store');
+                ->middleware(['email.verified', 'throttle:api-decision'])->name('rfqs.quote.store');
 
             // The supplier's own submitted quotes across all RFQs (this
             // task) — distinct from the buyer-scoped

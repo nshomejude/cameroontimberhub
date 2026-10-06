@@ -106,6 +106,21 @@ account-forming types (`processor`, `artisan`, `carbon_developer`,
 `account_type` registers a buyer, exactly as before this change — existing
 clients need no update.
 
+### Email verification
+
+Registering emails a signed verification link. Browsing and messaging reads work immediately, but **trade actions return `403 email_unverified`** until the address is verified. Platform staff and demo personas are exempt; accounts that pre-date enforcement were backfilled as verified.
+
+```json
+{ "error": { "code": "email_unverified", "message": "Verify your email address before performing this action.", "request_id": "01J8Z9M4K7QH3RQF0P2X5N6ABC" } }
+```
+
+| | |
+|---|---|
+| `POST /api/v1/auth/email/verification-notification` | Bearer token required. Re-sends the link. Rate limit 6/min. `202 { data: { verified: false, sent: true } }`; if already verified `200 { data: { verified: true, sent: false } }`. |
+| `GET /api/v1/auth/email/verify/{id}/{hash}?expires=…&signature=…` | The signed link target (no token needed; the signature is the credential). `200 { data: { verified: true } }`; a bad link is `403 invalid_verification_link`; an unsigned/expired one is `403`. |
+
+The emailed link opens the web page (`/email/verify/{id}/{hash}`), which verifies the signed-in user; mobile clients should show a "check your email" screen on `email_unverified` and re-fetch `GET /api/v1/auth/me` (`email_verified_at`) when the app returns to the foreground.
+
 ### Log in
 
 `POST /api/v1/auth/login` &nbsp;·&nbsp; rate limit: 5/min/IP + 5/min/email
@@ -261,6 +276,7 @@ Every error (any status, any cause) returns:
 |---|---|---|
 | `401` | `unauthenticated` | missing / invalid / expired token |
 | `403` | `forbidden` | token is staff or supplier, not a buyer |
+| `403` | `email_unverified` | the account's email is not verified yet — see [Email verification](#email-verification). Returned by trade actions only (create RFQ, supplier quote, accept quote / reorder, chat RFQ / quote accept, company verification submit) |
 | `404` | `not_found` | no such resource **or** it belongs to another buyer (deliberately indistinguishable) |
 | `409` | `quote_not_actionable`, `dispute_not_actionable`, `milestone_not_actionable`, or `conflict` | legal but not now — quote already settled/expired, illegal state transition |
 | `422` | `validation_failed` (or `request_rejected` for a silent anti-spam refusal) | bad input — see `details` |

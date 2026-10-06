@@ -95,6 +95,22 @@ class RegisterAccount
     /** @param array<string, mixed> $data A payload already validated by rules(). */
     public function __invoke(array $data): User
     {
+        $user = $this->createAccount($data);
+
+        // Verification mail goes out after commit and must never fail the
+        // registration (production mail is MAIL_MAILER=log until SMTP exists).
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return $user;
+    }
+
+    /** @param array<string, mixed> $data */
+    private function createAccount(array $data): User
+    {
         return DB::transaction(function () use ($data): User {
             $user = User::create([
                 'name' => $data['name'],

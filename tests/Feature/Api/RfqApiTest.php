@@ -62,18 +62,16 @@ it('creates an RFQ through IntakeService, with a reference code and the verifica
  * created unverified and the emailed signed link is the only way through —
  * exactly as for a guest on the public wizard.
  */
-it('leaves the RFQ unverified when the account email is not verified', function () {
+it('refuses an RFQ with 403 email_unverified when the account email is not verified', function () {
     $buyer = User::factory()->create(['email_verified_at' => null]);
 
-    $response = $this->actingAs($buyer, 'sanctum')
+    $this->actingAs($buyer, 'sanctum')
         ->postJson('/api/v1/rfqs', apiRfqPayload())
-        ->assertCreated()
-        ->assertJsonPath('data.email_verified', false)
-        ->assertJsonPath('meta.email_verification_required', true);
+        ->assertForbidden()
+        ->assertJsonPath('error.code', 'email_unverified');
 
-    expect(Rfq::whereReferenceCode($response->json('data.reference'))->value('email_verified_at'))->toBeNull();
-
-    Mail::assertSent(RfqVerificationMail::class);
+    expect(Rfq::count())->toBe(0);
+    Mail::assertNothingSent();
 });
 
 /** Satisfied — not bypassed — when this platform has already verified this exact address. */

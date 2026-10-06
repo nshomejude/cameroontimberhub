@@ -200,7 +200,7 @@ Route::get('/rfq/{rfq}/verify', [RfqController::class, 'verify'])->middleware('s
 Route::get('/rfq/{rfq}/responses', [BuyerQuoteController::class, 'index'])->name('buyer.rfq.responses');
 Route::get('/rfq/{rfq}/responses/{quote}', [BuyerQuoteController::class, 'show'])->name('buyer.rfq.quote');
 Route::post('/rfq/{rfq}/responses/{quote}/accept', [BuyerQuoteController::class, 'accept'])
-    ->middleware('throttle:12,1')->name('buyer.rfq.quote.accept');
+    ->middleware(['email.verified', 'throttle:12,1'])->name('buyer.rfq.quote.accept');
 Route::post('/rfq/{rfq}/responses/{quote}/decline', [BuyerQuoteController::class, 'decline'])
     ->middleware('throttle:12,1')->name('buyer.rfq.quote.decline');
 
@@ -327,6 +327,16 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
 
+// Email verification (notice / signed verify link / throttled resend). Trade
+// actions are gated by the `email.verified` middleware, which redirects here.
+Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', [\App\Http\Controllers\Auth\EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [\App\Http\Controllers\Auth\EmailVerificationController::class, 'verify'])
+        ->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+    Route::post('/email/verification-notification', [\App\Http\Controllers\Auth\EmailVerificationController::class, 'send'])
+        ->middleware('throttle:6,1')->name('verification.send');
+});
+
 // TOTP-based multi-factor authentication (blueprint §39). Self-service
 // enrolment/management is available to every signed-in user; the step-up
 // re-verify challenge is used both by RequiresRecentTwoFactor-gated routes
@@ -390,7 +400,7 @@ Route::middleware(['auth', 'buyer'])->prefix('account')->name('account.')->group
     Route::get('/messages', [MessageController::class, 'index'])->name('messages');
     Route::get('/messages/new', [MessageController::class, 'create'])->name('messages.create');
     Route::post('/messages/start', [MessageController::class, 'start'])
-        ->middleware('throttle:message-start')->name('messages.start');
+        ->middleware(['email.verified', 'throttle:message-start'])->name('messages.start');
     Route::get('/messages/{conversation}', [MessageController::class, 'show'])->name('messages.show');
     Route::post('/messages/{conversation}', [MessageController::class, 'store'])
         ->middleware('throttle:message-send')->name('messages.store');
@@ -418,10 +428,10 @@ Route::middleware(['auth', 'buyer'])->prefix('account')->name('account.')->group
 // Every route is POST. There is no GET that changes state anywhere in here.
 Route::middleware(['auth'])->prefix('messages')->name('chat.')->group(function () {
     Route::post('/{conversation}/rfq', [ChatCommerceController::class, 'storeRfq'])
-        ->middleware('throttle:chat-rfq')->name('rfq');
+        ->middleware(['email.verified', 'throttle:chat-rfq'])->name('rfq');
 
     Route::post('/{conversation}/quotes/{quote}/accept', [ChatCommerceController::class, 'acceptQuote'])
-        ->middleware('throttle:chat-decision')->name('quote.accept');
+        ->middleware(['email.verified', 'throttle:chat-decision'])->name('quote.accept');
     Route::post('/{conversation}/quotes/{quote}/decline', [ChatCommerceController::class, 'declineQuote'])
         ->middleware('throttle:chat-decision')->name('quote.decline');
     Route::post('/{conversation}/quotes/{quote}/withdraw', [ChatCommerceController::class, 'withdrawQuote'])

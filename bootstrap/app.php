@@ -70,6 +70,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'exporter.onboarded' => EnsureExporterOnboarded::class,
             'buyer' => EnsureBuyerAccount::class,
+            'email.verified' => \App\Http\Middleware\EnsureEmailVerified::class,
             'api.buyer' => EnsureApiBuyer::class,
             'api.supplier' => EnsureApiSupplier::class,
             'demo.logins.enabled' => EnsureDemoLoginsEnabled::class,

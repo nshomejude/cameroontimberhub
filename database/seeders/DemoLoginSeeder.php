@@ -141,7 +141,7 @@ class DemoLoginSeeder extends Seeder
             throw new \RuntimeException("config('demo.personas.{$key}') is missing or malformed.");
         }
 
-        return User::firstOrCreate(
+        $user = User::firstOrCreate(
             ['email' => $config['email']],
             [
                 'name' => $config['name'] ?? Str::headline($key),
@@ -150,6 +150,14 @@ class DemoLoginSeeder extends Seeder
                 'email_verified_at' => now(),
             ],
         );
+
+        // Personas must never be gated by email verification (they cannot
+        // receive mail). A persona that pre-dates enforcement is stamped here.
+        if ($user->email_verified_at === null) {
+            $user->forceFill(['email_verified_at' => now()])->save();
+        }
+
+        return $user;
     }
 
     /* ---------------------------------------------------------------- buyer */

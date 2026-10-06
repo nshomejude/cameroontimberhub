@@ -33,26 +33,12 @@ use Illuminate\Http\Response;
  * holder's account and refuses to read it from the body at all, so the
  * "different address" case cannot arise here.
  *
- * Note that `User` does not implement MustVerifyEmail and nothing in the
- * current registration flows sets `email_verified_at`. The practical
- * consequence is stated plainly rather than papered over: an API-registered
- * buyer's RFQ is created UNVERIFIED, and the emailed signed link is the only
- * way it reaches triage — identical to a guest submitting the public wizard.
- * The moment account email verification is switched on, this path starts
- * satisfying the gate with no further change. What it never does is mint a
- * verified RFQ merely because a bearer token was present.
- *
- * Which leaves the client with an RFQ it cannot release on its own, so
- * `resendVerification()` below re-sends the signed link on demand. That is an
- * interim path, not the fix. The real unblock is one of two operational
- * changes, neither of which belongs in this controller:
- *
- *   1. Switch on account email verification — make `User` implement
- *      MustVerifyEmail and have registration stamp `email_verified_at`. The
- *      condition in `store()` then starts satisfying the gate by itself.
- *   2. Configure real SMTP. Production currently runs `MAIL_MAILER=log`, so
- *      the signed link is written to a log file and never delivered; resending
- *      it changes nothing until a transport exists.
+ * `User` now implements MustVerifyEmail: registration mails a signed link, the
+ * `email.verified` middleware blocks this endpoint with 403 `email_unverified`
+ * until the account is verified, and a verified account's RFQ satisfies the
+ * gate above automatically. `resendVerification()` below re-sends the RFQ's own
+ * signed link (a separate, per-RFQ verification). Note that production runs
+ * `MAIL_MAILER=log` until SMTP is configured, so links are only logged there.
  */
 class RfqController extends Controller
 {
