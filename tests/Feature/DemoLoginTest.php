@@ -28,6 +28,23 @@ it('signs in each persona and lands it on the right home screen', function (stri
     'supplier' => ['supplier', '/dashboard'],
 ]);
 
+it('lets every configured persona sign in on the web without a 404', function () {
+    $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+
+    foreach (array_keys(config('demo.personas')) as $persona) {
+        auth()->logout();
+
+        $response = $this->post(route('demo.login', $persona));
+
+        expect($response->getStatusCode())->toBe(302, "persona {$persona} did not redirect");
+        expect(auth()->check())->toBeTrue("persona {$persona} was not signed in")
+            ->and(auth()->user()->email)->toBe(config("demo.personas.{$persona}.email"));
+
+        $landing = $response->headers->get('Location');
+        $this->followingRedirects()->get($landing)->assertSuccessful();
+    }
+});
+
 it('gives the demo supplier a company and the demo buyer none', function () {
     $supplier = User::where('email', config('demo.personas.supplier.email'))->firstOrFail();
     $buyer = User::where('email', config('demo.personas.buyer.email'))->firstOrFail();

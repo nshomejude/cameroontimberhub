@@ -338,7 +338,7 @@ Route::middleware('guest')->group(function () {
     // call always wins after the first resolution — see
     // App\Features\DemoLoginsEnabled and the demo.logins.enabled middleware).
     Route::post('/demo-login/{persona}', DemoLoginController::class)
-        ->where('persona', 'buyer|supplier|admin')
+        ->where('persona', '[a-z_]+')
         ->middleware(['throttle:demo-login', 'demo.logins.enabled'])
         ->name('demo.login');
 
