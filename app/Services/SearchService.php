@@ -208,10 +208,87 @@ class SearchService
             ->when(($filters['country'] ?? '') !== '', fn ($b) => $b->whereHas('company', fn ($c) => $c->where('region', $filters['country'])));
 
         if ($q !== '') {
-            $this->matches($query, 'name', $q);
+            $this->matchesProducts($query, $q);
         }
 
-        return $this->applyCrossSort($query, $q, 'name', $filters['sort'] ?? 'relevance');
+        return $this->applyCrossSort($query, $q, 'name', $filters['sort'] ?? 'relevance', true);
+    }
+
+    /** Minimum characters before a free-text product query runs (1 char returns an empty set). */
+    public const MIN_QUERY_CHARS = 2;
+
+    /**
+     * Product text match: FTS or trigram on the name (typo tolerance) OR a
+     * partial-word (prefix) match on the product name, its species names and
+     * the species trade names / synonyms, so "sa" and "sape" find Sapele.
+     *
+     * Prefix arms use ct_unaccent(lower()) when the DB has it, else lower() —
+     * the same runtime fallback as SearchSuggestService, so hosts without
+     * unaccent still work (just accent-sensitive). The existing trigram
+     * expression indexes serve the name arms where present.
+     */
+    private function matchesProducts(Builder $query, string $q): void
+    {
+        if (mb_strlen($q) < self::MIN_QUERY_CHARS) {
+            $query->whereRaw('false');
+
+            return;
+        }
+
+        $like = $this->escapeLike(mb_strtolower($q));
+
+        $query->where(function (Builder $w) use ($q, $like) {
+            $w->whereRaw("products.search_vector @@ plainto_tsquery('english', ?)", [$q])
+                ->orWhereRaw('products.name % ?', [$q])
+                ->orWhereRaw($this->col('products.name').' LIKE '.$this->param(), [$like.'%'])
+                ->orWhereRaw($this->col('products.name').' LIKE '.$this->param(), ['% '.$like.'%'])
+                ->orWhereIn('products.species_id', $this->speciesPrefix($like)->select('species.id'));
+        });
+    }
+
+    /** Published species where any name, trade name or synonym starts a word with $like (already escaped). */
+    private function speciesPrefix(string $like): Builder
+    {
+        return Species::published()->where(function (Builder $w) use ($like) {
+            foreach (['species.common_name', 'species.scientific_name', 'species.french_name'] as $col) {
+                $w->orWhereRaw($this->col($col).' LIKE '.$this->param(), [$like.'%'])
+                    ->orWhereRaw($this->col($col).' LIKE '.$this->param(), ['% '.$like.'%']);
+            }
+            foreach (['species.trade_names::text', 'species.synonyms::text', 'species.local_names::text'] as $col) {
+                $w->orWhereRaw($this->col($col).' LIKE '.$this->param(), ['%"'.$like.'%'])
+                    ->orWhereRaw($this->col($col).' LIKE '.$this->param(), ['% '.$like.'%']);
+            }
+        });
+    }
+
+    private function col(string $column): string
+    {
+        return app(SearchSuggestService::class)->hasUnaccent() ? "ct_unaccent(lower({$column}))" : "lower({$column})";
+    }
+
+    private function param(): string
+    {
+        return app(SearchSuggestService::class)->hasUnaccent() ? 'ct_unaccent(?)' : '?';
+    }
+
+    private function escapeLike(string $value): string
+    {
+        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
+    }
+
+    private function relevanceOrder(Builder $query, string $q, string $column, bool $prefixFirst): Builder
+    {
+        if ($prefixFirst && mb_strlen($q) >= self::MIN_QUERY_CHARS) {
+            // Exact first, then name prefix, then word prefix, then the rest.
+            $like = $this->escapeLike(mb_strtolower($q));
+            $col = $this->col('products.name');
+            $p = $this->param();
+            $query->orderByRaw("CASE WHEN {$col} = {$p} THEN 0 WHEN {$col} LIKE {$p} THEN 1 WHEN {$col} LIKE {$p} THEN 2 ELSE 3 END", [
+                mb_strtolower($q), $like.'%', '% '.$like.'%',
+            ]);
+        }
+
+        return $query->orderByRaw($this->relevance($column, $q)[0].' DESC', $this->relevance($column, $q)[1]);
     }
 
     private function crossCompanyQuery(string $q): Builder
@@ -240,7 +317,7 @@ class SearchService
             : $query->orderByRaw($this->relevance('common_name', $q)[0].' DESC', $this->relevance('common_name', $q)[1]);
     }
 
-    private function applyCrossSort(Builder $query, string $q, string $column, string $sort): Builder
+    private function applyCrossSort(Builder $query, string $q, string $column, string $sort, bool $prefixFirst = false): Builder
     {
         return match ($sort) {
             'price_asc' => $query->orderByRaw('price_amount ASC NULLS LAST'),
@@ -248,7 +325,7 @@ class SearchService
             'newest' => $query->orderByDesc('created_at'),
             default => $q === ''
                 ? $query->orderByDesc('is_featured')->orderByDesc('is_best_seller')->orderByDesc('created_at')
-                : $query->orderByRaw($this->relevance($column, $q)[0].' DESC', $this->relevance($column, $q)[1]),
+                : $this->relevanceOrder($query, $q, $column, $prefixFirst),
         };
     }
 

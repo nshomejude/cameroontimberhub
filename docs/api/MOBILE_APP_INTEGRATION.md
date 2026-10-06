@@ -385,6 +385,8 @@ Auth column: 🌐 public · 🔑 buyer token.
 | GET | `/search` | 🌐 | Cross-entity search. Query: `q` (required). Returns grouped product / species / supplier hits. |
 | GET | `/search/suggest` | 🌐 | Instant (type-ahead) search — see below. Query: `q`, `types`, `limit`. |
 
+**Partial-word matching on `GET /search?type=products`:** from 2 characters, `q` matches by *prefix* (start of the product name, or start of any word in it) and by prefix on the product's species common/scientific/French name, trade names, synonyms and local names — so `q=sa` and `q=sape` both return Sapele products, and a trade name such as `abou` finds Aboudikro (Sapele). Matching is case- and accent-insensitive when the database has `ct_unaccent()` (falls back to plain `lower()` matching otherwise). Ranking: exact name, then name prefix, then word prefix, then FTS/trigram relevance. A **1-character** `q` returns an empty `data` array (200, not an error), same as `/search/suggest`; do not call before 2 characters. Drafts, hidden products and non-public companies are never returned.
+
 ### Instant search (`GET /api/v1/search/suggest`)
 
 Type-ahead suggestions for the search bar. Public, no token needed (a token
@@ -1090,6 +1092,24 @@ state machines and authorization behave identically to the web.
 ```
 
 Note: `url` was intentionally omitted from `stats`/`activity` (the web dashboard's own copy of these arrays carries `route()` URLs for the Blade UI, which are meaningless — and would 404 — inside a native app or WebView) in favor of `key` (stats) and `type` + `reference` (activity) navigation, using the existing per-resource endpoints (`GET /rfqs/{reference}`, `/quotes/{reference}`, `/orders/{reference}`) — no new mapping table needed. A buyer with no activity at all gets empty arrays and `orders_by_status`/`value_trend: null`, not an error.
+
+#### Company-account `type_stats` (v2) and `location`
+
+For company (supplier-role) dashboards the payload now carries `type_stats_version: 2`, a `location` object and a normalised `type_stats` list:
+
+```json
+"type_stats_version": 2,
+"location": { "region": "Littoral", "city": "Douala" },
+"type_stats": [
+  { "key": "capacities", "label": "Declared capacities", "value": 3, "kind": "count", "icon": "cog-6-tooth" },
+  { "key": "local_market_visible", "label": "Visible on local market", "value": true, "kind": "bool", "icon": "eye" }
+]
+```
+
+- `kind` is one of `count | bool | text | money`; `key` is unique within the list. `label` is localised and optional for clients (render your own from `key` if preferred).
+- Keys per type: processor `capacities, transformations, output_volume_m3`; manufacturer `capacities, active_products`; artisan `active_products`; retailer `active_products, local_market_visible`; carbon_developer `carbon_projects, area_hectares, estimated_credits_per_year`; logistics `shipments_assigned`; plain supplier `[]`.
+- **Changes from v1** (v1 clients lacked `type_stats_version`): `region` and `city` are no longer stat entries (use `location`; both are `null` when unset); `local_market_visible` is now a boolean (was `1`/`0`); every entry has `kind`; logistics now returns `shipments_assigned`.
+- `stats[]` labels for company accounts are seller-worded (`open_rfqs` = "RFQs awaiting your quote", `quotes_awaiting` = "Quotes awaiting buyer decision", `active_orders` = "Active orders"); keys are unchanged.
 
 ### `GET /api/v1/conversations` (inbox)
 
