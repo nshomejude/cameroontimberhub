@@ -133,6 +133,30 @@ class Conversation extends Model
         );
     }
 
+    /**
+     * Hide threads from the user who BLOCKED the counterparty (the blocked
+     * side's list is unchanged). For a thread where $user is the buyer, it is
+     * hidden when any company member is blocked by them; for a thread where
+     * $user is on the supplier side, when the buyer is blocked by them.
+     */
+    public function scopeNotHiddenBy(Builder $query, User $user): Builder
+    {
+        $blocked = app(\App\Services\UserBlockService::class)->blockedUserIds($user);
+
+        if ($blocked === []) {
+            return $query;
+        }
+
+        return $query->where(fn (Builder $q) => $q
+            ->where(fn (Builder $b) => $b
+                ->where('user_id', $user->getKey())
+                ->whereDoesntHave('company', fn (Builder $c) => $c->whereHas('users', fn (Builder $u) => $u->whereIn('users.id', $blocked))))
+            ->orWhere(fn (Builder $s) => $s
+                ->where('user_id', '!=', $user->getKey())
+                ->whereNotIn('user_id', $blocked))
+        );
+    }
+
     /* ----------------------------------------------------------- display */
 
     /**

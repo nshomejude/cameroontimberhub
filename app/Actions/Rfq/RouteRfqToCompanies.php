@@ -27,8 +27,14 @@ class RouteRfqToCompanies
         }
 
         $routed = 0;
+        // Skip companies where a member has blocked the RFQ's buyer.
+        $blocking = $rfq->user ? app(\App\Services\UserBlockService::class)->companyIdsBlockingUser($rfq->user) : [];
 
         foreach ($companyIds as $companyId) {
+            if (in_array((int) $companyId, $blocking, true)) {
+                continue;
+            }
+
             $routing = RfqCompany::firstOrCreate(
                 ['rfq_id' => $rfq->getKey(), 'company_id' => $companyId],
                 ['status' => 'sent', 'routed_by' => $actor->getKey(), 'routed_at' => now()],

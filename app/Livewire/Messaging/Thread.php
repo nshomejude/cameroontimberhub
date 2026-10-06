@@ -94,12 +94,19 @@ class Thread extends Component
         $messaging = app(MessagingService::class);
         $conversation = $messaging->find($user, $this->conversationId);
 
-        $messaging->post(
-            $conversation,
-            $user,
-            $this->body,
-            $this->replyToId ? Message::find($this->replyToId) : null,
-        );
+        try {
+            $messaging->post(
+                $conversation,
+                $user,
+                $this->body,
+                $this->replyToId ? Message::find($this->replyToId) : null,
+            );
+        } catch (\App\Exceptions\Api\ConversationBlockedException $e) {
+            // Neutral, identical in both directions: never says who blocked whom.
+            $this->addError('body', $e->getMessage());
+
+            return;
+        }
 
         $this->reset('body', 'replyToId', 'openActionsFor');
     }

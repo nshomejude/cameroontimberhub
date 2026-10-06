@@ -10,6 +10,14 @@ class UserBlock extends Model
 {
     protected $guarded = ['id'];
 
+    protected static function booted(): void
+    {
+        $flush = fn () => app(\App\Services\UserBlockService::class)->flush();
+
+        static::saved($flush);
+        static::deleted($flush);
+    }
+
     public function blocker(): BelongsTo
     {
         return $this->belongsTo(User::class, 'blocker_id');
