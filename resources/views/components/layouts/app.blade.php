@@ -289,14 +289,8 @@
                      class="h-9 w-auto sm:h-10 xl:h-12" width="600" height="200">
             </a>
 
-            {{-- Instant search (wide screens); lg-only gets an icon link to /search. --}}
-            <x-search-suggest id="header-search" class="ml-4 hidden w-72 2xl:block" />
-
-            {{-- Desktop nav --}}
+            {{-- Desktop nav (no header search: the hero carries the search) --}}
             <nav class="ml-auto hidden items-center gap-5 whitespace-nowrap xl:flex 2xl:gap-7">
-                <a href="{{ url('/search') }}" class="shrink-0 text-ink hover:text-forest-700 2xl:hidden" aria-label="{{ __('messages.nav.search') }}">
-                    <x-heroicon-o-magnifying-glass class="h-5 w-5" />
-                </a>
                 @foreach ($nav as $item)
                     <a href="{{ $item['url'] }}" @class([
                         'relative whitespace-nowrap py-2 text-sm font-medium transition',
@@ -374,20 +368,10 @@
             {{-- Mobile actions --}}
             <div class="ml-auto flex items-center gap-1 xl:hidden">
                 <x-lang-toggle variant="header" :labels="$localeLabels" :more="false" class="mr-1" />
-                <button type="button" @click="mobileSearch = ! mobileSearch; $nextTick(() => mobileSearch && document.getElementById('mobile-header-search').focus())"
-                        class="flex h-10 w-10 items-center justify-center rounded-lg text-ink" aria-label="{{ __('messages.nav.search') }}"
-                        aria-controls="mobile-search-panel" :aria-expanded="mobileSearch ? 'true' : 'false'">
-                    <x-heroicon-o-magnifying-glass class="h-6 w-6" />
-                </button>
                 <a href="{{ auth()->check() ? route('account.index') : route('login') }}" class="relative flex h-10 w-10 items-center justify-center rounded-lg text-ink" aria-label="{{ __('messages.nav.account') }}">
                     <x-heroicon-o-user class="h-6 w-6" />
                 </a>
             </div>
-        </div>
-
-        {{-- Mobile instant search panel --}}
-        <div id="mobile-search-panel" x-show="mobileSearch" x-cloak class="border-t border-sand-200 px-4 py-2 xl:hidden">
-            <x-search-suggest id="mobile-header-search" class="w-full" />
         </div>
 
         {{-- Mobile slide-in menu --}}

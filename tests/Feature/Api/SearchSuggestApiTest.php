@@ -134,13 +134,12 @@ it('sends a short public cache header with an ETag and honours If-None-Match', f
     $this->getJson('/api/v1/search/suggest?q=iroko', ['If-None-Match' => $etag])->assertStatus(304);
 });
 
-it('renders the accessible instant-search combobox in the public header', function () {
+it('does not render a search box in the public header (the hero carries the search)', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('role="combobox"', false)
-        ->assertSee('aria-controls="header-search-listbox"', false)
-        ->assertSee('id="mobile-header-search"', false)
-        ->assertSee('action="'.url('/search').'"', false);
+        ->assertDontSee('aria-controls="header-search-listbox"', false)
+        ->assertDontSee('id="mobile-header-search"', false)
+        ->assertDontSee('id="mobile-search-panel"', false);
 });
 
 it('has its own 120/min throttle', function () {
