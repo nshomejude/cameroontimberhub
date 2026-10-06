@@ -28,6 +28,8 @@ class ContactController extends Controller
             'hours_note' => $c['hours_note'] ?? null,
             'address' => implode(', ', $address['lines'] ?? []) ?: null,
             'website' => $c['website'] ?? null,
+            // Additive: public web form for "request deletion of some of my data".
+            'data_deletion_url' => url('/contact?topic=data_deletion'),
         ]]);
     }
 }

@@ -1657,3 +1657,8 @@ Registry transition table (`CarbonRegistryStatus`): draft -> submitted; submitte
 - Stable keys for client-side translation (English text fields are kept): `status` (already a key; `status_label` is English), `missing_documents[].key`, `badges[].type_key` (same value as `badges[].type`), `next_step_key` in `upload_missing_documents`, `verification_under_review`, `verification_rejected_resubmit`, `company_suspended_contact_support`, `submit_verification_request`.
 - The English strings are passed through `__()`, so `Accept-Language` is honoured once a locale file defines them; none were added.
 - `GET /supplier/shipments` and `/{id}` carry `can_assign_carrier_fleet` (bool): true only for a member of the booked carrier company whose booking is `carrier_status: accepted` (the gate of `PATCH supplier/shipments/{id}/carrier-assignment`); false for the supplier side and for pending/declined bookings.
+
+### Contact details and data-deletion requests
+
+- `GET /contact` (public) gains the additive field `data_deletion_url` (`<site>/contact?topic=data_deletion`). Open it in the browser or an in-app web view: it is the public web contact form with the new category `data_deletion` ("Request deletion of my data") preselected. No sign-in is needed, so it also works for people without an account.
+- The web contact form is the only submit path (`POST /contact`, throttled 6/min); there is no API endpoint for it. Category `data_deletion` is stored as a `[Data deletion request]` subject prefix on `contact_messages` (no schema change) and staff are mailed with that prefix. For deleting a whole account, use the existing account deletion flow (see above; public info page `/delete-account`).

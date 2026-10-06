@@ -221,6 +221,16 @@
                     </div>
                 @endif
 
+                @if (old('category', $selectedCategory ?? null) === 'data_deletion')
+                    <div class="mt-6 rounded-xl border border-sand-200 bg-sand-50 p-4 text-[1.0625rem] leading-relaxed text-ink-soft" id="data-deletion-help">
+                        <p class="font-semibold text-forest-800">{{ __('datarequest.helper_title') }}</p>
+                        <p class="mt-2">{{ __('datarequest.helper_intro') }}</p>
+                        <p class="mt-2">{{ __('datarequest.helper_kept') }}</p>
+                        <p class="mt-2">{{ __('datarequest.helper_review') }}</p>
+                        <p class="mt-2">{!! __('datarequest.helper_account', ['link' => '<a href="'.e(route('account.delete.info')).'" class="font-semibold text-forest-700 underline">'.e(__('datarequest.helper_account_link')).'</a>']) !!}</p>
+                    </div>
+                @endif
+
                 <form method="POST" action="{{ route('contact.store') }}" class="mt-6 space-y-4" novalidate>
                     @csrf
 
@@ -270,7 +280,7 @@
                                 @error('category') aria-invalid="true" aria-describedby="contact-category-error" @enderror
                                 class="mt-1.5 @error('category') {{ $input.' '.$inputError }} @else {{ $input }} @enderror">
                             @foreach (($categories ?? []) as $value => $label)
-                                <option value="{{ $value }}" @selected(old('category') === $value)>{{ $label }}</option>
+                                <option value="{{ $value }}" @selected(old('category', $selectedCategory ?? null) === $value)>{{ $value === 'data_deletion' ? __('datarequest.category_label') : $label }}</option>
                             @endforeach
                         </select>
                         <p class="mt-1.5 text-[0.9375rem] text-ink-soft">{{ __('messages.contact.category_hint') }}</p>

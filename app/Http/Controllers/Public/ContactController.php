@@ -14,8 +14,11 @@ use Illuminate\View\View;
 
 class ContactController extends Controller
 {
-    public function show(): View
+    public function show(Request $request): View
     {
+        $topic = (string) $request->query('topic', '');
+        $selectedCategory = array_key_exists($topic, self::categories()) ? $topic : null;
+
         $page = Page::where('slug', 'contact')->where('is_published', true)->firstOrFail();
 
         $details = self::details($page);
@@ -24,6 +27,7 @@ class ContactController extends Controller
             'page' => $page,
             'details' => $details,
             'categories' => self::categories(),
+            'selectedCategory' => $selectedCategory,
             'mapUrl' => self::mapUrl($details),
             'schema' => self::schema($details),
             'breadcrumbs' => [
@@ -142,6 +146,7 @@ class ContactController extends Controller
             'verification' => 'Verification',
             'partnership' => 'Partnership',
             'dispute' => 'Dispute or complaint',
+            'data_deletion' => 'Data deletion request',
         ];
     }
 

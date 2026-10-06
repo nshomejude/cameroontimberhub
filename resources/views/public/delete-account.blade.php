@@ -34,6 +34,9 @@
                 </ul>
             </section>
 
+            <p class="mt-8 text-[1.0625rem] leading-relaxed text-ink-soft">{{ __('datarequest.delete_account_link_hint') }}
+                <a href="{{ route('contact', ['topic' => 'data_deletion']) }}" class="font-semibold text-forest-700 underline">{{ __('datarequest.delete_account_link') }}</a></p>
+
             <section class="mt-8" aria-labelledby="da-kept">
                 <h2 id="da-kept" class="text-[1.25rem] font-semibold text-forest-800">{{ __('site.delete_account.kept_heading') }}</h2>
                 <p class="mt-2 text-[1.0625rem] leading-relaxed text-ink-soft">{{ __('site.delete_account.kept_text') }}</p>
