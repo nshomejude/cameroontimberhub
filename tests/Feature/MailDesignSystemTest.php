@@ -31,8 +31,8 @@ it('renders brand header, footer and escapes injected markup', function (string 
     // HTML must carry the hostile name escaped. (Plain text legitimately
     // decodes entities and is never interpreted as markup.)
     expect($out['html'])->not->toContain('<script>');
-    expect($out['html'])->toContain('<h1')->toContain('#1b3425')->toContain('Georgia');
-    expect($out['html'])->toContain('<h1')->toContain('#1b3425')->toContain('Georgia');
+    expect($out['html'])->toContain('<h1')->toContain('#21362b')->toContain('Georgia');
+    expect($out['html'])->toContain('<h1')->toContain('#21362b')->toContain('Georgia');
 })->with('templates');
 
 it('includes notification settings except on security mail', function (string $name) {

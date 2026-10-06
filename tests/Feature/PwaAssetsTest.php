@@ -13,7 +13,7 @@ it('serves a valid manifest with the required keys', function () {
     foreach (['id', 'name', 'short_name', 'start_url', 'scope', 'display', 'lang', 'dir', 'categories', 'icons', 'shortcuts', 'theme_color', 'background_color'] as $key) {
         expect($m)->toHaveKey($key);
     }
-    expect($m['theme_color'])->toBe('#07533D')
+    expect($m['theme_color'])->toBe('#21362b')
         ->and($m['background_color'])->toBe('#FCFCF9')
         ->and($m['orientation'])->toBe('any');
 });
@@ -51,6 +51,10 @@ it('keeps the layout meta in sync with the manifest', function () {
     $apple = public_path('icons/apple-touch-icon.png');
     expect(is_file($apple))->toBeTrue();
     expect(array_slice(getimagesize($apple), 0, 2))->toBe([180, 180]);
+});
+
+it('writes the brand green into the dynamic theme-color in app.js', function () {
+    expect(File::get(resource_path('js/app.js')))->toContain("'#21362b'");
 });
 
 it('has a service worker that never caches authenticated areas or bad responses', function () {

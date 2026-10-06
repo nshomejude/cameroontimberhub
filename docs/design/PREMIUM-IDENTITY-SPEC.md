@@ -4,7 +4,7 @@ Status: DRAFT for owner decisions (2026-10-06). Nothing here is built until the 
 
 ## 1. Gaps found in the first mockups (to fix in the spec, not by patching)
 
-1. Two different greens (#254f35 in the email theme, #0f2e1f in the later mockups). One token set below replaces both.
+1. Two different greens (#254f35 in the email theme, #0f2e1f in the later mockups). Resolved: the single platform green is the footer green #21362b (see docs/design/BRAND-GREEN.md).
 2. The crest, laurel, crown and tree were invented in the mockup. No approved logo or crest exists. A crown also implies royalty or state; decide whether to keep it.
 3. The certificate line "REPUBLIC OF CAMEROON" can read as government endorsement. It must be removed unless an authority actually issues or endorses it. Legal wording needs the owner's sign-off.
 4. QR codes and barcodes in the mockups were fake patterns. The product already has real services (CertificateQrCodeService, BarcodeService, Ed25519 CertificateSigningService, public verify route). The designs must use those, never decoration.
@@ -19,9 +19,9 @@ Status: DRAFT for owner decisions (2026-10-06). Nothing here is built until the 
 
 | Token | Value | Use |
 |---|---|---|
-| forest-900 | #0f2e1f | headers, card base, text on ivory |
-| forest-700 | #1d5a3a | secondary ink, watermark tint |
-| forest-600 | #254f35 | buttons (kept for email buttons) |
+| forest-700 | #21362b | THE green: headers, card base, text on ivory, buttons, email buttons |
+| forest-900 | #12251b | darkest band, text on ivory where extra depth is needed |
+| forest-600 | #2c4a3a | secondary ink, watermark tint, hover |
 | gold-500 | #b8923a | foil lines, rules |
 | gold-300 | #d9bb62 | foil fill, wordmark on forest |
 | ivory-100 | #f4ecd8 | paper |
