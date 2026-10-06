@@ -128,5 +128,14 @@
                 <button type="submit" class="{{ $btn }}">{{ __('messages.account_center.save_preferences') }}</button>
             </form>
         </x-account.panel>
+        {{-- Your data: export + deletion --}}
+        <x-account.panel title="Your data" subtitle="Download a copy of your personal data, or delete your account.">
+            <div class="space-y-4 text-[1.0625rem] text-ink-soft">
+                <p>Export your profile, company membership, RFQs, quotes, orders summary, messages you sent, favorites, follows, notifications and consents as a JSON file.</p>
+                <a href="{{ route('account.export') }}" class="{{ $btn }}">Download my data</a>
+                <p>Deleting your account anonymises it and signs you out everywhere. Financial and legal records are retained.</p>
+                <a href="{{ route('account.delete') }}" class="font-semibold text-red-700 underline">Delete my account</a>
+            </div>
+        </x-account.panel>
     </div>
 </x-layouts.account>

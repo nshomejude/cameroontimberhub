@@ -10,7 +10,7 @@
                 This signs you out everywhere and permanently removes your name, email and phone number.
                 Orders, quotes and messages you were part of stay on record for your trading partners,
                 shown as “Deleted user”. If you are the only member of a company, that company and its
-                products are archived. This cannot be undone.
+                products are archived. Orders, invoices, payments and disputes are kept as financial and legal records,\n                linked to the anonymised account. If you are the only owner of a company that still has open orders,\n                disputes or an active subscription, you will be asked to resolve those first. This cannot be undone.
             </p>
 
             <div class="mt-6">
@@ -27,6 +27,16 @@
                     icon="lock-closed"
                     autocomplete="current-password"
                     :required="true" />
+
+                @if ($user->hasTwoFactorEnabled())
+                    <x-auth.field
+                        name="code"
+                        label="Two-factor code (or a recovery code)"
+                        type="text"
+                        icon="lock-closed"
+                        autocomplete="one-time-code"
+                        :required="true" />
+                @endif
 
                 <label class="flex items-start gap-3 text-[1.0625rem] text-ink-soft">
                     <input type="checkbox" name="confirm" value="1" class="mt-1 h-5 w-5 rounded border-sand-300">

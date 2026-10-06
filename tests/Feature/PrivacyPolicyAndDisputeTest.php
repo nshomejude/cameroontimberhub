@@ -39,18 +39,19 @@ it('renders the Privacy Policy page and addresses the required data-protection t
     // Newly strengthened / added by this change.
     $response->assertSee('request deletion of your personal data', false);
     $response->assertSee('legally appropriate', false);
-    $response->assertSee('do not currently offer an automated, self-service data export or account-deletion tool', false);
+    $response->assertSee('download a JSON copy of their own data', false);
+    $response->assertSee('orders, invoices, payments and disputes are retained', false);
     $response->assertSee('How we manage service providers (processors)', false);
     $response->assertSee('Data incidents and breach response', false);
     $response->assertSee('Disputes and complaints');
 });
 
-it('does not claim a self-service export or delete feature that does not exist', function () {
+it('still routes access and correction requests to the team', function () {
     seedPage('privacy');
 
     $response = $this->get('/privacy');
 
-    $response->assertSee('handled manually by our team', false);
+    $response->assertSee('handled by our team', false);
 });
 
 // ---------------------------------------------------------------------------

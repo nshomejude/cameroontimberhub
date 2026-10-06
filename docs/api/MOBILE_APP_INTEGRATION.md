@@ -882,21 +882,29 @@ All `POST` routes above (create and every decision) share the `api-decision` rat
 
 Each item carries server-computed `actions[]` for the caller — render only those.
 
+### Personal-data export
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | ``/auth/me/export`` | The caller's own data as JSON, `{data}` envelope. Throttled 5/min (``429``). Sent with ``Content-Disposition: attachment``. |
+
+``data`` keys: ``exported_at``, ``profile`` (no password / 2FA secret / tokens), ``companies`` (name + role), ``rfqs``, ``quotes`` (on your RFQs and your companies' quotes: reference, status, totals), ``orders`` (summary of orders where you are the buyer), ``messages_sent``, ``favorites``, ``follows``, ``notifications``, ``consents``. Never contains other users' data. Web equivalent: ``GET /account/export`` (button on Account settings, "Your data").
+
 ### Account deletion (App Store / Play requirement)
 
 | Method | Path | Purpose |
 |---|---|---|
-| DELETE | `/auth/me` | Body: `password` (current). `204` on success. Throttled 5/min. |
+| DELETE | `/auth/me` | Body: `password` (current) and, when 2FA is enabled, `code` (TOTP) or `recovery_code`. `204` on success. Throttled 5/min. |
 
 Effects: every Sanctum token and Expo device token is revoked; the user row is
 **kept but anonymised** (`name` → `Deleted user`, `email` →
-`deleted+{id}@deleted.invalid`, `phone` null, 2FA cleared, random password) so
+`deleted-{id}@deleted.invalid`, `phone` null, 2FA cleared, random password) so
 orders/quotes/messages keep their links; favorites/follows/roles removed;
 company memberships detached. A company where the user was the **only member**
 is archived (`status=archived`) together with its products. Logged to the
 activity log as `account_deleted`.
 
-Errors: `422` wrong/missing password (`error.details.password`); `403
+Errors: `422` wrong/missing password (`error.details.password`) or, with 2FA on, a missing/invalid `code` (`error.details.code`); `409 resolve_open_obligations_first` when the user is the sole owner of a company with open orders, unresolved disputes or an active subscription (the message lists what to resolve); `403
 staff_cannot_self_delete`; `409 transfer_ownership_first` when the user is the
 sole owner of a company that still has other members.
 
