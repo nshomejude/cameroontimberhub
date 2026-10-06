@@ -19,6 +19,9 @@ final class RfqRoutingResult
 
     public const REASON_INELIGIBLE_STATUS = 'company_status';
 
+    /** A member of the company blocked the RFQ's buyer. Staff-facing only; never shown to the buyer. */
+    public const REASON_SUPPLIER_UNAVAILABLE = 'supplier_unavailable';
+
     /**
      * @param  list<array{company_id: int, company: ?string, reason: string}>  $skipped
      */
@@ -35,6 +38,7 @@ final class RfqRoutingResult
             self::REASON_ALREADY_ROUTED => 'already routed',
             self::REASON_CONSENT_REVOKED => 'buyer revoked sharing consent',
             self::REASON_INELIGIBLE_STATUS => 'company is not verified or pending verification',
+            self::REASON_SUPPLIER_UNAVAILABLE => 'supplier unavailable for this buyer',
             default => $reason,
         };
     }

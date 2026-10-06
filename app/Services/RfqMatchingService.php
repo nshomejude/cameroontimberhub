@@ -11,6 +11,7 @@ use App\Models\Rfq;
 use App\Services\Ai\AiGateway;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -102,6 +103,12 @@ class RfqMatchingService
             return $query->whereRaw('1 = 0');
         }
 
+        // Hide RFQs whose owner has been blocked by a member of this company.
+        $query->where(fn (Builder $q) => $q->whereNull('user_id')->orWhereNotIn('user_id', DB::table('user_blocks as b')
+            ->join('company_user as cu', 'cu.user_id', '=', 'b.blocker_id')
+            ->where('cu.company_id', $company->getKey())
+            ->select('b.blocked_id')));
+
         $allowedTypes = collect(RfqType::cases())
             ->filter(fn (RfqType $t) => ($targets = $t->targetOrganisationTypes()) === null
                 || ($company->type !== null && in_array($company->type, $targets, true)))
@@ -188,6 +195,12 @@ class RfqMatchingService
             // the destination country still count as candidates if no
             // species match narrows things down, so this only orders.
             $query->orderByRaw('country_code = ? desc', [$rfq->destination_country_code]);
+        }
+
+        // A company where any member has blocked the buyer is never a candidate.
+        $buyer = $rfq->user;
+        if ($buyer !== null && ($blocking = app(UserBlockService::class)->companyIdsBlockingUser($buyer)) !== []) {
+            $query->whereNotIn('companies.id', $blocking);
         }
 
         return $query->with(['species', 'verificationBadges'])

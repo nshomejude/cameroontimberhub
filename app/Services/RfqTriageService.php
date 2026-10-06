@@ -134,6 +134,7 @@ class RfqTriageService
 
         $routed = 0;
         $skipped = [];
+        $blockingCompanyIds = $rfq->user ? app(\App\Services\UserBlockService::class)->companyIdsBlockingUser($rfq->user) : [];
         foreach ($companyIds as $companyId) {
             $company = Company::find($companyId);
 
@@ -157,6 +158,14 @@ class RfqTriageService
 
             if (! $company->hasFeature('leads_receive')) {
                 $skipped[] = ['company_id' => (int) $companyId, 'company' => $company->legal_name, 'reason' => RfqRoutingResult::REASON_NO_ENTITLEMENT];
+
+                continue;
+            }
+
+            // A member of this company has blocked the buyer: skip silently
+            // (the buyer is never told; staff see a neutral reason).
+            if (in_array((int) $companyId, $blockingCompanyIds, true)) {
+                $skipped[] = ['company_id' => (int) $companyId, 'company' => $company->legal_name, 'reason' => RfqRoutingResult::REASON_SUPPLIER_UNAVAILABLE];
 
                 continue;
             }
