@@ -28,6 +28,9 @@ class TransformationRequestResource extends JsonResource
                 'common_name' => $this->species->common_name,
             ] : null,
             'volume_m3' => (string) $this->volume_m3,
+            'input_description' => $this->input_description,
+            'target_spec' => $this->target_spec,
+            'notes' => $this->notes,
             'deadline' => $this->deadline?->toDateString(),
             'requester' => [
                 'name' => $this->requesterCompany?->name,

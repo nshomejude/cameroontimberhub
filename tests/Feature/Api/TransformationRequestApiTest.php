@@ -60,6 +60,14 @@ it('creates a transformation request against a verified processor', function () 
     expect($response->json('data.requester.slug'))->toBe($requesterCompany->slug);
     expect($response->json('data.provider.slug'))->toBe($providerCompany->slug);
     expect($response->json('data.reference'))->toStartWith('CTH-XFR-');
+    expect($response->json('data.input_description'))->toBe('Rough sawn logs')
+        ->and($response->json('data.target_spec'))->toBe('25mm planks')
+        ->and($response->json('data.notes'))->toBe('Please prioritise')
+        ->and($response->json('data'))->toHaveKey('lot_transformation_id')
+        ->and($response->json('data.lot_transformation_id'))->toBeNull();
+    foreach ($response->json('data.actions') as $action) {
+        expect($action)->toHaveKey('key');
+    }
 
     Notification::assertSentTo($providerCompany->users, TransformationRequestCreatedNotification::class);
 });
