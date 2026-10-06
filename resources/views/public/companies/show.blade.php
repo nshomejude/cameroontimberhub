@@ -125,7 +125,7 @@
 @endphp
 
 <x-layouts.app
-    :title="$company->meta_title ?: $company->name.' — verified Cameroon timber supplier'"
+    :title="$company->meta_title ?: $company->name.' | '.($company->status === \App\Enums\CompanyStatus::Verified ? 'Verified Cameroon Timber Supplier' : 'Cameroon Timber Supplier')"
     :description="$company->meta_description ?: Str::limit(strip_tags((string) $company->description), 160)"
     :image="$company->coverUrl()"
     type="profile"

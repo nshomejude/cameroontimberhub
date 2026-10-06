@@ -94,8 +94,8 @@
 @endphp
 
 <x-layouts.app
-    title="Cameroon Timber Hub — B2B marketplace for verified Cameroon timber suppliers"
-    description="Source Iroko, Sapele, Tali, Ayous, Padouk, Wenge, Doussie and Azobé from verified Cameroon timber suppliers. Compare quotes, post an RFQ and export with full SIGIF II and legality documentation."
+    title="Cameroon Timber Hub | Verified Cameroon Timber Suppliers"
+    description="Source Iroko, Sapele, Tali and Ayous from verified Cameroon exporters. Request quotes and get export documentation support."
     :schema="$schema"
     :image="asset('img/hero/timber-logs-forest.jpg')">
 
