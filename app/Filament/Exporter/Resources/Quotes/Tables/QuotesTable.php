@@ -4,6 +4,7 @@ namespace App\Filament\Exporter\Resources\Quotes\Tables;
 
 use App\Enums\ConversationTopic;
 use App\Enums\QuoteStatus;
+use App\Filament\Exporter\Resources\Quotes\QuoteResource;
 use App\Models\Quote;
 use App\Services\ChatCommerceService;
 use App\Services\MessagingService;
@@ -38,8 +39,9 @@ class QuotesTable
                 SelectFilter::make('status')->options(QuoteStatus::options()),
             ])
             ->defaultSort('created_at', 'desc')
+            ->recordUrl(fn (Quote $record): ?string => QuoteResource::canEdit($record) ? QuoteResource::getUrl('edit', ['record' => $record]) : null)
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()->visible(fn (Quote $record): bool => QuoteResource::canEdit($record)),
 
                 Action::make('submit')
                     ->label('Submit')
