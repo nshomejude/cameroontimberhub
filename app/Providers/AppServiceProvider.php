@@ -36,6 +36,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(CommandBus::class);
         $this->app->singleton(QueryBus::class);
+        // Per-request memo of block id lists (flushed on every block write).
+        $this->app->scoped(\App\Services\UserBlockService::class);
     }
 
     /**
@@ -226,6 +228,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Opening threads is rarer than posting in one, and each new thread
         // notifies a supplier, so it gets a much smaller budget.
+        RateLimiter::for('api-user-block', fn (Request $request) => Limit::perMinute(30)
+            ->by('user-block:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
         RateLimiter::for('message-start', fn (Request $request) => Limit::perHour(30)
             ->by('msg-start:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
 
