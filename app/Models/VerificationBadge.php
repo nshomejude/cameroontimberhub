@@ -53,6 +53,19 @@ class VerificationBadge extends Model
         return $this->belongsTo(CompanyDocument::class, 'supporting_document_id');
     }
 
+    /**
+     * Active badges expiring within $days (default 30) — the single definition
+     * shared by the admin ExpiringBadgesWidget and the staff API dashboard.
+     */
+    public function scopeExpiringSoon(Builder $query, int $days = 30): Builder
+    {
+        return $query
+            ->where('status', BadgeStatus::Active->value)
+            ->whereNotNull('valid_until')
+            ->whereDate('valid_until', '<=', now()->addDays($days))
+            ->whereDate('valid_until', '>=', today());
+    }
+
     /** Active and within its validity window. */
     public function scopeActive(Builder $query): Builder
     {

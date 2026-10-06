@@ -246,6 +246,10 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
     // "Contact us" screen. No auth.
     Route::get('contact', ContactController::class)->name('contact');
 
+    /* ------------------------------------------ staff admin (mobile app) */
+    // Own file to keep this block isolated: routes/api_staff_admin.php.
+    require __DIR__.'/api_staff_admin.php';
+
     /* --------------------------------------------- any authenticated user */
 
     Route::middleware(['auth:sanctum'])->group(function (): void {
