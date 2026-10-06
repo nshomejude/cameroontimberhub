@@ -63,7 +63,7 @@
 
     $firstTab = $tabs->first()['id'] ?? 'description';
 
-    $btnPrimary = 'flex w-full items-center justify-center gap-2 rounded-lg bg-forest-700 px-5 py-3.5 text-[1.125rem] font-semibold text-white transition hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2';
+    $btnPrimary = 'flex w-full items-center justify-center gap-2 rounded-lg bg-forest-700 px-5 py-3.5 text-[1.125rem] font-semibold text-white transition hover:bg-forest-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2';
     $btnGhost = 'flex w-full items-center justify-center gap-2 rounded-lg border border-sand-300 px-5 py-3 text-[1.125rem] font-semibold text-ink transition hover:border-forest-600 hover:text-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2';
     $card = 'rounded-xl border border-sand-300/70 bg-white';
 @endphp
@@ -560,7 +560,7 @@
                                             <h3 class="text-[1rem] font-bold text-ink">Have Questions?</h3>
                                             <p class="mt-1.5 text-[1.0625rem] leading-relaxed text-ink-soft">Our timber experts are ready to help you find the right product.</p>
                                             <a href="{{ route('contact') }}"
-                                               class="mt-4 inline-flex items-center gap-2 rounded-lg bg-forest-700 px-4 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
+                                               class="mt-4 inline-flex items-center gap-2 rounded-lg bg-forest-700 px-4 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
                                                 <x-heroicon-o-chat-bubble-left-right class="h-4 w-4" />
                                                 Chat with Expert
                                             </a>

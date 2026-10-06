@@ -160,7 +160,7 @@
     @if ($showApply)
         <div class="border-t border-sand-200 bg-white px-5 py-4">
             <button type="button" @click="$dispatch('close-filter-drawer')"
-                    class="flex w-full items-center justify-center gap-2 rounded-lg bg-forest-700 px-5 py-3 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-300 focus-visible:ring-offset-2">
+                    class="flex w-full items-center justify-center gap-2 rounded-lg bg-forest-700 px-5 py-3 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-300 focus-visible:ring-offset-2">
                 <x-heroicon-o-funnel class="h-4 w-4" />
                 Apply Filters
             </button>

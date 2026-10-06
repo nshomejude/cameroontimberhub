@@ -49,7 +49,7 @@
         <div class="mt-12 rounded-2xl bg-forest-50 dark:bg-forest-950 border border-forest-100 dark:border-forest-900 p-8">
             <h2 class="font-display text-xl font-semibold text-forest-950 dark:text-sand-100">{{ __('site.exporter_species.dont_see') }}</h2>
             <p class="mt-2 text-ink-soft dark:text-[#b3ab9b]">{{ __('site.exporter_species.dont_see_body') }}</p>
-            <a href="{{ route('rfq.create', ['species' => $species->slug]) }}" class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-800">
+            <a href="{{ route('rfq.create', ['species' => $species->slug]) }}" class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-600">
                 {{ __('site.exporter_species.submit_request') }} <x-heroicon-m-arrow-right class="h-4 w-4" />
             </a>
         </div>

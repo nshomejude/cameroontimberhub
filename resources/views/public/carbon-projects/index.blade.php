@@ -52,7 +52,7 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="w-full rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-800">
+                    <button type="submit" class="w-full rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-600">
                         {{ __('messages.made_in_cameroon.apply_filters') }}
                     </button>
 
@@ -65,7 +65,7 @@
             {{-- Sticky "show results" bar while the mobile drawer is open --}}
             <div x-show="filtersOpen" x-cloak class="fixed inset-x-0 bottom-0 z-50 border-t border-sand-200 bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgba(0,0,0,0.08)] dark:border-[#2c2a24] dark:bg-[#1f1d18] lg:hidden">
                 <button type="button" @click="filtersOpen = false"
-                        class="w-full rounded-full bg-forest-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-forest-800">
+                        class="w-full rounded-full bg-forest-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-forest-600">
                     {{ __('messages.common.show_results') }}
                 </button>
             </div>

@@ -45,7 +45,7 @@
                             <form method="POST" action="{{ route('account.orders.trade-assurance.confirm', ['order' => $order, 'milestone' => $milestone]) }}">
                                 @csrf
                                 <button type="submit"
-                                    class="inline-flex items-center justify-center rounded-full bg-forest-700 px-4 py-2 text-[0.9375rem] font-semibold text-white transition hover:bg-forest-800">
+                                    class="inline-flex items-center justify-center rounded-full bg-forest-700 px-4 py-2 text-[0.9375rem] font-semibold text-white transition hover:bg-forest-600">
                                     {{ __('messages.account.ta_confirm_milestone') }}
                                 </button>
                             </form>

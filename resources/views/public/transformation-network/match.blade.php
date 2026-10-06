@@ -35,7 +35,7 @@
                     @endforeach
                 </select>
             </div>
-            <button type="submit" class="rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-800">{{ __('messages.transformation.find_matches') }}</button>
+            <button type="submit" class="rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-600">{{ __('messages.transformation.find_matches') }}</button>
         </form>
 
         @if ($matches->isNotEmpty())

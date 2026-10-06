@@ -11,7 +11,7 @@
 @php
     $layout = in_array($layout, ['letter', 'notice', 'security'], true) ? $layout : 'notice';
     $showSettings = $settings ?? ($layout !== 'security');
-    $h1 = 'margin:0 0 18px 0;font-family:Georgia,\'Times New Roman\',serif;font-size:'.($layout === 'notice' ? '20' : '24').'px;line-height:1.3;font-weight:bold;color:#1b3425;';
+    $h1 = 'margin:0 0 18px 0;font-family:Georgia,\'Times New Roman\',serif;font-size:'.($layout === 'notice' ? '20' : '24').'px;line-height:1.3;font-weight:bold;color:#21362b;';
 @endphp
 <x-mail::layout :preheader="$preheader">
 <x-slot:header>
@@ -33,7 +33,7 @@
 <x-slot:outro>
 @if ($layout === 'letter')
 <p style="margin:24px 0 4px 0;font-size:15px;line-height:1.7;color:#5b554a;">{{ __('With best regards,') }}</p>
-<p style="margin:0 0 24px 0;font-size:15px;line-height:1.7;color:#1b3425;font-weight:bold;">{{ __('The Cameroon Timber Hub team') }}</p>
+<p style="margin:0 0 24px 0;font-size:15px;line-height:1.7;color:#21362b;font-weight:bold;">{{ __('The Cameroon Timber Hub team') }}</p>
 @endif
 @if ($layout === 'security')
 <x-mail::callout :title="__('If this wasn\'t you')">

@@ -9,8 +9,8 @@
     // Segment colours, keyed by the enum's own colour name so a status reads
     // the same here as it does on the order screens.
     $segmentColor = [
-        'success' => '#15703d',
-        'info' => '#1f7d45',
+        'success' => '#2c4a3a',
+        'info' => '#436b58',
         'warning' => '#c38851',
         'danger' => '#8a5a30',
         'gray' => '#c2c2b8',
@@ -66,18 +66,18 @@
                                      class="h-40 w-full lg:h-52" aria-label="{{ __('messages.account.awarded_value_monthly_aria') }}">
                                     <defs>
                                         <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%" stop-color="#15703d" stop-opacity="0.28" />
-                                            <stop offset="100%" stop-color="#15703d" stop-opacity="0" />
+                                            <stop offset="0%" stop-color="#2c4a3a" stop-opacity="0.28" />
+                                            <stop offset="100%" stop-color="#2c4a3a" stop-opacity="0" />
                                         </linearGradient>
                                     </defs>
                                     @foreach ([24, 112, 200] as $gy)
                                         <line x1="0" y1="{{ $gy }}" x2="600" y2="{{ $gy }}" stroke="#e0e0da" stroke-width="1" vector-effect="non-scaling-stroke" />
                                     @endforeach
                                     <polygon points="0,200 {{ $line }} 600,200" fill="url(#trendFill)" />
-                                    <polyline points="{{ $line }}" fill="none" stroke="#15703d" stroke-width="2.5"
+                                    <polyline points="{{ $line }}" fill="none" stroke="#2c4a3a" stroke-width="2.5"
                                               stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
                                     @foreach ($coords as $c)
-                                        <circle cx="{{ $c['x'] }}" cy="{{ $c['y'] }}" r="3.5" fill="#0a5223" vector-effect="non-scaling-stroke">
+                                        <circle cx="{{ $c['x'] }}" cy="{{ $c['y'] }}" r="3.5" fill="#21362b" vector-effect="non-scaling-stroke">
                                             <title>{{ $c['point']['month'] }} — {{ BuyerDashboard::money($trend['currency'], $c['point']['value']) }}</title>
                                         </circle>
                                     @endforeach

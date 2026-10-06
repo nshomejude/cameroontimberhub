@@ -105,7 +105,7 @@
                 <div class="flex gap-2">
                     <span class="flex-1 rounded-lg border border-sand-300 px-3 py-2 text-center text-[1.0625rem] font-semibold text-ink transition group-hover:border-forest-600 group-hover:text-forest-800">{{ __('messages.common.view_profile') }}</span>
                     <a href="{{ $profileUrl }}#contact"
-                       class="relative z-10 flex-1 rounded-lg bg-forest-700 px-3 py-2 text-center text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">{{ __('messages.common.contact_supplier') }}</a>
+                       class="relative z-10 flex-1 rounded-lg bg-forest-700 px-3 py-2 text-center text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">{{ __('messages.common.contact_supplier') }}</a>
                 </div>
             @endif
         </div>

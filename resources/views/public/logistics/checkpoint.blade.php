@@ -29,18 +29,18 @@
         .status-options { display: flex; flex-wrap: wrap; gap: .5rem; }
         .status-options label { flex: 1 1 45%; text-align: center; border: 1px solid #cdd6cf; border-radius: .5rem; padding: .6rem; margin: 0; font-weight: 600; }
         .status-options input { position: absolute; opacity: 0; }
-        .status-options label:has(input:checked) { background: #1b3425; color: #f5f0e6; border-color: #1b3425; }
+        .status-options label:has(input:checked) { background: #21362b; color: #f5f0e6; border-color: #21362b; }
         .locate-row { display: flex; gap: .5rem; align-items: center; }
         .locate-row input { flex: 1; }
         button { font-family: inherit; }
         button[type=submit] {
             margin-top: 1.5rem; width: 100%; padding: .9rem; border: none; border-radius: .6rem;
-            background: #1b3425; color: #f5f0e6; font-size: 1rem; font-weight: 700; cursor: pointer;
+            background: #21362b; color: #f5f0e6; font-size: 1rem; font-weight: 700; cursor: pointer;
         }
         button[type=submit]:disabled { opacity: .6; }
         #locate-btn { padding: .65rem .9rem; border: 1px solid #cdd6cf; border-radius: .5rem; background: #fff; font-size: .875rem; cursor: pointer; }
         #flash { display: none; margin-top: 1rem; padding: .75rem 1rem; border-radius: .5rem; font-size: .9rem; }
-        #flash.ok { display: block; background: #dcecdf; color: #16401f; }
+        #flash.ok { display: block; background: #d9e4de; color: #21362b; }
         #flash.queued { display: block; background: #fdf1da; color: #6b4a12; }
         #flash.error { display: block; background: #fbdede; color: #6b1414; }
     </style>

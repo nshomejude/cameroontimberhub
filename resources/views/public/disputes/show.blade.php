@@ -60,7 +60,7 @@
                 @csrf
                 <textarea name="description" rows="3" placeholder="{{ __('messages.dispute.describe_evidence') }}" class="w-full rounded-lg border-sand-300"></textarea>
                 <input type="file" name="file" class="w-full text-sm">
-                <button type="submit" class="rounded-lg bg-forest-700 px-4 py-2 font-semibold text-white hover:bg-forest-800">
+                <button type="submit" class="rounded-lg bg-forest-700 px-4 py-2 font-semibold text-white hover:bg-forest-600">
                     {{ __('messages.dispute.submit_evidence') }}
                 </button>
             </form>
@@ -84,7 +84,7 @@
                   class="mt-4 space-y-3 rounded-2xl border border-sand-200 bg-white p-5">
                 @csrf
                 <textarea name="body" rows="3" placeholder="{{ __('messages.dispute.write_response') }}" class="w-full rounded-lg border-sand-300"></textarea>
-                <button type="submit" class="rounded-lg bg-forest-700 px-4 py-2 font-semibold text-white hover:bg-forest-800">
+                <button type="submit" class="rounded-lg bg-forest-700 px-4 py-2 font-semibold text-white hover:bg-forest-600">
                     {{ __('messages.dispute.send_response') }}
                 </button>
             </form>

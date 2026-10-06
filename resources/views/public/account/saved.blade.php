@@ -30,7 +30,7 @@
                     <div class="flex shrink-0 flex-col items-end gap-2">
                         @if ($visible)
                             <a href="{{ route('companies.show', $company->slug) }}"
-                               class="inline-flex items-center gap-1.5 rounded-full bg-forest-700 px-4 py-2 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800">
+                               class="inline-flex items-center gap-1.5 rounded-full bg-forest-700 px-4 py-2 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600">
                                 {{ __('messages.account_center.saved_view') }}
                             </a>
                         @endif

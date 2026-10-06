@@ -28,7 +28,7 @@
                             </p>
                         </div>
                         <a href="{{ route('disputes.show', ['order' => $dispute->order_id, 'dispute' => $dispute->getKey()]) }}"
-                           class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-forest-700 px-4 py-2 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800">
+                           class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-forest-700 px-4 py-2 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600">
                             {{ __('messages.account_center.disputes_view') }} <x-heroicon-m-arrow-right class="h-4 w-4" />
                         </a>
                     </div>

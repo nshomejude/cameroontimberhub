@@ -81,7 +81,7 @@
         </div>
 
         <div class="mt-12 flex flex-wrap gap-4 border-t border-sand-200 dark:border-[#2c2a24] pt-10">
-            <a href="{{ route('contact') }}" class="inline-flex items-center gap-1.5 rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-800">
+            <a href="{{ route('contact') }}" class="inline-flex items-center gap-1.5 rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-600">
                 {{ __('site.legal.questions') }} <x-heroicon-m-arrow-right class="h-4 w-4" />
             </a>
         </div>

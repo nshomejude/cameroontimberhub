@@ -19,25 +19,25 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, 'Noto Sans Thai', 'Noto Sans SC', sans-serif;
     --font-display: 'Instrument Sans', ui-sans-serif, system-ui, 'Noto Sans Thai', 'Noto Sans SC', sans-serif;
 
-    /* Forest — primary brand green. Values sampled directly from the approved
-       marketplace mockups in /frontpages (buttons #0a5223, dark bands #031c12,
-       utility bar #173526) so the build matches the design 1:1. */
-    --color-forest-50: #edf7f0;
-    --color-forest-100: #d3ebda;
-    --color-forest-200: #a8d7b8;
-    --color-forest-300: #74bc8d;
-    --color-forest-400: #439c66;
-    --color-forest-500: #1f7d45;
-    --color-forest-600: #15703d;
-    --color-forest-700: #0a5223;
-    --color-forest-800: #073e20;
-    --color-forest-900: #052d1a;
-    --color-forest-950: #031c12;
+    /* Forest - THE platform green. A tint/shade ladder of the footer green, so
+       700 is exactly the footer colour (#21362b). One green everywhere: no other
+       green hex may be added outside this block (see docs/design/BRAND-GREEN.md). */
+    --color-forest-50: #eef3f0;
+    --color-forest-100: #d9e4de;
+    --color-forest-200: #b5c9bf;
+    --color-forest-300: #8aa89a;
+    --color-forest-400: #5f8573;
+    --color-forest-500: #436b58;
+    --color-forest-600: #2c4a3a;
+    --color-forest-700: #21362b;
+    --color-forest-800: #1a2c22;
+    --color-forest-900: #12251b;
+    --color-forest-950: #0b1a12;
 
-    /* Slate-green chrome — utility bar and footer read cooler/greyer than the
-       button greens in the mockups, so they get their own tokens. */
+    /* Bark - aliases of the forest ladder (footer, utility bar) so chrome and
+       controls are the same green. */
     --color-bark-700: #21362b;
-    --color-bark-800: #173526;
+    --color-bark-800: #1a2c22;
     --color-bark-900: #12251b;
 
     /* Timber — warm wood accent (logo wordmark, species swatches) */
@@ -155,7 +155,7 @@
 
 /* Dark surface scale (for reference / reuse by components):
    page #14130f · card #1f1d18 · raised #26241e · border #2c2a24 / #34302a
-   text #f1ece1 · soft #b3ab9b · forest tile #1b2c22 */
+   text #f1ece1 · soft #b3ab9b · forest tile #1a2c22 */
 
 /* ---------- Print ----------
    The receipt is a real document people file and post, so printing it must
@@ -218,7 +218,7 @@
     /* Background utilities are dropped by most print engines; the table head
        and the total row have to stay legible. */
     .receipt-sheet thead tr {
-        background: #0a5223 !important;
+        background: #21362b !important;
         color: #fff !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;

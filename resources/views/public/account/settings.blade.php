@@ -2,7 +2,7 @@
     $field = 'mt-1 w-full rounded-xl border border-sand-300 bg-sand-50 px-4 py-2.5 text-[1.0625rem] text-ink outline-none focus:border-forest-500';
     $label = 'block text-[1.0625rem] font-medium text-ink';
     $error = 'mt-1 text-[0.9375rem] text-red-700';
-    $btn = 'inline-flex items-center gap-2 rounded-full bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800';
+    $btn = 'inline-flex items-center gap-2 rounded-full bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600';
     // Endonyms: a language is always listed in its own name.
     $localeNames = ['en' => 'English', 'fr' => 'Français', 'zh_CN' => '简体中文', 'th' => 'ไทย', 'vi' => 'Tiếng Việt', 'it' => 'Italiano', 'es' => 'Español', 'de' => 'Deutsch'];
     $checkbox ='h-5 w-5 rounded border-sand-300 text-forest-700 focus:ring-forest-500';

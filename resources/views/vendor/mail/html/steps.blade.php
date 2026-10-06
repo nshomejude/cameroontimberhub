@@ -6,8 +6,8 @@
     $body = is_array($item) ? ($item['body'] ?? $item[1] ?? null) : null;
 @endphp
 <tr>
-<td style="border-left:4px solid #254f35;padding:6px 0 6px 14px;font-size:15px;line-height:1.6;color:#5b554a;">
-<strong style="color:#1b3425;">{{ $loop->iteration }}. {{ $title }}</strong>
+<td style="border-left:4px solid #21362b;padding:6px 0 6px 14px;font-size:15px;line-height:1.6;color:#5b554a;">
+<strong style="color:#21362b;">{{ $loop->iteration }}. {{ $title }}</strong>
 @if ($body)
 <br />{{ $body }}
 @endif

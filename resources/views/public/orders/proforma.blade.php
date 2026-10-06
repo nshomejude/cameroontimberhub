@@ -28,7 +28,7 @@
                 <x-heroicon-m-arrow-left class="h-4 w-4" /> Back to the conversation
             </a>
             <button type="button" onclick="window.print()"
-                    class="inline-flex items-center gap-2 rounded-full bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800">
+                    class="inline-flex items-center gap-2 rounded-full bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600">
                 <x-heroicon-m-printer class="h-4 w-4" /> Print proforma
             </button>
         </div>

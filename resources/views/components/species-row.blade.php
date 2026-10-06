@@ -97,7 +97,7 @@
                 @endif
             </p>
             <a href="{{ $url }}"
-               class="relative z-10 ml-auto rounded-lg bg-forest-700 px-4 py-2 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
+               class="relative z-10 ml-auto rounded-lg bg-forest-700 px-4 py-2 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
                 {{ __('messages.common.view_details') }}
             </a>
         </div>

@@ -16,19 +16,19 @@
         * { box-sizing: border-box; }
         body { font-family: DejaVu Sans, Arial, sans-serif; color: #1f1d18; margin: 0; padding: 0; background: #f4f2ec; font-size: 13px; }
         .sheet { max-width: 820px; margin: 24px auto; background: #fff; padding: 40px; border: 1px solid #e2ddd0; }
-        h1 { font-size: 26px; margin: 0; color: #1f3d2b; letter-spacing: .04em; }
+        h1 { font-size: 26px; margin: 0; color: #21362b; letter-spacing: .04em; }
         .muted { color: #6b6559; }
         .row { display: flex; justify-content: space-between; gap: 24px; }
         .col { width: 48%; }
         table { width: 100%; border-collapse: collapse; margin-top: 18px; }
         th, td { text-align: left; padding: 8px 10px; }
-        thead th { background: #1f3d2b; color: #fff; }
+        thead th { background: #21362b; color: #fff; }
         tbody td { border-bottom: 1px solid #e2ddd0; }
         tfoot td { padding: 6px 10px; }
         .tot { text-align: right; }
-        .stamp { display: inline-block; margin-top: 16px; border: 2px solid #1f3d2b; color: #1f3d2b; padding: 4px 14px; font-weight: bold; letter-spacing: .08em; transform: rotate(-3deg); }
+        .stamp { display: inline-block; margin-top: 16px; border: 2px solid #21362b; color: #21362b; padding: 4px 14px; font-weight: bold; letter-spacing: .08em; transform: rotate(-3deg); }
         .void { border-color: #b91c1c; color: #b91c1c; }
-        .btn { display: inline-block; margin: 16px 0; padding: 8px 18px; background: #1f3d2b; color: #fff; text-decoration: none; border-radius: 999px; border: 0; cursor: pointer; }
+        .btn { display: inline-block; margin: 16px 0; padding: 8px 18px; background: #21362b; color: #fff; text-decoration: none; border-radius: 999px; border: 0; cursor: pointer; }
         @media print { .noprint { display: none; } body { background: #fff; } .sheet { border: 0; margin: 0; } }
     </style>
 </head>

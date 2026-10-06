@@ -25,7 +25,7 @@
                 <x-heroicon-m-arrow-left class="h-4 w-4" /> Back to the order
             </a>
             <button type="button" onclick="window.print()"
-                    class="inline-flex items-center gap-2 rounded-full bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800">
+                    class="inline-flex items-center gap-2 rounded-full bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600">
                 <x-heroicon-m-printer class="h-4 w-4" /> Print receipt
             </button>
         </div>
@@ -181,7 +181,7 @@
                     </dl>
                     <p @class([
                         'mt-3 inline-block rounded-md px-3 py-1.5 text-[0.9375rem] font-semibold',
-                        'bg-forest-50 text-forest-800 dark:bg-[#1b2c22] dark:text-forest-300' => $paid,
+                        'bg-forest-50 text-forest-800 dark:bg-[#1a2c22] dark:text-forest-300' => $paid,
                         'bg-sand-100 text-ink-soft dark:bg-[#26241e] dark:text-[#b3ab9b]' => ! $paid,
                     ])>{{ $order->payment_status->label() }}</p>
                 </div>
@@ -218,7 +218,7 @@
 
             {{-- ---------------- Verification ---------------- --}}
             @if ($receipt)
-                <section class="rounded-xl border border-forest-200 bg-forest-50 p-5 dark:border-forest-900 dark:bg-[#1b2c22]">
+                <section class="rounded-xl border border-forest-200 bg-forest-50 p-5 dark:border-forest-900 dark:bg-[#1a2c22]">
                     <h2 class="flex items-center gap-2 text-[1.0625rem] font-semibold uppercase tracking-wider text-forest-800 dark:text-forest-300">
                         <x-heroicon-m-shield-check class="h-4 w-4" /> Verify this receipt
                     </h2>

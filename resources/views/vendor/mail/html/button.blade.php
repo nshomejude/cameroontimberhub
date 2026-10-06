@@ -4,7 +4,7 @@
 <td align="{{ $align }}">
 <table border="0" cellpadding="0" cellspacing="0" role="presentation">
 <tr>
-<td class="btn-cell" bgcolor="{{ $color === 'danger' ? '#9b1c1c' : '#254f35' }}" style="background-color:{{ $color === 'danger' ? '#9b1c1c' : '#254f35' }};border-radius:4px;padding:14px 28px;text-align:center;">
+<td class="btn-cell" bgcolor="{{ $color === 'danger' ? '#9b1c1c' : '#21362b' }}" style="background-color:{{ $color === 'danger' ? '#9b1c1c' : '#21362b' }};border-radius:4px;padding:14px 28px;text-align:center;">
 <a href="{{ $url }}" target="_blank" rel="noopener" style="font-family:Georgia,'Times New Roman',serif;font-size:15px;font-weight:bold;line-height:1.2;color:#fbf9f4;text-decoration:none;display:inline-block;">{!! $slot !!}</a>
 </td>
 </tr>

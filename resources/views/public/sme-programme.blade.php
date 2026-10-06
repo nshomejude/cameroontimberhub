@@ -67,7 +67,7 @@
                 @endforeach
             </ol>
             <div class="mt-8 flex flex-wrap gap-3">
-                <a href="{{ route('register') }}" class="inline-flex rounded-lg bg-forest-700 px-6 py-3 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800">{{ __('site.sme.cta_register') }}</a>
+                <a href="{{ route('register') }}" class="inline-flex rounded-lg bg-forest-700 px-6 py-3 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600">{{ __('site.sme.cta_register') }}</a>
                 <a href="{{ route('contact') }}" class="inline-flex rounded-lg border border-forest-700 px-6 py-3 text-[1.0625rem] font-semibold text-forest-800 transition hover:bg-forest-50">{{ __('site.sme.cta_contact') }}</a>
             </div>
         </div>

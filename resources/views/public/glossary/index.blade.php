@@ -33,7 +33,7 @@
                                class="w-full rounded-lg border border-sand-300 bg-white py-2.5 pl-10 pr-3 text-[1.0625rem] text-ink transition placeholder:text-ink-soft focus:border-forest-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-200">
                     </div>
                     <button type="submit"
-                            class="rounded-lg bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
+                            class="rounded-lg bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
                         Search
                     </button>
                 </div>
@@ -65,7 +65,7 @@
                     @if ($q !== '')
                         <div class="mt-5">
                             <a href="{{ route('glossary.index') }}"
-                               class="inline-flex rounded-lg bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800">Browse all terms</a>
+                               class="inline-flex rounded-lg bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600">Browse all terms</a>
                         </div>
                     @endif
                 </div>

@@ -87,7 +87,7 @@
 
                     <div class="mt-6 flex flex-wrap gap-3">
                         <a href="{{ route('rfq.create', ['species' => $species->slug]) }}"
-                           class="rounded-lg bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
+                           class="rounded-lg bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
                             {{ __('messages.common.request_a_quote') }}
                         </a>
                         <a href="{{ route('species.index') }}"
@@ -209,7 +209,7 @@
                     <div class="mt-5 rounded-xl border border-dashed border-sand-300 bg-white p-10 text-center">
                         <p class="text-[1.0625rem] text-ink-soft">{{ __('messages.species.onboarding_exporters', ['name' => $species->common_name]) }}</p>
                         <a href="{{ route('rfq.create', ['species' => $species->slug]) }}"
-                           class="mt-4 inline-flex rounded-lg bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
+                           class="mt-4 inline-flex rounded-lg bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
                             {{ __('messages.species.submit_an_inquiry') }}
                         </a>
                     </div>

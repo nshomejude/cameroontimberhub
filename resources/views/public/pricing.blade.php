@@ -105,7 +105,7 @@
                                      guard on the checkout route bounces a logged-out visitor
                                      to login and back; a logged-in user without a company
                                      gets the "company profile required" page. --}}
-                                <a href="{{ route('billing.checkout', $plan) }}" class="mt-6 inline-flex items-center justify-center gap-1.5 rounded-full bg-forest-700 px-4 py-2 text-[0.8125rem] font-semibold text-white transition hover:bg-forest-800">
+                                <a href="{{ route('billing.checkout', $plan) }}" class="mt-6 inline-flex items-center justify-center gap-1.5 rounded-full bg-forest-700 px-4 py-2 text-[0.8125rem] font-semibold text-white transition hover:bg-forest-600">
                                     {{ __('messages.billing.choose_plan', ['plan' => $plan->name]) }}
                                 </a>
                             @elseif ($plan->isFree())
@@ -113,7 +113,7 @@
                                     {{ __('messages.billing.free_plan') }}
                                 </span>
                             @elseif (in_array($segment['id'], ['sell', 'buy'], true))
-                                <a href="{{ route('register') }}" class="mt-6 inline-flex items-center justify-center gap-1.5 rounded-full bg-forest-700 px-4 py-2 text-[0.8125rem] font-semibold text-white transition hover:bg-forest-800">
+                                <a href="{{ route('register') }}" class="mt-6 inline-flex items-center justify-center gap-1.5 rounded-full bg-forest-700 px-4 py-2 text-[0.8125rem] font-semibold text-white transition hover:bg-forest-600">
                                     {{ __('messages.pricing.list_your_company') }}
                                 </a>
                             @else

@@ -13,7 +13,7 @@
                class="mt-1 block w-full rounded-lg border border-sand-300 bg-white px-3 py-2 dark:border-[#3a352e] dark:bg-[#1f1d18]">
     </label>
     <button type="submit"
-            class="inline-flex items-center justify-center rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
+            class="inline-flex items-center justify-center rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
         {{ __('messages.rfq_followup.resend_submit') }}
     </button>
 </form>

@@ -35,17 +35,17 @@ trait AppliesHubBranding
                 // primary button in a panel is the same green as one on the
                 // marketing site or the buyer dashboard.
                 'primary' => [
-                    50 => '#edf7f0',
-                    100 => '#d3ebda',
-                    200 => '#a8d7b8',
-                    300 => '#74bc8d',
-                    400 => '#439c66',
-                    500 => '#1f7d45',
-                    600 => '#15703d',
-                    700 => '#0a5223',
-                    800 => '#073e20',
-                    900 => '#052d1a',
-                    950 => '#031c12',
+                    50 => '#eef3f0',
+                    100 => '#d9e4de',
+                    200 => '#b5c9bf',
+                    300 => '#8aa89a',
+                    400 => '#5f8573',
+                    500 => '#436b58',
+                    600 => '#2c4a3a',
+                    700 => '#21362b',
+                    800 => '#1a2c22',
+                    900 => '#12251b',
+                    950 => '#0b1a12',
                 ],
                 // Filament's gray drives page ground, borders and muted text.
                 // The default (Zinc) is cool; the platform's neutrals are the
@@ -66,17 +66,17 @@ trait AppliesHubBranding
                 // Status colours are kept aligned with `<x-account.status-pill>`:
                 // success = forest, warning = timber, danger/info unchanged.
                 'success' => [
-                    50 => '#edf7f0',
-                    100 => '#d3ebda',
-                    200 => '#a8d7b8',
-                    300 => '#74bc8d',
-                    400 => '#439c66',
-                    500 => '#1f7d45',
-                    600 => '#15703d',
-                    700 => '#0a5223',
-                    800 => '#073e20',
-                    900 => '#052d1a',
-                    950 => '#031c12',
+                    50 => '#eef3f0',
+                    100 => '#d9e4de',
+                    200 => '#b5c9bf',
+                    300 => '#8aa89a',
+                    400 => '#5f8573',
+                    500 => '#436b58',
+                    600 => '#2c4a3a',
+                    700 => '#21362b',
+                    800 => '#1a2c22',
+                    900 => '#12251b',
+                    950 => '#0b1a12',
                 ],
                 'warning' => [
                     50 => '#faf6ef',

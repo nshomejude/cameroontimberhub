@@ -14,7 +14,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 print:hidden">
             <p class="text-[1.0625rem] font-medium text-ink dark:text-[#e4ddcf]">Certificate {{ $certificate->certificate_number }}</p>
             <button type="button" onclick="window.print()"
-                    class="inline-flex items-center gap-2 rounded-full bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800">
+                    class="inline-flex items-center gap-2 rounded-full bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600">
                 <x-heroicon-m-printer class="h-4 w-4" /> Print certificate
             </button>
         </div>

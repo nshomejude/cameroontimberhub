@@ -140,7 +140,7 @@
     <link rel="sitemap" type="application/xml" href="{{ url('/sitemap.xml') }}">
 
     <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#07533D">
+    <meta name="theme-color" content="#21362b">
     {{-- Guest marker: the service worker only caches a page when this is present, so a personalised (logged-in) page is never stored for offline use. --}}
     @guest<meta name="cth-auth" content="guest">@endguest
     <meta name="mobile-web-app-capable" content="yes">
@@ -354,13 +354,13 @@
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit"
-                                class="rounded-lg bg-forest-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-forest-800">{{ __('messages.nav.log_out') }}</button>
+                                class="rounded-lg bg-forest-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-forest-600">{{ __('messages.nav.log_out') }}</button>
                     </form>
                 @else
                     <a href="{{ route('login') }}"
                        class="rounded-lg border border-forest-700 px-5 py-2 text-sm font-semibold text-forest-700 transition hover:bg-forest-50">{{ __('messages.nav.log_in') }}</a>
                     <a href="{{ route('register') }}"
-                       class="rounded-lg bg-forest-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-forest-800">{{ __('messages.nav.join_now') }}</a>
+                       class="rounded-lg bg-forest-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-forest-600">{{ __('messages.nav.join_now') }}</a>
                 @endauth
             </div>
 
@@ -485,7 +485,7 @@
              style="bottom: calc(5.25rem + env(safe-area-inset-bottom))">
             <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener noreferrer"
                aria-label="{{ __('site.header.whatsapp_aria') }}"
-               class="flex h-11 items-center gap-1.5 rounded-full bg-forest-700 px-3.5 text-[13px] font-semibold text-white shadow-lg ring-1 ring-white/30 transition hover:bg-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700">
+               class="flex h-11 items-center gap-1.5 rounded-full bg-forest-700 px-3.5 text-[13px] font-semibold text-white shadow-lg ring-1 ring-white/30 transition hover:bg-forest-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700">
                 <x-heroicon-s-chat-bubble-left-ellipsis class="h-5 w-5" />
                 {{ __('site.header.whatsapp') }}
             </a>

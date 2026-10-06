@@ -105,7 +105,7 @@
                             Send one specification to verified Cameroonian exporters and compare their quotes side by side.
                         </p>
                         <div class="mt-4 flex flex-wrap gap-3">
-                            <a href="{{ route('rfq.create') }}" class="rounded-lg bg-forest-700 px-4 py-2 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800">Post an RFQ</a>
+                            <a href="{{ route('rfq.create') }}" class="rounded-lg bg-forest-700 px-4 py-2 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600">Post an RFQ</a>
                             <a href="{{ route('directory') }}" class="rounded-lg border border-forest-700/30 bg-white px-4 py-2 text-[1.0625rem] font-semibold text-forest-800 transition hover:border-forest-700">View suppliers</a>
                             <a href="{{ url('/marketplace') }}" class="rounded-lg border border-forest-700/30 bg-white px-4 py-2 text-[1.0625rem] font-semibold text-forest-800 transition hover:border-forest-700">Browse marketplace</a>
                         </div>

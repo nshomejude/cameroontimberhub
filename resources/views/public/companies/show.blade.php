@@ -120,7 +120,7 @@
     $heroCols = [1 => 'lg:grid-cols-1', 2 => 'lg:grid-cols-2', 3 => 'lg:grid-cols-3', 4 => 'lg:grid-cols-4', 5 => 'lg:grid-cols-5'][min(5, max(1, $heroStats->count()))];
 
     $card = 'rounded-xl border border-sand-300/70 bg-white';
-    $btnPrimary = 'inline-flex items-center justify-center gap-2 rounded-lg bg-forest-700 px-5 py-3 text-[1.125rem] font-semibold text-white transition hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2';
+    $btnPrimary = 'inline-flex items-center justify-center gap-2 rounded-lg bg-forest-700 px-5 py-3 text-[1.125rem] font-semibold text-white transition hover:bg-forest-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2';
     $btnGhost = 'inline-flex items-center justify-center gap-2 rounded-lg border border-sand-300 bg-white px-5 py-3 text-[1.125rem] font-semibold text-ink transition hover:border-forest-600 hover:text-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2';
 @endphp
 
@@ -727,7 +727,7 @@
                                                 @foreach ($company->socialLinks as $link)
                                                     <li>
                                                         <a href="{{ $link->url }}" target="_blank" rel="noopener noreferrer"
-                                                           class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-forest-700 text-white transition hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500"
+                                                           class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-forest-700 text-white transition hover:bg-forest-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500"
                                                            aria-label="{{ $company->name }} on {{ Str::headline($link->platform) }}">
                                                             <x-dynamic-component :component="$socialIcons[$link->platform] ?? 'heroicon-o-link'" class="h-4 w-4" aria-hidden="true" />
                                                         </a>
@@ -810,7 +810,7 @@
                 @if ($chat)
                     <a href="{{ $chat['url'] }}"
                        @if ($chat['channel'] === 'whatsapp') target="_blank" rel="noopener noreferrer" @endif
-                       class="flex flex-1 items-center justify-center gap-2 rounded-lg bg-forest-700 px-4 py-3 text-[1.125rem] font-semibold text-white transition hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
+                       class="flex flex-1 items-center justify-center gap-2 rounded-lg bg-forest-700 px-4 py-3 text-[1.125rem] font-semibold text-white transition hover:bg-forest-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
                         <x-dynamic-component :component="$chat['channel'] === 'whatsapp' ? 'heroicon-o-chat-bubble-oval-left' : 'heroicon-o-phone'" class="h-5 w-5" aria-hidden="true" />
                         {{ $chat['label'] }}
                     </a>

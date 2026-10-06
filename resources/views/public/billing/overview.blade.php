@@ -19,7 +19,7 @@
             <div class="mt-6 {{ $card }}">
                 <p class="font-display text-lg font-semibold text-forest-900 dark:text-sand-100">{{ __('messages.billing.no_company_title') }}</p>
                 <p class="mt-1 text-[0.875rem] {{ $muted }}">{{ __('messages.billing.no_company_body') }}</p>
-                <a href="{{ route('pricing') }}" class="mt-4 inline-flex rounded-full bg-forest-700 px-4 py-2 text-[0.8125rem] font-semibold text-white transition hover:bg-forest-800">
+                <a href="{{ route('pricing') }}" class="mt-4 inline-flex rounded-full bg-forest-700 px-4 py-2 text-[0.8125rem] font-semibold text-white transition hover:bg-forest-600">
                     {{ __('messages.billing.see_paid_plans') }}
                 </a>
             </div>
@@ -69,7 +69,7 @@
                     @endif
                 </p>
 
-                <a href="{{ route('pricing') }}" class="mt-4 inline-flex rounded-full bg-forest-700 px-4 py-2 text-[0.8125rem] font-semibold text-white transition hover:bg-forest-800">
+                <a href="{{ route('pricing') }}" class="mt-4 inline-flex rounded-full bg-forest-700 px-4 py-2 text-[0.8125rem] font-semibold text-white transition hover:bg-forest-600">
                     {{ $isFree ? __('messages.billing.see_paid_plans') : __('messages.billing.change_plan') }}
                 </a>
             </div>

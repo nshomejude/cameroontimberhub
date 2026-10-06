@@ -87,7 +87,7 @@
                                 <input type="hidden" name="category" value="{{ $category->value }}">
                             @endif
                             <button type="submit"
-                                    class="rounded-lg bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
+                                    class="rounded-lg bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
                                 Search
                             </button>
                         </div>
@@ -121,7 +121,7 @@
                             </p>
                             <div class="mt-5 flex flex-wrap justify-center gap-3">
                                 <a href="{{ route('insights.index') }}" class="rounded-lg border border-sand-300 px-4 py-2 text-[1.0625rem] font-semibold text-ink transition hover:border-forest-600 hover:text-forest-700">All insights</a>
-                                <a href="{{ route('species.index') }}" class="rounded-lg bg-forest-700 px-4 py-2 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800">Browse species</a>
+                                <a href="{{ route('species.index') }}" class="rounded-lg bg-forest-700 px-4 py-2 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600">Browse species</a>
                             </div>
                         </div>
                     @else

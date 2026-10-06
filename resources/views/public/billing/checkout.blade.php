@@ -38,7 +38,7 @@
                 @endif
                 <form method="POST" action="{{ route('billing.checkout.trial', $plan) }}">
                     @csrf
-                    <button type="submit" class="w-full rounded-xl bg-forest-700 px-4 py-2.5 text-[0.875rem] font-semibold text-white hover:bg-forest-800">
+                    <button type="submit" class="w-full rounded-xl bg-forest-700 px-4 py-2.5 text-[0.875rem] font-semibold text-white hover:bg-forest-600">
                         {{ __('messages.billing.start_trial', ['days' => $plan->trial_days]) }}
                     </button>
                 </form>
@@ -90,7 +90,7 @@
                     </div>
                 @endif
 
-                <button type="submit" class="w-full rounded-full bg-forest-700 px-4 py-2.5 text-[0.875rem] font-semibold text-white transition hover:bg-forest-800">
+                <button type="submit" class="w-full rounded-full bg-forest-700 px-4 py-2.5 text-[0.875rem] font-semibold text-white transition hover:bg-forest-600">
                     {{ __('messages.billing.proceed') }}
                 </button>
             </form>

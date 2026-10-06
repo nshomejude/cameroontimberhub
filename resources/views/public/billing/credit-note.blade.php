@@ -24,7 +24,7 @@
         tbody td { border-bottom: 1px solid #e2ddd0; }
         tfoot td { padding: 6px 10px; }
         .tot { text-align: right; }
-        .btn { display: inline-block; margin: 16px 0; padding: 8px 18px; background: #1f3d2b; color: #fff; text-decoration: none; border-radius: 999px; border: 0; cursor: pointer; }
+        .btn { display: inline-block; margin: 16px 0; padding: 8px 18px; background: #21362b; color: #fff; text-decoration: none; border-radius: 999px; border: 0; cursor: pointer; }
         @media print { .noprint { display: none; } body { background: #fff; } .sheet { border: 0; margin: 0; } }
     </style>
 </head>

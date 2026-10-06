@@ -10,7 +10,7 @@
             {{ __('messages.common.clear_all_filters') }}
         </button>
         <a href="{{ route('rfq.create') }}"
-           class="rounded-lg bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
+           class="rounded-lg bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
             {{ __('messages.common.request_a_quote') }}
         </a>
     </div>

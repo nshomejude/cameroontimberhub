@@ -54,7 +54,7 @@
                     @error('description') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
                 </div>
 
-                <button type="submit" class="rounded-lg bg-forest-700 px-4 py-2 font-semibold text-white hover:bg-forest-800">
+                <button type="submit" class="rounded-lg bg-forest-700 px-4 py-2 font-semibold text-white hover:bg-forest-600">
                     {{ __('messages.dispute.open_dispute') }}
                 </button>
             </form>

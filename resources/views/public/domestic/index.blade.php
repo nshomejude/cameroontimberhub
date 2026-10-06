@@ -142,7 +142,7 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="w-full rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-800">
+                    <button type="submit" class="w-full rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-600">
                         Apply filters
                     </button>
                 </form>
@@ -151,7 +151,7 @@
             {{-- Sticky "show results" bar while the mobile drawer is open --}}
             <div x-show="filtersOpen" x-cloak class="fixed inset-x-0 bottom-0 z-50 border-t border-sand-200 bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgba(0,0,0,0.08)] dark:border-[#2c2a24] dark:bg-[#1f1d18] lg:hidden">
                 <button type="button" @click="filtersOpen = false"
-                        class="w-full rounded-full bg-forest-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-forest-800">
+                        class="w-full rounded-full bg-forest-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-forest-600">
                     Show results
                 </button>
             </div>
@@ -199,7 +199,7 @@
                         <x-heroicon-o-magnifying-glass class="mx-auto h-8 w-8 text-ink-soft" />
                         <p class="mt-3 text-[1.0625rem] font-semibold text-ink dark:text-sand-100">No products match your filters yet</p>
                         <p class="mt-1 text-[0.9375rem] text-ink-soft dark:text-[#b3ab9b]">Try widening your search, or post an RFQ and let suppliers quote you.</p>
-                        <a href="{{ route('rfq.create') }}" class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-800">
+                        <a href="{{ route('rfq.create') }}" class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-600">
                             Post an RFQ
                         </a>
                     </div>

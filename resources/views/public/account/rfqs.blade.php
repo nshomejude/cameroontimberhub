@@ -45,7 +45,7 @@
                                 {{ trans_choice('messages.account.quote_word', $rfq->quotes_count) }}
                             </span>
                             <a href="{{ $access->link(request(), 'responses', $rfq) }}"
-                               class="inline-flex items-center gap-1.5 rounded-full bg-forest-700 px-4 py-2 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800">
+                               class="inline-flex items-center gap-1.5 rounded-full bg-forest-700 px-4 py-2 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600">
                                 {{ $rfq->quotes_count > 0 ? __('messages.account.compare_quotes') : __('messages.account.view_request') }}
                                 <x-heroicon-m-arrow-right class="h-4 w-4" />
                             </a>

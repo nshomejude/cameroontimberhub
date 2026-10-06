@@ -23,7 +23,7 @@
     <div class="mx-auto max-w-6xl px-4 py-8 sm:py-12">
 
         @if (session('quote_notice'))
-            <div role="status" class="mb-4 rounded-2xl border border-forest-200 bg-forest-50 px-4 py-3 text-[1.0625rem] text-forest-900 dark:border-forest-900 dark:bg-[#1b2c22] dark:text-forest-200">
+            <div role="status" class="mb-4 rounded-2xl border border-forest-200 bg-forest-50 px-4 py-3 text-[1.0625rem] text-forest-900 dark:border-forest-900 dark:bg-[#1a2c22] dark:text-forest-200">
                 {{ session('quote_notice') }}
             </div>
         @endif
@@ -31,7 +31,7 @@
         {{-- ---------------- Status banner ---------------- --}}
         <section class="rounded-2xl border border-sand-200 bg-white p-5 dark:border-[#2c2a24] dark:bg-[#1f1d18] sm:p-7">
             <div class="flex flex-wrap items-start gap-4">
-                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-forest-50 text-forest-700 dark:bg-[#1b2c22] dark:text-forest-300">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-forest-50 text-forest-700 dark:bg-[#1a2c22] dark:text-forest-300">
                     <x-heroicon-o-check-circle class="h-7 w-7" />
                 </span>
                 <div class="min-w-0 flex-1">
@@ -46,7 +46,7 @@
                 <div class="flex flex-wrap gap-2 print:hidden">
                     @if ($receipt)
                         <a href="{{ $access->link(request(), 'receipt', $rfq) }}"
-                           class="inline-flex items-center gap-2 rounded-full bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800">
+                           class="inline-flex items-center gap-2 rounded-full bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600">
                             <x-heroicon-m-document-text class="h-4 w-4" /> {{ __('messages.order.view_print_receipt') }}
                         </a>
                     @endif

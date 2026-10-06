@@ -7,7 +7,7 @@
     // Maps the enums' own `color()` names onto the design tokens, so a status
     // badge here always agrees with the same status elsewhere in the app.
     $classes = match ($color) {
-        'success' => 'bg-forest-50 text-forest-800 ring-forest-200',
+        'success' => 'bg-forest-100 text-forest-800 ring-forest-300',
         'info' => 'bg-sky-50 text-sky-800 ring-sky-200',
         'warning' => 'bg-timber-50 text-timber-800 ring-timber-200',
         'danger' => 'bg-red-50 text-red-800 ring-red-200',

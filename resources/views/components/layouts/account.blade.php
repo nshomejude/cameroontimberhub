@@ -23,7 +23,7 @@
     $user = auth()->user();
 
     // Real unread count (derived from last_read_at), or null when there is
-    // nothing to show — never a placeholder badge.
+    // nothing to show â€” never a placeholder badge.
     $unreadMessages = $user ? (app(\App\Services\MessagingService::class)->totalUnread($user) ?: null) : null;
     $unreadNotifications = $user ? ($user->unreadNotifications()->count() ?: null) : null;
 
@@ -51,7 +51,7 @@
                 ['label' => __('messages.billing.nav_billing'), 'icon' => 'credit-card', 'url' => route('billing.overview'), 'active' => request()->routeIs('billing.*')],
                 // NB: no "Fleet Registry" here. Fleet vehicles/drivers are a
                 // company-member feature, managed in the /dashboard exporter
-                // panel — a buyer (who only ever sees this layout) has no
+                // panel â€” a buyer (who only ever sees this layout) has no
                 // company and nothing to manage.
             ],
         ],
@@ -84,11 +84,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>{{ $title ? $title.' — '.config('app.name') : config('app.name') }}</title>
+    <title>{{ $title ? $title.' â€” '.config('app.name') : config('app.name') }}</title>
     <meta name="description" content="{{ $description ?? __('messages.account.your_buyer_account') }}">
     {{-- Private records: never indexed, and no canonical/OG that could leak a URL. --}}
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#032719">
+    <meta name="theme-color" content="#21362b">
     <link rel="icon" href="/brand/icon-96.png">
     <link rel="apple-touch-icon" href="/brand/icon-256.png">
     @fonts
@@ -108,7 +108,7 @@
 
     <aside x-cloak
            :class="drawer ? 'translate-x-0' : '-translate-x-full'"
-           class="fixed inset-y-0 left-0 z-50 flex w-[17rem] shrink-0 flex-col overflow-y-auto bg-[#032719] text-sand-100 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:w-[15rem] lg:translate-x-0"
+           class="fixed inset-y-0 left-0 z-50 flex w-[17rem] shrink-0 flex-col overflow-y-auto bg-[#12251b] text-sand-100 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:w-[15rem] lg:translate-x-0"
            aria-label="{{ __('messages.account.account_navigation') }}">
 
         <div class="flex items-start gap-3 px-5 pt-5 pb-4">
@@ -116,7 +116,7 @@
                 <img src="{{ asset('brand/icon-96.png') }}" alt="" class="h-9 w-9 shrink-0 rounded-full">
                 <span class="min-w-0">
                     <span class="block font-display text-[1.125rem] font-bold leading-tight tracking-tight text-white">Cameroon<br>Timber Hub</span>
-                    <span class="mt-0.5 block text-[0.5625rem] font-semibold uppercase tracking-[0.18em] text-timber-300">Connect · Trade · Grow</span>
+                    <span class="mt-0.5 block text-[0.5625rem] font-semibold uppercase tracking-[0.18em] text-timber-300">Connect Â· Trade Â· Grow</span>
                 </span>
             </a>
             <button type="button" @click="drawer = false"
@@ -159,8 +159,8 @@
                 </ul>
             @endforeach
 
-            {{-- Promo card — a real CTA into the RFQ wizard. --}}
-            <div class="mt-6 rounded-2xl bg-[#053e23] p-4 ring-1 ring-white/10">
+            {{-- Promo card â€” a real CTA into the RFQ wizard. --}}
+            <div class="mt-6 rounded-2xl bg-[#1a2c22] p-4 ring-1 ring-white/10">
                 <div class="flex items-start gap-3">
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-timber-700/60 text-timber-200">
                         <x-heroicon-o-cube class="h-5 w-5" />
@@ -215,7 +215,7 @@
                         <input id="account-search" type="search" name="q" value="{{ request('q') }}"
                                placeholder="{{ __('messages.account.search_placeholder') }}"
                                class="min-w-0 flex-1 bg-transparent px-4 py-2.5 text-[1.0625rem] text-ink outline-none placeholder:text-ink-soft">
-                        <button type="submit" class="m-1 flex h-9 w-10 items-center justify-center rounded-lg bg-forest-700 text-white transition hover:bg-forest-800" aria-label="{{ __('messages.common.search') }}">
+                        <button type="submit" class="m-1 flex h-9 w-10 items-center justify-center rounded-lg bg-forest-700 text-white transition hover:bg-forest-600" aria-label="{{ __('messages.common.search') }}">
                             <x-heroicon-m-magnifying-glass class="h-4 w-4" />
                         </button>
                     </div>

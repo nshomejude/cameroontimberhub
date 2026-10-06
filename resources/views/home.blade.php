@@ -158,7 +158,7 @@
                     </select>
 
                     <button type="submit"
-                            class="ml-1.5 inline-flex shrink-0 items-center gap-2 rounded-lg bg-forest-700 px-7 text-[1.125rem] font-semibold text-white transition hover:bg-forest-800">
+                            class="ml-1.5 inline-flex shrink-0 items-center gap-2 rounded-lg bg-forest-700 px-7 text-[1.125rem] font-semibold text-white transition hover:bg-forest-600">
                         <x-heroicon-o-magnifying-glass class="h-5 w-5" /> {{ __('messages.home.search') }}
                     </button>
                 </form>
@@ -166,7 +166,7 @@
                 {{-- CTAs: stacked on mobile, inline on desktop --}}
                 <div class="mt-6 space-y-3 lg:flex lg:flex-wrap lg:items-center lg:gap-3 lg:space-y-0">
                     <a href="{{ route('marketplace') }}"
-                       class="flex w-full items-center justify-center gap-2.5 rounded-xl bg-forest-700 px-5 py-3.5 text-[1.125rem] font-semibold text-white transition hover:bg-forest-600 lg:inline-flex lg:w-auto lg:rounded-lg lg:px-7 lg:hover:bg-forest-800">
+                       class="flex w-full items-center justify-center gap-2.5 rounded-xl bg-forest-700 px-5 py-3.5 text-[1.125rem] font-semibold text-white transition hover:bg-forest-600 lg:inline-flex lg:w-auto lg:rounded-lg lg:px-7 lg:hover:bg-forest-600">
                         <x-heroicon-o-shopping-bag class="h-5 w-5" /> {{ __('messages.home.browse_timber_marketplace') }}
                     </a>
                     <a href="{{ route('rfq.create') }}"
@@ -263,7 +263,7 @@
                 </select>
 
                 <button type="submit"
-                        class="flex w-full items-center justify-center gap-2.5 rounded-xl bg-forest-700 px-5 py-3.5 text-[1.125rem] font-semibold text-white transition hover:bg-forest-800">
+                        class="flex w-full items-center justify-center gap-2.5 rounded-xl bg-forest-700 px-5 py-3.5 text-[1.125rem] font-semibold text-white transition hover:bg-forest-600">
                     <x-heroicon-o-magnifying-glass class="h-5 w-5" /> {{ __('messages.home.search') }}
                 </button>
             </form>
@@ -356,7 +356,7 @@
 
                                 <div class="mt-auto pt-3">
                                     <a href="{{ route('rfq.create', ['product' => $product->slug]) }}"
-                                       class="block rounded-md bg-forest-700 px-3 py-2 text-center text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800">
+                                       class="block rounded-md bg-forest-700 px-3 py-2 text-center text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600">
                                         {{ __('messages.home.request_quote') }}
                                     </a>
                                 </div>
@@ -507,7 +507,7 @@
                                         {{ __('messages.home.view_company') }}
                                     </a>
                                     <a href="{{ route('rfq.create', ['company' => $supplier->slug]) }}"
-                                       class="flex-1 rounded-md bg-forest-700 px-2 py-2 text-center text-[0.9375rem] font-semibold text-white transition hover:bg-forest-800">
+                                       class="flex-1 rounded-md bg-forest-700 px-2 py-2 text-center text-[0.9375rem] font-semibold text-white transition hover:bg-forest-600">
                                         {{ __('messages.home.request_quote') }}
                                     </a>
                                 </div>

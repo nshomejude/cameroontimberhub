@@ -46,7 +46,7 @@
                             </p>
                         </div>
                         <div class="flex shrink-0 flex-wrap gap-3">
-                            <a href="{{ $apkUrl }}" download="CameroonTimberHub.apk" class="rounded-lg bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800">{{ __('site.mobile_app.download_apk') }}</a>
+                            <a href="{{ $apkUrl }}" download="CameroonTimberHub.apk" class="rounded-lg bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600">{{ __('site.mobile_app.download_apk') }}</a>
                             @if ($playStoreUrl)
                                 <a href="{{ $playStoreUrl }}" class="rounded-lg border border-sand-300 px-5 py-2.5 text-[1.0625rem] font-semibold text-ink transition hover:border-forest-600 hover:text-forest-700">{{ __('site.mobile_app.google_play') }}</a>
                             @endif
@@ -97,7 +97,7 @@
                                        @error('email') aria-invalid="true" aria-describedby="mobile-app-email-error" @enderror
                                        class="w-full flex-1 rounded-lg border border-sand-300 bg-white px-4 py-2.5 text-[1.0625rem] text-ink placeholder:text-ink-soft/60 transition focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/25">
                                 <button type="submit"
-                                        class="shrink-0 rounded-lg bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
+                                        class="shrink-0 rounded-lg bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
                                     {{ __('site.mobile_app.notify_button') }}
                                 </button>
                             </div>

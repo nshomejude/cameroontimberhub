@@ -2,7 +2,7 @@
  * Structure and component styling are inline in resources/views/vendor/mail/html/*.blade.php
  * (most robust in Outlook/Gmail); this sheet is inlined by Laravel's CSS inliner
  * onto the elements markdown generates (p, h1-h3, ul, ol, a, blockquote, code).
- * Palette: forest #1b3425 / #254f35, sand #fbf9f4, border #ebe3d2, text #5b554a. */
+ * Palette: forest #21362b (hover/dark #1a2c22), sand #fbf9f4, border #ebe3d2, text #5b554a. */
 
 body,
 body *:not(html):not(style):not(br):not(tr):not(code) {
@@ -39,7 +39,7 @@ p {
 }
 
 a {
-    color: #254f35;
+    color: #21362b;
 }
 
 a img {
@@ -49,7 +49,7 @@ a img {
 h1,
 h2,
 h3 {
-    color: #1b3425;
+    color: #21362b;
     font-weight: bold;
     margin-top: 0;
     text-align: left;

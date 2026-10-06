@@ -182,7 +182,7 @@
 
                                 <div class="mt-4">
                                     <a href="{{ $access->link(request(), 'quote', $rfq, $quote) }}"
-                                       class="inline-flex items-center gap-2 rounded-full bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
+                                       class="inline-flex items-center gap-2 rounded-full bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2">
                                         {{ __('messages.rfq_wizard.review_quote') }} <x-heroicon-m-arrow-right class="h-4 w-4" />
                                     </a>
                                 </div>

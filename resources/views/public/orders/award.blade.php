@@ -167,7 +167,7 @@
                     </dl>
                 </section>
 
-                <section class="rounded-2xl border border-forest-200 bg-forest-50 p-5 dark:border-forest-900 dark:bg-[#1b2c22]">
+                <section class="rounded-2xl border border-forest-200 bg-forest-50 p-5 dark:border-forest-900 dark:bg-[#1a2c22]">
                     @if ($actionable)
                         <form method="POST" action="{{ $access->link(request(), 'accept', $rfq, $quote) }}" class="space-y-4">
                             @csrf
@@ -178,7 +178,7 @@
                                 <span>I am awarding this request to {{ $company->name }} for {{ $quote->money($quote->total_amount) }} and I understand the other quotes will be declined.</span>
                             </label>
                             <button type="submit"
-                                    class="w-full rounded-full bg-forest-700 px-5 py-3 text-[1.125rem] font-semibold text-white transition hover:bg-forest-800">
+                                    class="w-full rounded-full bg-forest-700 px-5 py-3 text-[1.125rem] font-semibold text-white transition hover:bg-forest-600">
                                 Award order
                             </button>
                             <p class="text-[0.9375rem] text-ink-soft dark:text-[#b3ab9b]">This cannot be undone from here.</p>

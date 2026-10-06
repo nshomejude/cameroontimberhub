@@ -65,7 +65,7 @@
                        placeholder="RCT-{{ date('Y') }}-A1B2C"
                        class="w-full rounded-xl border border-sand-300 bg-white px-4 py-3 text-[1.125rem] text-ink placeholder:text-ink-soft/60 focus:border-forest-500 focus:outline-none focus:ring-2 focus:ring-forest-500/30 dark:border-[#3a372f] dark:bg-[#26241e] dark:text-[#e4ddcf]">
                 <button type="submit"
-                        class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-forest-700 px-6 py-3 text-[1.125rem] font-semibold text-white transition hover:bg-forest-800">
+                        class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-forest-700 px-6 py-3 text-[1.125rem] font-semibold text-white transition hover:bg-forest-600">
                     <x-heroicon-m-magnifying-glass class="h-4 w-4" /> Verify receipt
                 </button>
             </form>
@@ -127,7 +127,7 @@
                 <aside class="space-y-4">
                     <section @class([
                         'rounded-2xl border p-5',
-                        'border-forest-200 bg-forest-50 dark:border-forest-900 dark:bg-[#1b2c22]' => $result['is_valid'],
+                        'border-forest-200 bg-forest-50 dark:border-forest-900 dark:bg-[#1a2c22]' => $result['is_valid'],
                         'border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950' => ! $result['is_valid'],
                     ])>
                         <h2 class="text-[0.875rem] font-semibold uppercase tracking-wider text-ink-soft dark:text-[#b3ab9b]">Verification status</h2>

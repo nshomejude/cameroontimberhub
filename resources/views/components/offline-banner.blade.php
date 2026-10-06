@@ -14,7 +14,7 @@
     aria-live="polite"
     hidden
     class="fixed inset-x-0 bottom-0 z-50 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-center"
-    style="background:#1b3425;color:#f5f0e6;padding-bottom:calc(0.625rem + env(safe-area-inset-bottom));"
+    style="background:#21362b;color:#f5f0e6;padding-bottom:calc(0.625rem + env(safe-area-inset-bottom));"
 >
     <span id="offline-banner-dot" class="inline-block h-2 w-2 rounded-full" style="background:#cb9248;"></span>
     <span id="offline-banner-text">You're offline</span>

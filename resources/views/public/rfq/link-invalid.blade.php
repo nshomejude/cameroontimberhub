@@ -11,7 +11,7 @@
             <p class="mt-3 text-ink-soft dark:text-[#b3ab9b]">{{ __('messages.rfq_followup.link_invalid_inquiry_body') }}</p>
             <div class="mt-8 flex flex-wrap gap-3">
                 @if (! empty($company?->slug))
-                    <a href="{{ route('companies.show', $company->slug) }}" class="inline-flex items-center gap-2 rounded-full bg-forest-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-forest-800">
+                    <a href="{{ route('companies.show', $company->slug) }}" class="inline-flex items-center gap-2 rounded-full bg-forest-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-forest-600">
                         {{ __('messages.rfq_followup.back_to_supplier', ['company' => $company->name]) }}
                     </a>
                 @endif

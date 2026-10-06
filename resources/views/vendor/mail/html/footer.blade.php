@@ -4,7 +4,7 @@
     $lk = 'color:#fbf9f4;text-decoration:underline;';
 @endphp
 <tr>
-<td class="pad footer" bgcolor="#1b3425" style="background-color:#1b3425;padding:24px 36px;font-family:Georgia,'Times New Roman',serif;font-size:13px;line-height:1.6;color:#e3dcc8;text-align:left;">
+<td class="pad footer" bgcolor="#21362b" style="background-color:#21362b;padding:24px 36px;font-family:Georgia,'Times New Roman',serif;font-size:13px;line-height:1.6;color:#e3dcc8;text-align:left;">
 <p style="margin:0 0 10px 0;font-size:13px;line-height:1.6;color:#e3dcc8;">{{ __('Questions? Write to') }} <a href="mailto:{{ $b::SUPPORT }}" style="{{ $lk }}">{{ $b::SUPPORT }}</a></p>
 <p style="margin:0 0 10px 0;font-size:13px;line-height:1.6;color:#e3dcc8;">{{ $reason ?: __('You are receiving this email because of activity on your Cameroon Timber Hub account.') }}</p>
 <p style="margin:0 0 10px 0;font-size:13px;line-height:1.6;color:#e3dcc8;">

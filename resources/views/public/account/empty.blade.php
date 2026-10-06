@@ -11,7 +11,7 @@
     :heading="__('messages.account.dashboard')"
     :subheading="__('messages.account.welcome', ['name' => $user->name])">
 
-    <section class="overflow-hidden rounded-2xl bg-[#032719] px-6 py-10 text-center lg:px-12 lg:py-14">
+    <section class="overflow-hidden rounded-2xl bg-[#12251b] px-6 py-10 text-center lg:px-12 lg:py-14">
         <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-timber-200">
             <x-heroicon-o-document-plus class="h-7 w-7" />
         </span>

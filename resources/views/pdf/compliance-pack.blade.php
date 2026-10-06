@@ -5,11 +5,11 @@
     <title>Compliance Evidence Pack — {{ $lot->lot_number }}</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #1a1a1a; margin: 0; padding: 0; }
-        .header { border-bottom: 2px solid #2f4f3a; padding-bottom: 10px; margin-bottom: 16px; }
-        .header h1 { font-size: 18px; margin: 0 0 4px 0; color: #2f4f3a; }
+        .header { border-bottom: 2px solid #21362b; padding-bottom: 10px; margin-bottom: 16px; }
+        .header h1 { font-size: 18px; margin: 0 0 4px 0; color: #21362b; }
         .header .meta { font-size: 10px; color: #555; }
         .section { margin-bottom: 16px; page-break-inside: avoid; }
-        .section h2 { font-size: 13px; background: #f2efe8; padding: 5px 8px; margin: 0 0 8px 0; border-left: 3px solid #2f4f3a; }
+        .section h2 { font-size: 13px; background: #f2efe8; padding: 5px 8px; margin: 0 0 8px 0; border-left: 3px solid #21362b; }
         table.kv { width: 100%; border-collapse: collapse; }
         table.kv td { padding: 3px 6px; vertical-align: top; border-bottom: 1px solid #eee; }
         table.kv td.label { width: 35%; color: #555; font-weight: bold; }

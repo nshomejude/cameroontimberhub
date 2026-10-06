@@ -138,7 +138,7 @@
                 <span>{{ __('messages.rfq_wizard.consent_create') }}</span>
             </label>
 
-            <button type="submit" class="rounded-full bg-forest-700 px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-forest-800">
+            <button type="submit" class="rounded-full bg-forest-700 px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-forest-600">
                 {{ __('messages.rfq_wizard.send_request') }}
             </button>
         </form>

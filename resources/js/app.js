@@ -97,7 +97,7 @@ document.addEventListener('livewire:navigated', () => {
     window.scrollTo({ top: 0 });
     // Keep the status-bar tint in sync after an SPA navigation re-renders <head>.
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', document.documentElement.classList.contains('dark') ? '#14130f' : '#07533D');
+    if (meta) meta.setAttribute('content', document.documentElement.classList.contains('dark') ? '#14130f' : '#21362b');
 });
 
 // 5. Swipe from the left edge to go back (native gesture).
@@ -157,7 +157,7 @@ window.__toggleTheme = () => {
     root.classList.toggle('dark', dark);
     try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#14130f' : '#07533D');
+    if (meta) meta.setAttribute('content', dark ? '#14130f' : '#21362b');
     window.dispatchEvent(new CustomEvent('theme-changed', { detail: { dark } }));
 };
 
@@ -166,5 +166,5 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e)
     try { if (localStorage.getItem('theme')) return; } catch (_) {}
     document.documentElement.classList.toggle('dark', e.matches);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', e.matches ? '#14130f' : '#07533D');
+    if (meta) meta.setAttribute('content', e.matches ? '#14130f' : '#21362b');
 });

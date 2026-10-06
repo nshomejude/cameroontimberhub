@@ -24,7 +24,7 @@
                  aria-hidden="true"
                  style="background-image:
                         repeating-linear-gradient(103deg, rgba(0,0,0,.08) 0 2px, rgba(255,255,255,.05) 2px 8px, rgba(0,0,0,0) 8px 17px),
-                        linear-gradient(155deg, #0a5223 0%, #15703d 55%, #834b27 100%);"></div>
+                        linear-gradient(155deg, #21362b 0%, #2c4a3a 55%, #834b27 100%);"></div>
         @endif
 
         <span class="absolute left-2.5 top-2.5 rounded-md bg-white/95 px-2 py-1 text-[0.875rem] font-semibold text-forest-800">

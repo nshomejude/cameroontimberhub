@@ -18,7 +18,7 @@
     @endif
     @if ($ctaUrl && $ctaLabel)
         <a href="{{ $ctaUrl }}"
-           class="mt-5 inline-flex items-center gap-2 rounded-full bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-800">
+           class="mt-5 inline-flex items-center gap-2 rounded-full bg-forest-700 px-5 py-2.5 text-[1.0625rem] font-semibold text-white transition hover:bg-forest-600">
             {{ $ctaLabel }} <x-heroicon-m-arrow-right class="h-4 w-4" />
         </a>
     @endif

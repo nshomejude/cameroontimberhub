@@ -82,7 +82,7 @@ class CertificateWatermarkService
         for ($i = 0; $i < 4; $i++) {
             $y = 20 + ($i * 50);
             $rows[] = sprintf(
-                '<text x="0" y="%d" font-family="monospace" font-size="6" letter-spacing="1" fill="#0a5223">%s</text>',
+                '<text x="0" y="%d" font-family="monospace" font-size="6" letter-spacing="1" fill="#21362b">%s</text>',
                 $y,
                 str_repeat($microtext.'   ', 3)
             );
