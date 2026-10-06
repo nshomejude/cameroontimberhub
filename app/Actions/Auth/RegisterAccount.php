@@ -8,6 +8,7 @@ use App\Enums\OrganisationType;
 use App\Models\Company;
 use App\Models\Rfq;
 use App\Models\User;
+use App\Notifications\WelcomeNotification;
 use App\Services\Referrals\ReferralService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -95,7 +96,7 @@ class RegisterAccount
     /** @param array<string, mixed> $data A payload already validated by rules(). */
     public function __invoke(array $data): User
     {
-        return DB::transaction(function () use ($data): User {
+        $user = DB::transaction(function () use ($data): User {
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
@@ -153,5 +154,15 @@ class RegisterAccount
 
             return $user;
         });
+
+        // Welcome letter (web + API). Sent after commit and isolated: a queue
+        // or mail failure must never break registration.
+        try {
+            $user->notify(new WelcomeNotification($data['account_type'] ?? 'buyer'));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return $user;
     }
 }
