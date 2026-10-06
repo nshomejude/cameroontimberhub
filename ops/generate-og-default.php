@@ -15,7 +15,7 @@ $w = 1200;
 $h = 630;
 $img = imagecreatetruecolor($w, $h);
 $ivory = imagecolorallocate($img, 0xf4, 0xec, 0xd8);
-$green = imagecolorallocate($img, 0x0f, 0x2e, 0x1f);
+$green = imagecolorallocate($img, 0x21, 0x36, 0x2b);
 imagefilledrectangle($img, 0, 0, $w, $h, $ivory);
 imagefilledrectangle($img, 0, 400, $w, $h, $green);
 

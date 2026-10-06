@@ -7,7 +7,7 @@
  *
  * Reads public/icons/icon-512.png and writes:
  *  - public/icons/icon-maskable-512.png  logo scaled into the central 80% safe
- *    zone on solid #07533D (the manifest theme colour).
+ *    zone on solid #21362b (the manifest theme colour).
  *  - public/icons/apple-touch-icon.png   180x180, only when missing/wrong size.
  */
 
@@ -19,7 +19,7 @@ if (! $src) {
 }
 [$sw, $sh] = [imagesx($src), imagesy($src)];
 
-$bg = [0x07, 0x53, 0x3D];
+$bg = [0x21, 0x36, 0x2b];
 
 function compose($src, int $sw, int $sh, int $size, float $scale, array $bg)
 {
