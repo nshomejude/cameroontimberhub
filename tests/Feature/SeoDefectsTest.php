@@ -14,13 +14,12 @@ it('word-safe excerpt never cuts a word in half and preserves short text unchang
     $long = str_repeat('durable tropical hardwood exported from Cameroon forests to global buyers via certified legal supply chains ', 5);
     $excerpt = Species::wordSafeExcerpt($long, 300);
 
-    expect(mb_strlen($excerpt))->toBeLessThanOrEqual(303);
-    expect($excerpt)->toEndWith('...');
+    expect(mb_strlen($excerpt))->toBeLessThanOrEqual(300);
+    expect($excerpt)->not->toEndWith('...');
 
-    // The excerpt minus its ellipsis must be a prefix ending exactly where a
-    // real word in the source ends — i.e. re-appending the next source
-    // character never continues a word that was cut off.
-    $withoutEllipsis = mb_substr($excerpt, 0, -3);
+    // The excerpt must be a prefix ending exactly where a real word in the
+    // source ends — i.e. the next source character is a space.
+    $withoutEllipsis = $excerpt;
     expect($withoutEllipsis)->not->toBe('');
     expect(str_starts_with($long, $withoutEllipsis))->toBeTrue();
     $nextChar = mb_substr($long, mb_strlen($withoutEllipsis), 1);
@@ -49,12 +48,10 @@ it('renders a species meta description that does not truncate mid-word, even for
 
     expect($rendered)->not->toBe($legacyStoredValue);
     expect(mb_strlen($rendered))->toBeLessThanOrEqual(160);
-    expect($rendered)->toEndWith('...');
+    expect($rendered)->not->toEndWith('...');
 
-    // No trailing fragment: the character right before "..." must not be
-    // mid-word — i.e. followed immediately in the source by a further word
-    // character rather than a space.
-    $withoutEllipsis = mb_substr($rendered, 0, -3);
+    // No trailing fragment: the text must end on a whole word.
+    $withoutEllipsis = $rendered;
     $pos = mb_strlen($withoutEllipsis);
     $nextChar = mb_substr($source, $pos, 1);
 
@@ -150,7 +147,7 @@ it('caps the species meta-description accessor at a proper snippet length on a w
     $species = Species::factory()->make(['meta_description' => $long]);
 
     expect(mb_strlen($species->meta_description))->toBeLessThanOrEqual(160);
-    expect(rtrim($species->meta_description, '.'))->not->toEndWith('hardwo');
+    expect($species->meta_description)->not->toEndWith('hardwo')->not->toEndWith('...');
 });
 
 it('omits a placeholder website URL and fake phone from company Organization JSON-LD', function () {
