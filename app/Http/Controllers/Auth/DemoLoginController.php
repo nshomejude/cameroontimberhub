@@ -19,10 +19,8 @@ use Illuminate\Support\Facades\Auth;
  * is not a security boundary; with the flag off the middleware 404s the
  * route for everyone before this method ever runs.
  *
- * SECURITY NOTE — the `admin` persona is a genuine super_admin with FULL
- * access to the /admin panel. That exposure is deliberate and accepted by the
- * owner for the demo environment; `DEMO_LOGINS_ENABLED=false` disables it
- * completely (buttons and route alike).
+ * SECURITY NOTE — there is no `admin` persona; staff accounts are never
+ * reachable through a demo login.
  *
  * Why this cannot be turned into an auth bypass: the request supplies exactly
  * one value, `{persona}`, and it must be a literal key of the

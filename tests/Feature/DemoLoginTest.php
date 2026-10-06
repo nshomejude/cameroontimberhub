@@ -26,7 +26,6 @@ it('signs in each persona and lands it on the right home screen', function (stri
 })->with([
     'buyer' => ['buyer', '/account'],
     'supplier' => ['supplier', '/dashboard'],
-    'admin' => ['admin', '/admin'],
 ]);
 
 it('gives the demo supplier a company and the demo buyer none', function () {
@@ -37,10 +36,13 @@ it('gives the demo supplier a company and the demo buyer none', function () {
         ->and($buyer->companies()->exists())->toBeFalse();
 });
 
-it('gives the demo admin a staff role', function () {
-    $admin = User::where('email', config('demo.personas.admin.email'))->firstOrFail();
+it('has no admin persona and cannot log in as admin', function () {
+    expect(config('demo.personas'))->not->toHaveKey('admin');
+    expect(User::where('email', 'demo.admin@cameroontimberhub.com')->exists())->toBeFalse();
 
-    expect($admin->hasRole('super_admin') || $admin->hasRole('admin'))->toBeTrue();
+    $this->post('/demo-login/admin')->assertNotFound();
+    expect(auth()->check())->toBeFalse();
+    $this->get('/login')->assertDontSee('Demo Admin');
 });
 
 /* ------------------------------------------------------------- kill switch */
@@ -63,7 +65,7 @@ it('renders the buttons when enabled', function () {
         ->assertSee('Explore a demo account')
         ->assertSee('Demo Buyer')
         ->assertSee('Demo Supplier')
-        ->assertSee('Demo Admin');
+        ->assertDontSee('Demo Admin');
 });
 
 /* ------------------------------------------------------- abuse resistance */

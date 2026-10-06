@@ -11,12 +11,8 @@ return [
     | account" buttons and POST /demo-login/{persona} signs the visitor in as
     | the matching seeded account.
     |
-    | SECURITY: the `admin` persona is a real super_admin with FULL access to
-    | the /admin panel — a deliberate, owner-accepted exposure for the public
-    | demo, not an oversight. Anyone who can reach the login page while this
-    | flag is true can administer the platform. `DEMO_LOGINS_ENABLED=false`
-    | (the default) is the kill switch: it hides the buttons AND makes the
-    | route itself refuse, so turning it off is sufficient to close the hole.
+    | SECURITY: there is deliberately NO `admin` persona. Staff/super_admin
+    | accounts must never be reachable through a one-click demo login.
     |
     */
 
@@ -42,13 +38,6 @@ return [
             'label' => 'Demo Supplier',
             'description' => 'A verified exporter’s panel',
             'icon' => 'building-office-2',
-        ],
-        'admin' => [
-            'email' => 'demo.admin@cameroontimberhub.com',
-            'name' => 'Demo Admin',
-            'label' => 'Demo Admin',
-            'description' => 'The staff moderation panel',
-            'icon' => 'shield-check',
         ],
         'logistics' => [
             'email' => 'demo.logistics@cameroontimberhub.com',
