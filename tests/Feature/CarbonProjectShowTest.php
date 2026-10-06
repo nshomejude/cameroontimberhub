@@ -62,3 +62,19 @@ it('links the directory cards to the correct detail URL', function () {
     $response->assertOk();
     $response->assertSee(route('carbon-projects.show', $project), false);
 });
+
+it('resolves a project by its public_id', function () {
+    $company = carbonProjectShowCompany();
+    $project = CarbonProject::factory()->active()->for($company)->create(['name' => 'Public Id Project']);
+
+    expect($project->fresh()->public_id)->not->toBeEmpty();
+
+    $this->get('/carbon-projects/'.$project->fresh()->public_id)->assertOk()->assertSee('Public Id Project');
+    $this->get('/carbon-projects/'.$project->getKey())->assertOk()->assertSee('Public Id Project');
+});
+
+it('404s, not 500, for an unknown or malformed public_id', function () {
+    $this->get('/carbon-projects/CTH-CARB-99999')->assertNotFound();
+    $this->get('/carbon-projects/not-a-real-id')->assertNotFound();
+    $this->get('/carbon-projects/99999999999999999999999')->assertNotFound();
+});

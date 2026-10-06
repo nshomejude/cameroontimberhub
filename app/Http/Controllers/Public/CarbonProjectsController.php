@@ -58,10 +58,17 @@ class CarbonProjectsController extends Controller
         ]);
     }
 
-    public function show(CarbonProject $carbonProject): View
+    /**
+     * {carbonProject} is the project's public_id (e.g. CTH-CRB-...) or, for
+     * links already in the wild, its numeric id. Never bound by implicit model
+     * binding: a non-numeric value against the bigint key was a Postgres cast
+     * error (500) instead of a 404.
+     */
+    public function show(string $carbonProject): View
     {
         $carbonProject = CarbonProject::query()
-            ->whereKey($carbonProject->getKey())
+            ->where(fn (Builder $q) => $q->where('public_id', $carbonProject)
+                ->when(ctype_digit($carbonProject) && strlen($carbonProject) < 18, fn (Builder $q) => $q->orWhere('id', (int) $carbonProject)))
             ->where('status', ProductStatus::Active->value)
             ->whereHas('company', fn (Builder $q) => $q
                 ->publiclyVisible()
