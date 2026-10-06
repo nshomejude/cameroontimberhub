@@ -168,19 +168,22 @@ class ProductController extends Controller
         ], fn ($v) => $v !== null && $v !== '');
 
         // The seller is the verified supplier behind the listing.
-        $schema['offers'] = array_filter([
-            '@type' => 'Offer',
-            'priceCurrency' => $product->price_currency,
-            'price' => $product->price_amount !== null ? (string) $product->price_amount : null,
-            'availability' => 'https://schema.org/InStock',
-            'url' => route('products.show', $product->slug),
-            'seller' => $seller,
-            'eligibleQuantity' => $product->moq_quantity !== null ? [
-                '@type' => 'QuantitativeValue',
-                'minValue' => (float) $product->moq_quantity,
-                'unitText' => $product->moq_unit->label(),
-            ] : null,
-        ], fn ($v) => $v !== null);
+        // Offer block only when a real price AND currency exist, (there is no stock
+        // quantity on a listing, so no availability is asserted); otherwise omitted.
+        if ($product->price_amount !== null && $product->price_currency) {
+            $schema['offers'] = array_filter([
+                '@type' => 'Offer',
+                'priceCurrency' => $product->price_currency,
+                'price' => (string) $product->price_amount,
+                'url' => route('products.show', $product->slug),
+                'seller' => $seller,
+                'eligibleQuantity' => $product->moq_quantity !== null ? [
+                    '@type' => 'QuantitativeValue',
+                    'minValue' => (float) $product->moq_quantity,
+                    'unitText' => $product->moq_unit->label(),
+                ] : null,
+            ], fn ($v) => $v !== null);
+        }
 
         // Emitted ONLY when a real rating with a real review count exists.
         if ($product->hasRating()) {

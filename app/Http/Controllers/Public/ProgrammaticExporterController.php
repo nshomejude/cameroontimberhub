@@ -38,12 +38,23 @@ class ProgrammaticExporterController extends Controller
             'name' => "{$species->common_name} exporters from Cameroon",
             'url' => url()->current(),
             'numberOfItems' => $companies->total(),
+            'itemListElement' => $companies->values()->map(fn (Company $c, int $i): array => [
+                '@type' => 'ListItem',
+                'position' => ($companies->firstItem() ?? 1) + $i,
+                'name' => $c->name,
+                'url' => route('companies.show', $c->slug),
+            ])->all(),
         ];
 
         return view('public.pages.exporter-species', [
             'species' => $species,
             'companies' => $companies,
             'schema' => $schema,
+            'breadcrumbs' => [
+                ['label' => 'Home', 'url' => route('home')],
+                ['label' => 'Suppliers', 'url' => route('directory')],
+                ['label' => "{$species->common_name} exporters", 'url' => url()->current()],
+            ],
         ]);
     }
 }
