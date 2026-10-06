@@ -344,10 +344,29 @@ reset runs for all personas via `php artisan demo:reset` (scheduled daily at
 04:10). It only touches users whose email is a configured persona email and
 their companies; real users and companies are never modified.
 
-No password is ever involved, transmitted, or displayed for any persona —
-`DemoLoginController` resolves the literal `{persona}` key to a config-defined
-email and mints a token directly, the same way the web controller calls
-`Auth::login()` without touching a password.
+The demo buttons involve no password: `DemoLoginController` resolves the literal
+`{persona}` key to a config-defined email and mints a token directly. Google Play
+reviewers instead sign in on the normal login screen with the persona's email and a
+password the owner sets on the server with the interactive
+`php artisan play:set-reviewer-passwords buyer supplier [logistics processor carbon_developer] [--same-password]`
+(hidden prompt, min 12 chars, refuses non-interactive use, never prints or stores
+the password; also verifies the email and clears 2FA). Password sign-ins on persona
+emails (web and `POST /auth/login`) run the same data reset as the demo buttons. The
+reset restores the persona's display name and clears job_title/country/timezone/bio/
+avatar, but never touches password, 2FA or tokens; `DemoLoginSeeder` sets a random
+password only when it first creates a persona.
+
+**Demo account protection.** Because demo accounts are shared (one-click demo or
+reviewer password), the following are refused for any user whose email is a
+`config('demo.personas')` email, however they signed in: `403` with error code
+`demo_account_protected` for `DELETE /auth/me`, `POST /auth/me/email`,
+`POST /auth/password`, and `POST /auth/two-factor/enable|confirm|disable` (web
+equivalents bounce back with an error; a pending email-change link is refused).
+`POST /auth/forgot-password` is a silent no-op for demo emails (same generic 200,
+no mail sent) and `reset-password` always fails for them. Logout revokes only the
+current token and demo login never revokes other tokens, so concurrent reviewers
+do not log each other out. Profile edits (name, phone, bio, ...) are allowed and
+are reset on the next login / daily.
 
 ---
 
