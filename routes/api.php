@@ -163,6 +163,8 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
             // Personal-data export (own data only) â€” see ExportAccountData.
             Route::get('me/export', \App\Http\Controllers\Api\V1\AccountExportController::class)
                 ->middleware('throttle:5,1')->name('me.export');
+            Route::post('me/email', [AuthController::class, 'requestEmailChange'])
+                ->middleware('throttle:5,1')->name('me.email.request');
             Route::post('me/avatar', [AuthController::class, 'updateAvatar'])
                 ->middleware('throttle:api-upload')->name('me.avatar.update');
             Route::delete('me/avatar', [AuthController::class, 'destroyAvatar'])

@@ -21,6 +21,12 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use App\Http\Controllers\Public\EmailChangeController;
+use App\Http\Requests\Api\V1\ChangeEmailRequest;
+use App\Notifications\Auth\ChangeEmailNotification;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -146,10 +152,56 @@ class AuthController extends Controller
     {
         $user = $request->user();
 
-        $user->fill($request->safe()->only(['name', 'phone', 'locale']));
+        $user->fill($request->safe()->only(['name', 'phone', 'locale', 'job_title', 'country', 'timezone', 'bio']));
         $user->save();
 
         return new UserResource($user->fresh());
+    }
+
+    /**
+     * Starts an email change. Non-enumerating: when the requested address
+     * already belongs to another account the response is the same 202 and
+     * nothing is stored or sent. Otherwise the address is held in
+     * `pending_email` and a signed, 60-minute link goes to the NEW address;
+     * the swap happens only when it is opened (Public\EmailChangeController).
+     */
+    public function requestEmailChange(ChangeEmailRequest $request): JsonResponse
+    {
+        $user = $request->user();
+        $email = (string) $request->validated('email');
+
+        if (! Hash::check($request->string('current_password')->value(), (string) $user->password)) {
+            throw ValidationException::withMessages([
+                'current_password' => __('The provided password does not match your current password.'),
+            ]);
+        }
+
+        if ($email === strtolower((string) $user->email)) {
+            throw ValidationException::withMessages([
+                'email' => __('The new email must be different from your current email.'),
+            ]);
+        }
+
+        $taken = User::whereRaw('lower(email) = ?', [$email])->whereKeyNot($user->getKey())->exists();
+
+        if (! $taken) {
+            $user->forceFill(['pending_email' => $email])->save();
+
+            $token = $user->currentAccessToken();
+            $currentId = $token instanceof \Laravel\Sanctum\PersonalAccessToken ? $token->getKey() : null;
+            if ($currentId !== null) {
+                Cache::put(EmailChangeController::keepTokenKey($user->getKey()), $currentId, now()->addMinutes(60));
+            }
+
+            $url = URL::temporarySignedRoute('account.email.confirm', now()->addMinutes(60), [
+                'id' => $user->getKey(),
+                'hash' => sha1($email),
+            ]);
+
+            Notification::route('mail', $email)->notify(new ChangeEmailNotification($url, $email, 60));
+        }
+
+        return response()->json(['data' => ['pending_email' => $email]], Response::HTTP_ACCEPTED);
     }
 
     /** Uploads (or replaces) the caller's profile photo. */

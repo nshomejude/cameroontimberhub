@@ -68,7 +68,7 @@ it('never leaks the password hash through the account payload', function () {
     $response = $this->actingAs($user, 'sanctum')->getJson('/api/v1/auth/me')->assertOk();
 
     expect(array_keys($response->json('data')))
-        ->toEqualCanonicalizing(['id', 'name', 'email', 'phone', 'locale', 'avatar_url', 'email_verified', 'email_verified_at', 'created_at', 'role', 'account_type', 'roles', 'company', 'capabilities']);
+        ->toEqualCanonicalizing(['id', 'name', 'email', 'phone', 'locale', 'job_title', 'country', 'timezone', 'bio', 'avatar_url', 'email_verified', 'email_verified_at', 'created_at', 'role', 'account_type', 'roles', 'company', 'capabilities']);
 });
 
 /* --------------------------------------------------------- RBAC (auth/me) */
