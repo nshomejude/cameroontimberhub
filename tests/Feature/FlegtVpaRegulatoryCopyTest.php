@@ -10,12 +10,15 @@ it('does not represent the Cameroon-EU VPA as a currently active licensing frame
     $response->assertDontSee('export with full FLEGT and SIGIF II documentation', false);
 });
 
-it('clarifies on the homepage FAQ that the VPA has terminated and CTH does not issue FLEGT licences', function () {
+// The homepage FAQ was reduced to statements sourced from the repo (see
+// lang/en/faq.php); the unsourced FLEGT/VPA explainer was removed with it, so
+// the homepage must simply not present FLEGT as a current licensing framework.
+it('does not present FLEGT licensing as a current framework on the homepage', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertSee('no longer in force', false);
-    $response->assertSee('Cameroon Timber Hub does not issue FLEGT licences', false);
+    $response->assertDontSee('FLEGT licence', false);
+    $response->assertDontSee('FLEGT-licensed', false);
 });
 
 it('shows a real last-updated date on legal pages', function () {
