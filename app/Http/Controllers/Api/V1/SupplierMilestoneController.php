@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\V1;
 use App\Enums\TradeAssuranceMilestoneStatus;
 use App\Exceptions\Api\ApiException;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\Api\V1\TradeAssuranceMilestoneResource;
 use App\Models\Order;
 use App\Models\TradeAssuranceMilestone;
 use App\Services\SupplierApiScope;
@@ -64,8 +63,20 @@ class SupplierMilestoneController extends Controller
     {
         $base = 'supplier/orders/'.rawurlencode((string) $order->reference_code).'/milestones/'.$m->getKey();
 
+        // Informational share of the order value (coordination only, never a payment instruction).
+        $amount = $m->amount_share_percent !== null
+            ? number_format((float) $order->total_amount * (float) $m->amount_share_percent / 100, 2, '.', '')
+            : null;
+
         return [
-            ...(new TradeAssuranceMilestoneResource($m))->resolve(),
+            'id' => $m->id,
+            'title' => $m->title,
+            'status' => $m->status->value,
+            'status_label' => $m->status->label(),
+            'amount' => $amount,
+            'currency' => $order->currency?->value,
+            'due_at' => $m->expected_completion_date?->toDateString(),
+            'confirmed_at' => $m->confirmed_at?->toIso8601String(),
             'can_start' => $m->status === TradeAssuranceMilestoneStatus::Pending,
             'actions' => $m->status === TradeAssuranceMilestoneStatus::Pending
                 ? [['key' => 'start', 'label' => 'Mark in progress', 'method' => 'POST', 'path' => "{$base}/start"]]

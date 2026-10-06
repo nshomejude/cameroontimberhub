@@ -313,3 +313,18 @@ it('refuses evidence a second time once the dispute moved on (422)', function ()
 
     expect($d->evidence()->count())->toBe(1);
 });
+
+it('returns the milestone list with exactly the mobile contract keys (plus additive actions)', function () {
+    ['order' => $order, 'seller' => $seller] = sellerParityOrder();
+    $m = parityMilestone($order);
+    $m->forceFill(['amount_share_percent' => 25, 'expected_completion_date' => '2030-01-15'])->save();
+
+    $res = $this->getJson("/api/v1/supplier/orders/{$order->reference_code}/milestones", sellerAs($seller))->assertOk();
+    $row = $res->json('data.0');
+
+    expect(array_keys($row))->toEqualCanonicalizing(['id', 'title', 'status', 'status_label', 'amount', 'currency', 'due_at', 'confirmed_at', 'can_start', 'actions'])
+        ->and($row['amount'])->toBe(number_format((float) $order->total_amount * 0.25, 2, '.', ''))
+        ->and($row['currency'])->toBe($order->currency->value)
+        ->and($row['due_at'])->toBe('2030-01-15')
+        ->and($row['confirmed_at'])->toBeNull();
+});
