@@ -174,7 +174,7 @@
                                 </p>
 
                                 <div class="mt-4 grid gap-2.5 sm:grid-cols-3">
-                                    @foreach (config('demo.personas', []) as $key => $persona)
+                                    @foreach (\App\Support\DemoPersonas::allowed() as $key => $persona)
                                         <form method="POST" action="{{ route('demo.login', $key) }}">
                                             @csrf
                                             <button type="submit"

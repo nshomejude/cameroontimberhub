@@ -6,6 +6,7 @@ use App\Features\DemoLoginsEnabled;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\UserResource;
 use App\Models\User;
+use App\Support\DemoPersonas;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Laravel\Pennant\Feature;
@@ -45,7 +46,7 @@ class DemoLoginController extends Controller
         // `DemoLoginSeeder` has run, or a new persona can be added to the
         // config before its data is seeded — either way, a button that 404s
         // on tap is worse than one that never appears.
-        $emails = collect((array) config('demo.personas', []))
+        $emails = collect(DemoPersonas::allowed())
             ->pluck('email')
             ->filter()
             ->values();
@@ -55,7 +56,7 @@ class DemoLoginController extends Controller
             ->pluck('email')
             ->flip();
 
-        $personas = collect((array) config('demo.personas', []))
+        $personas = collect(DemoPersonas::allowed())
             ->filter(fn (array $persona) => isset($persona['email']) && $existingEmails->has($persona['email']))
             ->map(fn (array $persona, string $key) => [
                 'key' => $key,
@@ -79,7 +80,7 @@ class DemoLoginController extends Controller
         abort_unless(Feature::active(DemoLoginsEnabled::class), 403, 'Demo logins are disabled.');
 
         /** @var array<string, array{email: string}> $personas */
-        $personas = (array) config('demo.personas', []);
+        $personas = DemoPersonas::allowed();
 
         abort_unless(array_key_exists($persona, $personas), 404);
 

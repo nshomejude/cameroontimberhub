@@ -88,6 +88,31 @@ return [
             'description' => 'A carbon project developer with a registered project',
             'icon' => 'globe-alt',
         ],
+        'carbon_buyer' => [
+            'email' => 'demo.carbon_buyer@cameroontimberhub.com',
+            'name' => 'Demo Carbon Buyer',
+            'label' => 'Demo Carbon Buyer',
+            'description' => 'A buyer of carbon credits',
+            'icon' => 'currency-dollar',
+        ],
+        'non_trading' => [
+            'email' => 'demo.non_trading@cameroontimberhub.com',
+            'name' => 'Demo Non-Trading Organisation',
+            'label' => 'Demo Non-Trading',
+            'description' => 'An organisation that does not trade timber',
+            'icon' => 'academic-cap',
+        ],
+    ],
+
+    /*
+     * The only personas reachable through the one-click demo logins (web and
+     * API) and listed by GET /api/v1/auth/demo-personas. A persona may exist
+     * in `personas` (and be seeded) without being whitelisted. `admin` is
+     * deliberately absent and must stay absent unless the owner says so.
+     */
+    'whitelist' => [
+        'buyer', 'supplier', 'processor', 'logistics',
+        'carbon_developer', 'carbon_buyer', 'non_trading',
     ],
 
 ];

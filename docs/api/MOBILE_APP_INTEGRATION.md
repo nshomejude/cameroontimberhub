@@ -280,9 +280,11 @@ regardless, but `demo-personas` returns an empty list and `demo-login/*`
   "data": [
     { "key": "buyer", "label": "Demo Buyer", "description": "Requests, quotes and orders", "icon": "shopping-bag" },
     { "key": "supplier", "label": "Demo Supplier", "description": "A verified exporter’s panel", "icon": "building-office-2" },
-    { "key": "admin", "label": "Demo Admin", "description": "The staff moderation panel", "icon": "shield-check" },
+    { "key": "processor", "label": "Demo Processor", "description": "A sawmill with capacity and a real transformation", "icon": "cog-6-tooth" },
     { "key": "logistics", "label": "Demo Logistics", "description": "A fleet operator's vehicles and drivers", "icon": "truck" },
-    { "key": "pending_supplier", "label": "Demo Pending Supplier", "description": "A supplier account awaiting verification", "icon": "clock" }
+    { "key": "carbon_developer", "label": "Demo Carbon Developer", "description": "A carbon project developer with a registered project", "icon": "globe-alt" },
+    { "key": "carbon_buyer", "label": "Demo Carbon Buyer", "description": "A buyer of carbon credits", "icon": "currency-dollar" },
+    { "key": "non_trading", "label": "Demo Non-Trading", "description": "An organisation that does not trade timber", "icon": "academic-cap" }
   ]
 }
 ```
@@ -299,12 +301,26 @@ Personas and what they demonstrate:
 |---|---|---|
 | `buyer` | buyer | Owns the seeded RFQs/orders/receipts. |
 | `supplier` | supplier | Owner of a verified exporter company, with fleet, leads and a routed RFQ. |
-| `admin` | staff | Real `super_admin` — full `/admin` access. |
 | `logistics` | supplier | Owner of a `company.type: "logistics"` company with seeded vehicles/drivers — exercises the Fleet endpoints. |
-| `pending_supplier` | supplier | Owner of a company with `company.status: "pending"` — exercises the pending/read-only verification banner. |
-| `processor` / `manufacturer` / `artisan` | supplier | Owner of a transformation-provider company; default `received` box on `transformation/requests`. |
-| `retailer` | supplier | Owner of a retailer company. |
+| `processor` | supplier | Owner of a transformation-provider company; default `received` box on `transformation/requests`. |
 | `carbon_developer` | supplier | Owner of a carbon-developer company (carbon signup is flagged off in production). |
+| `carbon_buyer` | buyer | Buyer-side account owning a `company.type: "buyer"` company (there is no dedicated carbon-buyer organisation type). |
+| `non_trading` | buyer | Account owning a `company.type: "training_provider"` company, the closest valid non-trading organisation type; it does not trade timber. |
+
+**Whitelist.** Only keys in `config/demo.php` `whitelist` (`buyer`, `supplier`,
+`processor`, `logistics`, `carbon_developer`, `carbon_buyer`, `non_trading`)
+are listed by `demo-personas` and accepted by `demo-login/{persona}` (and the
+web `/demo-login/{persona}`); any other key is a `404`, even if still defined
+in `personas` (e.g. `pending_supplier`, `manufacturer`, `artisan`,
+`retailer`). `demo-personas` returns only whitelisted personas that are also
+defined in config and actually seeded. There is deliberately **no `admin`
+persona**: the demo admin login was removed by the owner and must not be
+re-added without their say-so.
+
+The `logistics` persona also carries carrier-side jobs: three shipments (one
+`carrier_status: pending` booking request, one `in_transit` with two
+checkpoints, one `delivered`), a `transport` RFQ routed to it and a
+buyer-to-logistics conversation about that RFQ.
 
 No password is ever involved, transmitted, or displayed for any persona —
 `DemoLoginController` resolves the literal `{persona}` key to a config-defined
@@ -858,7 +874,7 @@ a direct assignment.
 | Method | Path | Auth | Notes |
 |---|---|---|---|
 | POST | `/supplier/orders/{reference}/shipments` | 🔑 | Supplier only (own sales order). Body (all optional): `{ "vehicle_id": 1, "driver_id": 2, "carrier_company_id": 3, "mode": "assign\|request", "origin": "Douala", "destination": "Le Havre" }`. Vehicle/driver/carrier must be the supplier's own or a logistics company's (`type = logistics`), active, and all from the same company — else `422`. `422 order_not_shippable` for delivered/completed/cancelled orders. Returns `201` + shipment. Rate-limited (`api-decision`). |
-| GET | `/supplier/shipments` | 🔑 | Shipments visible to the caller (carrier or supplier), newest first, 15/page. |
+| GET | `/supplier/shipments` | 🔑 | Shipments visible to the caller (carrier or supplier), newest first, 15/page. Optional filters: `carrier_status=assigned\|pending\|accepted\|declined` (`422` otherwise) and `order_reference=ORD-…` (that order's shipments where the caller is carrier or supplier; an unknown or foreign reference returns an empty list with `200`, like every other list filter). The paginator `meta` also carries `pending_count`: the caller's shipments with `carrier_status: pending`, independent of the filters and of pagination (for a "booking requests" badge). |
 | GET | `/supplier/shipments/{id}` | 🔑 | One shipment incl. `checkpoints[]` (ordered by `occurred_at`). |
 | PATCH | `/supplier/shipments/{id}` | 🔑 | Edit assignment/route — e.g. give the bare shipment auto-created on ship a carrier. Body (any subset, `null` clears): `{ "vehicle_id", "driver_id", "carrier_company_id", "mode", "origin", "destination" }` (`mode` as on create). Only keys sent change; the resulting vehicle/driver/carrier set is validated exactly like creation (`422`). **Supplier side only:** a carrier member gets `403 not_shipment_supplier`, others `404`. Returns `200` + shipment. Rate-limited (`api-decision`). |
 | POST | `/supplier/shipments/{id}/checkpoints` | 🔑 | Record a checkpoint. Body: `{ "status": "dispatched\|in_transit\|delayed\|delivered", "location": "...", "latitude": 4.05, "longitude": 9.7, "notes": "...", "occurred_at": "ISO-8601 device time", "client_event_id": "uuid" }` (`status` required). Optional proof photo: send as `multipart/form-data` with an image file in `photo` (max 5 MB, `422` otherwise); it is stored privately and exposed as `has_photo: true` + `photo_url` (never the storage path). A carrier on a `pending` booking gets `403 carrier_booking_not_active`. **Offline replay:** mint one `client_event_id` per captured checkpoint and resend it on every retry — a repeat returns `200` with `"replayed": true` and the original row instead of a duplicate (`201`, `"replayed": false`). Rate-limited (`api-decision`). |

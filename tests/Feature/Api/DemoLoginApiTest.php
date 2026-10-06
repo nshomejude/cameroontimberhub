@@ -26,23 +26,38 @@ it('lists personas from config when enabled', function () {
 
     $keys = collect($response->json('data'))->pluck('key')->all();
 
-    expect($keys)->toEqualCanonicalizing(array_keys(config('demo.personas')))
+    expect($keys)->toEqualCanonicalizing(config('demo.whitelist'))
         ->and($response->json('data.0'))->toHaveKeys(['key', 'label', 'description', 'icon']);
 });
 
-it('lists all 9 personas and never financier/training_provider', function () {
-    $response = $this->getJson('/api/v1/auth/demo-personas')->assertOk();
+it('lists exactly the 7 whitelisted personas and nothing else', function () {
+    $keys = collect($this->getJson('/api/v1/auth/demo-personas')->assertOk()->json('data'))->pluck('key')->all();
 
-    $keys = collect($response->json('data'))->pluck('key')->all();
-
-    expect($keys)->toHaveCount(9)
+    expect($keys)->toHaveCount(7)
         ->and($keys)->toEqualCanonicalizing([
-            'buyer', 'supplier', 'logistics', 'pending_supplier',
-            'processor', 'manufacturer', 'artisan', 'retailer', 'carbon_developer',
+            'buyer', 'supplier', 'processor', 'logistics', 'carbon_developer', 'carbon_buyer', 'non_trading',
         ])
-        ->and($keys)->not->toContain('financier')
-        ->and($keys)->not->toContain('training_provider');
+        ->and($keys)->not->toContain('admin', 'pending_supplier', 'manufacturer', 'artisan', 'retailer', 'financier', 'training_provider');
 });
+
+it('keeps admin out of the whitelist and the personas config', function () {
+    expect(config('demo.whitelist'))->not->toContain('admin')
+        ->and(config('demo.personas'))->not->toHaveKey('admin');
+});
+
+it('only lists whitelisted personas that exist in config', function () {
+    config(['demo.whitelist' => ['buyer', 'ghost_persona']]);
+
+    $keys = collect($this->getJson('/api/v1/auth/demo-personas')->assertOk()->json('data'))->pluck('key')->all();
+
+    expect($keys)->toBe(['buyer']);
+});
+
+it('returns 404 for configured personas that are not whitelisted', function (string $persona) {
+    expect(config('demo.personas'))->toHaveKey($persona);
+
+    $this->postJson("/api/v1/auth/demo-login/{$persona}")->assertNotFound();
+})->with(['pending_supplier', 'manufacturer', 'artisan', 'retailer']);
 
 it('returns an empty persona list when disabled, never an error', function () {
     Feature::deactivate(DemoLoginsEnabled::class);
@@ -71,7 +86,7 @@ it('logs in each persona with a valid token and matching seeded state', function
         ->getJson('/api/v1/auth/me')
         ->assertOk()
         ->assertJsonPath('data.email', config("demo.personas.{$persona}.email"));
-})->with(['buyer', 'supplier', 'logistics', 'pending_supplier', 'processor', 'manufacturer', 'artisan', 'retailer', 'carbon_developer']);
+})->with(['buyer', 'supplier', 'logistics', 'processor', 'carbon_developer', 'carbon_buyer', 'non_trading']);
 
 it('gives each new persona\'s company the correct organisation type', function (string $persona, string $type) {
     $response = $this->postJson("/api/v1/auth/demo-login/{$persona}")->assertOk();
@@ -79,22 +94,15 @@ it('gives each new persona\'s company the correct organisation type', function (
     expect($response->json('data.user.company.type'))->toBe($type);
 })->with([
     ['processor', 'processor'],
-    ['manufacturer', 'manufacturer'],
-    ['artisan', 'artisan'],
-    ['retailer', 'retailer'],
     ['carbon_developer', 'carbon_developer'],
+    ['carbon_buyer', 'buyer'],
+    ['non_trading', 'training_provider'],
 ]);
 
 it('shows the logistics persona as a logistics company', function () {
     $response = $this->postJson('/api/v1/auth/demo-login/logistics')->assertOk();
 
     expect($response->json('data.user.company.type'))->toBe('logistics');
-});
-
-it('shows the pending_supplier persona as a pending company', function () {
-    $response = $this->postJson('/api/v1/auth/demo-login/pending_supplier')->assertOk();
-
-    expect($response->json('data.user.company.status'))->toBe('pending');
 });
 
 it('gives the demo logistics persona a non-empty fleet', function () {

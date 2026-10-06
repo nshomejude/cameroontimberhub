@@ -95,6 +95,7 @@ it('rejects a persona outside the allow-list', function (string $persona) {
     'an email' => ['admin@cameroontimberhub.test'],
     'traversal' => ['..%2Fadmin'],
     'unknown' => ['superuser'],
+    'configured but not whitelisted' => ['manufacturer'],
 ]);
 
 it('never authenticates on a GET', function () {
