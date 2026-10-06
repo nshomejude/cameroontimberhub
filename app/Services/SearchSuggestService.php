@@ -69,7 +69,7 @@ class SearchSuggestService
             return $empty;
         }
 
-        $key = 'search-suggest:v1:'.md5($q.'|'.implode(',', $types).'|'.$limit.'|'.app()->getLocale());
+        $key = 'search-suggest:v2:'.md5($q.'|'.implode(',', $types).'|'.$limit.'|'.app()->getLocale());
 
         return Cache::remember($key, self::CACHE_TTL, function () use ($q, $types, $limit, $empty): array {
             $tokens = array_slice(array_values(array_filter(explode(' ', $q), fn (string $t) => $t !== '')), 0, 4);
@@ -89,7 +89,7 @@ class SearchSuggestService
             ->select([
                 'products.id', 'products.slug', 'products.name', 'products.primary_image_path',
                 'products.price_amount', 'products.price_currency', 'products.price_unit',
-                'products.species_id', 'products.company_id',
+                'products.species_id', 'products.company_id', 'products.product_type',
             ])
             ->addSelect([
                 'species_name' => Species::query()->select('common_name')->whereColumn('species.id', 'products.species_id')->limit(1),
@@ -122,6 +122,10 @@ class SearchSuggestService
                 'company_name' => $p->getAttribute('company_name'),
                 'image_url' => $p->primaryImageUrl(),
                 'price_label' => $p->priceLabel(),
+                // Additive: same values ProductResource exposes (product_type, price.unit)
+                // so the app can pre-fill the RFQ form.
+                'product_type' => $p->product_type?->value,
+                'unit' => $p->price_unit?->value,
                 'url' => route('products.show', $p->slug),
             ])
             ->values()

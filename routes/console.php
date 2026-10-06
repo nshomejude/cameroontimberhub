@@ -54,3 +54,7 @@ Schedule::command('reputation:recompute')->dailyAt('03:00');
 // Transactional outbox relay (architecture plan, Task 0.2): publishes
 // unpublished outbox_events rows by dispatching their matching domain event.
 Schedule::job(new RelayOutboxEventsJob())->everyTenSeconds()->withoutOverlapping();
+
+// Demo accounts drift between reviewers (locale, retired fleet): reset only the
+// persona accounts and their companies (App\Services\DemoStateReset).
+Schedule::command('demo:reset')->dailyAt('04:10');

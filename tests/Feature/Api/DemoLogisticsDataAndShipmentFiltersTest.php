@@ -41,7 +41,7 @@ it('seeds carrier jobs for the logistics persona', function () {
 
     $shipments = Shipment::where('carrier_company_id', $carrier->id)->get()->keyBy('waybill_number');
 
-    expect($shipments)->toHaveCount(3)
+    expect($shipments)->toHaveCount(4)
         ->and($shipments['DEMO-WB-PENDING']->carrier_status)->toBe(ShipmentCarrierStatus::Pending)
         ->and(CheckpointUpdate::forTrackable($shipments['DEMO-WB-TRANSIT'])->count())->toBe(2)
         ->and($shipments['DEMO-WB-TRANSIT']->latestCheckpoint()->status->value)->toBe('in_transit')
@@ -79,16 +79,16 @@ it('filters shipments by carrier_status and returns an unfiltered pending_count'
     $token = demoToken('logistics');
 
     $all = $this->withToken($token)->getJson('/api/v1/supplier/shipments')->assertOk();
-    expect($all->json('data'))->toHaveCount(3)
+    expect($all->json('data'))->toHaveCount(4)
         ->and($all->json('meta.pending_count'))->toBe(1)
-        ->and($all->json('meta.total'))->toBe(3);
+        ->and($all->json('meta.total'))->toBe(4);
 
     $pending = $this->withToken($token)->getJson('/api/v1/supplier/shipments?carrier_status=pending')->assertOk();
     expect($pending->json('data'))->toHaveCount(1)
         ->and($pending->json('meta.pending_count'))->toBe(1);
 
     $accepted = $this->withToken($token)->getJson('/api/v1/supplier/shipments?carrier_status=accepted')->assertOk();
-    expect($accepted->json('data'))->toHaveCount(2)
+    expect($accepted->json('data'))->toHaveCount(3)
         ->and($accepted->json('meta.pending_count'))->toBe(1);
 
     $declined = $this->withToken($token)->getJson('/api/v1/supplier/shipments?carrier_status=declined')->assertOk();
