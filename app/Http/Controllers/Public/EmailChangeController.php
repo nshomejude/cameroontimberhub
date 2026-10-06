@@ -41,6 +41,12 @@ class EmailChangeController extends Controller
             return response()->view('auth.email-change-result', ['ok' => false, 'email' => null], 410);
         }
 
+        if (\App\Support\DemoPersonas::isDemoUser($user)) {
+            $user->forceFill(['pending_email' => null])->save();
+
+            return response()->view('auth.email-change-result', ['ok' => false, 'email' => null], 403);
+        }
+
         $old = $user->email;
 
         DB::transaction(function () use ($user, $pending): void {

@@ -43,6 +43,8 @@ class DeleteAccount
     /** Throws ApiException (403 / 409) when the account may not be deleted. */
     public function assertDeletable(User $user): void
     {
+        \App\Support\DemoPersonas::assertNotDemo($user, __('Demo accounts cannot be deleted.'));
+
         if ($user->isStaff()) {
             throw new ApiException(403, 'staff_cannot_self_delete', __('Staff accounts cannot be deleted from here. Ask an administrator.'));
         }

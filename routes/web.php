@@ -381,11 +381,11 @@ Route::post('/email/verification-notification', [EmailVerificationController::cl
 // and, out-of-band, by the Filament revocation-approval action.
 Route::middleware(['auth'])->prefix('security/two-factor')->name('two-factor.')->group(function () {
     Route::get('/', [App\Http\Controllers\Auth\TwoFactorController::class, 'show'])->name('show');
-    Route::post('/enable', [App\Http\Controllers\Auth\TwoFactorController::class, 'enable'])->name('enable');
+    Route::post('/enable', [App\Http\Controllers\Auth\TwoFactorController::class, 'enable'])->middleware('demo.protect:Demo accounts cannot change two-factor settings.')->name('enable');
     Route::post('/confirm', [App\Http\Controllers\Auth\TwoFactorController::class, 'confirm'])
-        ->middleware('throttle:two-factor-confirm')->name('confirm');
-    Route::post('/disable', [App\Http\Controllers\Auth\TwoFactorController::class, 'disable'])->name('disable');
-    Route::post('/recovery-codes', [App\Http\Controllers\Auth\TwoFactorController::class, 'regenerateRecoveryCodes'])->name('recovery-codes');
+        ->middleware(['throttle:two-factor-confirm', 'demo.protect:Demo accounts cannot change two-factor settings.'])->name('confirm');
+    Route::post('/disable', [App\Http\Controllers\Auth\TwoFactorController::class, 'disable'])->middleware('demo.protect:Demo accounts cannot change two-factor settings.')->name('disable');
+    Route::post('/recovery-codes', [App\Http\Controllers\Auth\TwoFactorController::class, 'regenerateRecoveryCodes'])->middleware('demo.protect:Demo accounts cannot change two-factor settings.')->name('recovery-codes');
     Route::get('/challenge', [App\Http\Controllers\Auth\TwoFactorController::class, 'showChallenge'])->name('challenge.show');
     Route::post('/challenge', [App\Http\Controllers\Auth\TwoFactorController::class, 'challenge'])
         ->middleware('throttle:6,1')->name('challenge.store');
@@ -444,7 +444,7 @@ Route::middleware(['auth', 'buyer'])->prefix('account')->name('account.')->group
     Route::get('/settings', [App\Http\Controllers\Public\AccountSettingsController::class, 'show'])->name('settings');
     Route::put('/settings/profile', [App\Http\Controllers\Public\AccountSettingsController::class, 'updateProfile'])->name('settings.profile');
     Route::put('/settings/password', [App\Http\Controllers\Public\AccountSettingsController::class, 'updatePassword'])
-        ->middleware('throttle:6,1')->name('settings.password');
+        ->middleware(['throttle:6,1', 'demo.protect:Demo accounts cannot change their password.'])->name('settings.password');
     Route::put('/settings/notifications', [App\Http\Controllers\Public\AccountSettingsController::class, 'updatePreferences'])->name('settings.preferences');
 
     Route::get('/notifications', [App\Http\Controllers\Public\AccountNotificationController::class, 'index'])->name('notifications');
@@ -484,7 +484,7 @@ Route::middleware(['auth'])->prefix('account')->name('account.')->group(function
         ->middleware('throttle:5,1')->name('export');
     Route::get('/delete', [\App\Http\Controllers\Public\AccountDeletionController::class, 'show'])->name('delete');
     Route::post('/delete', [\App\Http\Controllers\Public\AccountDeletionController::class, 'destroy'])
-        ->middleware('throttle:5,1')->name('destroy');
+        ->middleware(['throttle:5,1', 'demo.protect:Demo accounts cannot be deleted.'])->name('destroy');
 });
 
 // In-thread commerce: RFQ composer, quotation accept/decline/withdraw, and the

@@ -33,7 +33,7 @@ class NewPasswordController extends Controller
             'password' => ['required', 'confirmed', PasswordRule::defaults()],
         ]);
 
-        $status = Password::reset($data, function (User $user, string $password): void {
+        $status = \App\Support\DemoPersonas::isDemoEmail($data['email']) ? Password::INVALID_TOKEN : Password::reset($data, function (User $user, string $password): void {
             $user->forceFill([
                 'password' => $password,
                 'remember_token' => Str::random(60),

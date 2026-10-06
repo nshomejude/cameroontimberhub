@@ -165,7 +165,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
             Route::get('me/export', \App\Http\Controllers\Api\V1\AccountExportController::class)
                 ->middleware('throttle:5,1')->name('me.export');
             Route::post('me/email', [AuthController::class, 'requestEmailChange'])
-                ->middleware('throttle:5,1')->name('me.email.request');
+                ->middleware(['throttle:5,1', 'demo.protect:Demo accounts cannot change their email.'])->name('me.email.request');
             Route::post('me/avatar', [AuthController::class, 'updateAvatar'])
                 ->middleware('throttle:api-upload')->name('me.avatar.update');
             Route::delete('me/avatar', [AuthController::class, 'destroyAvatar'])
@@ -173,18 +173,18 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
             // In-app account deletion (App Store / Play requirement) â€” see
             // AccountDeletionController / Actions\Account\DeleteAccount.
             Route::delete('me', [\App\Http\Controllers\Api\V1\AccountDeletionController::class, 'destroy'])
-                ->middleware('throttle:5,1')->name('me.destroy');
-            Route::post('password', [AuthController::class, 'updatePassword'])->name('password.update');
+                ->middleware(['throttle:5,1', 'demo.protect:Demo accounts cannot be deleted.'])->name('me.destroy');
+            Route::post('password', [AuthController::class, 'updatePassword'])->middleware('demo.protect:Demo accounts cannot change their password.')->name('password.update');
             Route::post('email/verification-notification', [AuthController::class, 'sendVerificationEmail'])
                 ->middleware('throttle:6,1')->name('verification.send');
 
             // Self-service 2FA management, mobile counterpart of the web
             // Auth\TwoFactorController (see that class's docblock).
             Route::get('two-factor', [TwoFactorController::class, 'show'])->name('two-factor.show');
-            Route::post('two-factor/enable', [TwoFactorController::class, 'enable'])->name('two-factor.enable');
+            Route::post('two-factor/enable', [TwoFactorController::class, 'enable'])->middleware('demo.protect:Demo accounts cannot change two-factor settings.')->name('two-factor.enable');
             Route::post('two-factor/confirm', [TwoFactorController::class, 'confirm'])
-                ->middleware('throttle:two-factor-confirm')->name('two-factor.confirm');
-            Route::post('two-factor/disable', [TwoFactorController::class, 'disable'])->name('two-factor.disable');
+                ->middleware(['throttle:two-factor-confirm', 'demo.protect:Demo accounts cannot change two-factor settings.'])->name('two-factor.confirm');
+            Route::post('two-factor/disable', [TwoFactorController::class, 'disable'])->middleware('demo.protect:Demo accounts cannot change two-factor settings.')->name('two-factor.disable');
         });
     });
 

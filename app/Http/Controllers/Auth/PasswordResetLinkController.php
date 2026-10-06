@@ -25,7 +25,10 @@ class PasswordResetLinkController extends Controller
 
         // Fire and forget: the broker's return status is deliberately ignored so
         // the response is identical whether or not the address has an account.
-        Password::sendResetLink(['email' => $data['email']]);
+        // Demo accounts are shared: silent no-op, same generic response.
+        if (! \App\Support\DemoPersonas::isDemoEmail($data['email'])) {
+            Password::sendResetLink(['email' => $data['email']]);
+        }
 
         return back()->with('status', __('If that email address matches an account, we have sent a password reset link.'));
     }
