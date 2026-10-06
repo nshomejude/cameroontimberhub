@@ -1,6 +1,6 @@
 <x-layouts.app
-    title="Timber Species Directory — Cameroon hardwoods and softwoods"
-    description="Explore verified timber species available in Cameroon — Sapele, Iroko, Ayous, Tali, Padouk and more. Filter by category, properties, application and origin region."
+    :title="__('site.species_index.title')"
+    :description="__('site.species_index.description')"
     :breadcrumbs="$breadcrumbs"
     :schema="$schema">
 
