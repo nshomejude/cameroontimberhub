@@ -30,14 +30,14 @@ it('lists personas from config when enabled', function () {
         ->and($response->json('data.0'))->toHaveKeys(['key', 'label', 'description', 'icon']);
 });
 
-it('lists all 10 personas and never financier/training_provider', function () {
+it('lists all 9 personas and never financier/training_provider', function () {
     $response = $this->getJson('/api/v1/auth/demo-personas')->assertOk();
 
     $keys = collect($response->json('data'))->pluck('key')->all();
 
-    expect($keys)->toHaveCount(10)
+    expect($keys)->toHaveCount(9)
         ->and($keys)->toEqualCanonicalizing([
-            'buyer', 'supplier', 'admin', 'logistics', 'pending_supplier',
+            'buyer', 'supplier', 'logistics', 'pending_supplier',
             'processor', 'manufacturer', 'artisan', 'retailer', 'carbon_developer',
         ])
         ->and($keys)->not->toContain('financier')
@@ -54,6 +54,11 @@ it('returns an empty persona list when disabled, never an error', function () {
 
 /* ------------------------------------------------------------------- login */
 
+it('refuses the admin persona even when enabled', function () {
+    $this->postJson('/api/v1/auth/demo-login/admin')->assertNotFound();
+    expect(\App\Models\User::where('email', 'demo.admin@cameroontimberhub.com')->exists())->toBeFalse();
+});
+
 it('logs in each persona with a valid token and matching seeded state', function (string $persona) {
     $response = $this->postJson("/api/v1/auth/demo-login/{$persona}")
         ->assertOk()
@@ -66,7 +71,7 @@ it('logs in each persona with a valid token and matching seeded state', function
         ->getJson('/api/v1/auth/me')
         ->assertOk()
         ->assertJsonPath('data.email', config("demo.personas.{$persona}.email"));
-})->with(['buyer', 'supplier', 'admin', 'logistics', 'pending_supplier', 'processor', 'manufacturer', 'artisan', 'retailer', 'carbon_developer']);
+})->with(['buyer', 'supplier', 'logistics', 'pending_supplier', 'processor', 'manufacturer', 'artisan', 'retailer', 'carbon_developer']);
 
 it('gives each new persona\'s company the correct organisation type', function (string $persona, string $type) {
     $response = $this->postJson("/api/v1/auth/demo-login/{$persona}")->assertOk();

@@ -46,8 +46,8 @@ use Spatie\Permission\Models\Role;
  * *attached* to the data the existing demo seeders already produce. The buyer
  * adopts the seeded RFQs (and the orders awarded on them) exactly the way
  * RegisterController adopts an account-free RFQ; the supplier joins the
- * flagship demo company on the `company_user` pivot; the admin gets the real
- * `super_admin` role.
+ * flagship demo company on the `company_user` pivot.
+ * There is deliberately no admin persona.
  *
  * Passwords are strong and random, are never printed, and are irrelevant to
  * the demo buttons — DemoLoginController resolves a persona to an account and
@@ -97,7 +97,6 @@ class DemoLoginSeeder extends Seeder
 
         $buyer = $this->persona('buyer');
         $supplier = $this->persona('supplier');
-        $admin = $this->persona('admin');
         $logistics = $this->persona('logistics');
         $pendingSupplier = $this->persona('pending_supplier');
         $processor = $this->persona('processor');
@@ -108,7 +107,6 @@ class DemoLoginSeeder extends Seeder
 
         $this->wireBuyer($buyer);
         $this->wireSupplier($supplier);
-        $this->wireAdmin($admin);
         $this->wireLogistics($logistics);
         $this->wirePendingSupplier($pendingSupplier);
         $this->wireProcessor($processor);
@@ -311,32 +309,6 @@ class DemoLoginSeeder extends Seeder
                 'issued_at' => now()->subYears(3),
                 'expires_at' => now()->addYears(2),
             ]);
-        }
-    }
-
-    /* ---------------------------------------------------------------- admin */
-
-    /**
-     * SECURITY: this is a real super_admin with FULL access to /admin. The
-     * exposure is deliberate and owner-accepted for the demo environment;
-     * DEMO_LOGINS_ENABLED=false (the default) disables the buttons and the
-     * route, which is what actually closes it. Seeding the account on its own
-     * grants nobody anything — there is no way to sign in as it without the
-     * flag on, because the password is random and never surfaced.
-     */
-    private function wireAdmin(User $admin): void
-    {
-        $role = Role::where('name', 'super_admin')->where('guard_name', 'web')->first()
-            ?? Role::where('name', 'admin')->where('guard_name', 'web')->first();
-
-        if ($role === null) {
-            $this->command?->warn('DemoLoginSeeder: no super_admin/admin role — run RolesAndPermissionsSeeder first.');
-
-            return;
-        }
-
-        if (! $admin->hasRole($role)) {
-            $admin->assignRole($role);
         }
     }
 
