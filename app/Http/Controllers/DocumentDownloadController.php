@@ -19,6 +19,10 @@ class DocumentDownloadController extends Controller
     {
         abort_unless($this->authorized($request->user(), $document), 404);
 
+        // A record whose file is missing must be a clean 404, not a storage
+        // exception surfacing as a 500.
+        abort_unless(\Illuminate\Support\Facades\Storage::disk($document->disk)->exists($document->storage_path), 404);
+
         return $documents->download($document, $request->user());
     }
 

@@ -696,6 +696,15 @@ class DemoLoginSeeder extends Seeder
             ['tax_clearance', 'niu-kuete-timber.pdf', DocumentStatus::Approved, DocumentVisibility::Private, '-6 months', '+6 months'],
             ['legality_certificate', 'cobam-legality-kuete-timber.pdf', DocumentStatus::Pending, DocumentVisibility::Private, '-1 month', '+11 months'],
         ] as [$typeKey, $filename, $status, $visibility, $issued, $expires]) {
+            // A tiny real PDF so the download link works (a missing file would
+            // make the storage layer throw). Written whenever it is absent, so
+            // an already-seeded database heals on re-seed.
+            $demoPath = 'demo/company-documents/'.$filename;
+
+            if (! \Illuminate\Support\Facades\Storage::disk('documents')->exists($demoPath)) {
+                \Illuminate\Support\Facades\Storage::disk('documents')->put($demoPath, self::demoPdf());
+            }
+
             $type = DocumentType::query()->where('key', $typeKey)->first();
 
             if ($type === null || CompanyDocument::query()->where('company_id', $company->getKey())->where('document_type_id', $type->getKey())->exists()) {
@@ -717,6 +726,12 @@ class DemoLoginSeeder extends Seeder
                 'reviewed_at' => $status === DocumentStatus::Approved ? now()->subDays(20) : null,
             ]);
         }
+    }
+
+    /** Smallest valid single-page PDF; demo placeholder only. */
+    private static function demoPdf(): string
+    {
+        return "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 144]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n";
     }
 
     /* ----------------------------------------------------- pending supplier */
