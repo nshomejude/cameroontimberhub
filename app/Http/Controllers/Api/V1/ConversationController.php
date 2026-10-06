@@ -261,11 +261,14 @@ class ConversationController extends Controller
     {
         $ids = collect($conversations->items())->map(fn (Conversation $c) => (int) $c->id)->all();
         $counts = $this->messaging->unreadCounts(request()->user(), $ids);
-        $blocked = app(\App\Services\UserBlockService::class)->conversationStates(request()->user(), $ids);
+        $blockService = app(\App\Services\UserBlockService::class);
+        $blocked = $blockService->conversationStates(request()->user(), $ids);
+        $counterparties = $blockService->counterpartyUserIds(request()->user(), $ids);
 
-        $conversations->getCollection()->each(function (Conversation $c) use ($counts, $blocked) {
+        $conversations->getCollection()->each(function (Conversation $c) use ($counts, $blocked, $counterparties) {
             $c->setAttribute('unread_count', $counts[$c->id] ?? 0);
             $c->setAttribute('block_state', $blocked[$c->id] ?? ['blocked' => false, 'blocked_by_me' => false]);
+            $c->setAttribute('counterparty_user_id', $counterparties[$c->id] ?? null);
         });
 
         return $conversations;

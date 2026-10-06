@@ -137,6 +137,54 @@ class UserBlockService
         return $out;
     }
 
+    /**
+     * The user id of the OTHER person in each conversation, for the Block action.
+     * Company-side viewer: the buyer. Buyer viewer: the company-side person who
+     * most recently sent a message (null until someone from the company has
+     * replied). Two queries at most for a whole page; never one per row.
+     *
+     * @param  list<int>  $conversationIds
+     * @return array<int, int|null>
+     */
+    public function counterpartyUserIds(?User $viewer, array $conversationIds): array
+    {
+        if ($viewer === null || $conversationIds === []) {
+            return [];
+        }
+
+        $viewerId = (int) $viewer->getKey();
+        $out = [];
+        $buyerSide = [];
+
+        foreach (DB::table('conversations')->whereIn('id', $conversationIds)->get(['id', 'user_id']) as $row) {
+            if ((int) $row->user_id === $viewerId) {
+                $buyerSide[] = (int) $row->id;
+                $out[(int) $row->id] = null;
+            } else {
+                $out[(int) $row->id] = (int) $row->user_id;
+            }
+        }
+
+        if ($buyerSide !== []) {
+            $marks = implode(',', array_fill(0, count($buyerSide), '?'));
+            $rows = DB::select(
+                'select distinct on (m.conversation_id) m.conversation_id, m.sender_user_id
+                 from messages m
+                 join conversations c on c.id = m.conversation_id
+                 join company_user cu on cu.company_id = c.company_id and cu.user_id = m.sender_user_id
+                 where m.conversation_id in ('.$marks.')
+                 order by m.conversation_id, m.id desc',
+                $buyerSide,
+            );
+
+            foreach ($rows as $row) {
+                $out[(int) $row->conversation_id] = (int) $row->sender_user_id;
+            }
+        }
+
+        return $out;
+    }
+
     /** @return array{blocked: bool, blocked_by_me: bool} */
     public function conversationState(?User $viewer, Conversation $conversation): array
     {

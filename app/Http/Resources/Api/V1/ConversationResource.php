@@ -74,6 +74,11 @@ class ConversationResource extends JsonResource
                 ],
             ] : null,
             'unread_count' => $unread,
+            // The other person's user id, for the Block action: null until a
+            // company-side person has replied (nothing to block yet).
+            'counterparty_user_id' => array_key_exists('counterparty_user_id', $this->resource->getAttributes())
+                ? $this->resource->getAttribute('counterparty_user_id')
+                : (app(\App\Services\UserBlockService::class)->counterpartyUserIds($user, [(int) $this->id])[(int) $this->id] ?? null),
             // Either direction; blocked_by_me only when the viewer did the blocking.
             'blocked' => $blockState['blocked'],
             'blocked_by_me' => $blockState['blocked_by_me'],
