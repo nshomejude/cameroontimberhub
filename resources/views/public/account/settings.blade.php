@@ -128,6 +128,29 @@
                 <button type="submit" class="{{ $btn }}">{{ __('messages.account_center.save_preferences') }}</button>
             </form>
         </x-account.panel>
+        {{-- Blocked users --}}
+        @php
+            $blockedRows = \App\Models\UserBlock::query()
+                ->where('blocker_id', $user->getKey())
+                ->with('blocked:id,name')
+                ->latest('id')
+                ->limit(50)
+                ->get();
+        @endphp
+        <x-account.panel :title="__('safety_web.blocked_users_title')" :subtitle="__('safety_web.blocked_users_subtitle')">
+            @forelse ($blockedRows as $row)
+                <form method="POST" action="{{ route('safety.unblock', $row->blocked_id) }}"
+                      class="flex items-center justify-between gap-3 border-b border-sand-200 py-2 last:border-0">
+                    @csrf
+                    @method('DELETE')
+                    <input type="hidden" name="return" value="/account/settings">
+                    <span class="text-[1.0625rem] text-ink">{{ $row->blocked?->name ?? __('safety_web.blocked_unknown_user') }}</span>
+                    <button type="submit" class="{{ $btn }}">{{ __('safety_web.unblock') }}</button>
+                </form>
+            @empty
+                <p class="text-[1.0625rem] text-ink-soft">{{ __('safety_web.blocked_users_empty') }}</p>
+            @endforelse
+        </x-account.panel>
         {{-- Your data: export + deletion --}}
         <x-account.panel title="Your data" subtitle="Download a copy of your personal data, or delete your account.">
             <div class="space-y-4 text-[1.0625rem] text-ink-soft">

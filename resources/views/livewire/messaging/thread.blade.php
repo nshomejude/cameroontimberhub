@@ -52,6 +52,8 @@
                 <x-heroicon-o-phone class="h-5 w-5" />
             </a>
         @endif
+
+        @include('public.safety.partials.thread-menu', ['conversation' => $conversation, 'user' => $user])
     </div>
 
     {{-- --------------------------------------------------------- context --}}

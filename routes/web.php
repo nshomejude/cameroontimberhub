@@ -586,6 +586,15 @@ Route::get('/order-documents/{document}/download', OrderDocumentDownloadControll
 // own webhook/callback route) — see routes/payments.php.
 require __DIR__.'/payments.php';
 
+// ---- BEGIN safety: block users and report content (web UI) ----
+Route::middleware(['auth', 'throttle:30,1'])->prefix('safety')->name('safety.')->group(function () {
+    Route::post('/block/{user}', [\App\Http\Controllers\Public\SafetyController::class, 'block'])->name('block');
+    Route::delete('/block/{user}', [\App\Http\Controllers\Public\SafetyController::class, 'unblock'])->name('unblock');
+    Route::get('/report', [\App\Http\Controllers\Public\SafetyController::class, 'create'])->name('report.create');
+    Route::post('/report', [\App\Http\Controllers\Public\SafetyController::class, 'store'])->name('report.store');
+});
+// ---- END safety ----
+
 // CMS catch-all — must be last. Resolves any published page by slug (legal, static, etc.).
 Route::get('/{slug}', [PageController::class, 'show'])
     ->where('slug', '[a-z0-9][a-z0-9-]*')

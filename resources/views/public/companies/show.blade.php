@@ -818,4 +818,6 @@
             </div>
         </div>
     </div>
+
+    @include('public.safety.partials.report-link', ['kind' => 'company', 'id' => $company->getKey(), 'ownerCompanyId' => $company->getKey(), 'label' => __('safety_web.report_company')])
 </x-layouts.app>
