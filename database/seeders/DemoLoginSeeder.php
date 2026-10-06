@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use App\Enums\CompanyStatus;
+use App\Enums\DocumentStatus;
+use App\Enums\DocumentVisibility;
 use App\Enums\CarbonRegistryStatus;
 use App\Enums\OrderPaymentStatus;
 use App\Enums\OrderStatus;
@@ -13,6 +15,9 @@ use App\Enums\RfqType;
 use App\Enums\ShipmentCarrierStatus;
 use App\Enums\TrackingCheckpointStatus;
 use App\Models\CheckpointUpdate;
+use App\Models\CompanyDocument;
+use App\Models\DocumentType;
+use App\Models\Plan;
 use App\Models\Conversation;
 use App\Models\ConversationParticipant;
 use App\Models\Shipment;
@@ -133,6 +138,8 @@ class DemoLoginSeeder extends Seeder
 
         $this->seedNotifications($buyer, $supplier, $logistics);
 
+        $this->seedBuyerShipment($buyer);
+
         // Map pins for the "nearest sellers" screen (fills NULLs only).
         \App\Support\Geo\SeedCompanyCoordinates::apply();
 
@@ -225,9 +232,23 @@ class DemoLoginSeeder extends Seeder
         // company.type comes back null). Mirror the logistics persona's
         // force-fill below: this is a demo fixture, not live data, so
         // stamping a sensible default here is safe.
-        if ($company->type === null) {
+        // The flagship demo company predates the `type` column and was
+        // backfilled as `manufacturer` from its legacy supplier_type. The
+        // `supplier` persona must sign in to a `supplier`-type company, so the
+        // seeder repairs it (idempotent; keyed on the legal name) rather than
+        // creating a duplicate company that would orphan its products, lots,
+        // quotes, orders and conversations.
+        if ($company->legal_name === self::SUPPLIER_COMPANY
+            ? $company->type !== OrganisationType::Supplier
+            : $company->type === null) {
             $company->forceFill(['type' => OrganisationType::Supplier])->save();
         }
+
+        if ($company->legal_name === self::SUPPLIER_COMPANY && $company->status !== CompanyStatus::Verified) {
+            $company->forceFill(['status' => CompanyStatus::Verified, 'verified_at' => $company->verified_at ?? now()])->save();
+        }
+
+        $this->seedSupplierBoardData($company);
 
         // `company_user_primary_idx` is a unique index on (company_id) WHERE
         // is_primary — so a company can only ever have one primary member. The
@@ -360,6 +381,8 @@ class DemoLoginSeeder extends Seeder
         if ($company->type !== OrganisationType::Logistics) {
             $company->forceFill(['type' => OrganisationType::Logistics])->save();
         }
+
+        $this->assignLogisticsPlan($company);
 
         $primaryTaken = DB::table('company_user')
             ->where('company_id', $company->getKey())
@@ -500,6 +523,199 @@ class DemoLoginSeeder extends Seeder
                     'body' => 'Yes, we have a flatbed available Thursday. We will send a rate shortly.',
                 ]);
             }
+        }
+    }
+
+    /* ------------------------------------------------- logistics plan (D-2) */
+
+    /**
+     * Logistics operators do not list products, so they must not sit on the
+     * `sell` (supplier) segment. A dedicated `logistics`-segment Free plan is
+     * created by literal updateOrCreate and attached to this one company
+     * (and to its subscription rows, if any, so effectivePlan() agrees).
+     */
+    private function assignLogisticsPlan(Company $company): void
+    {
+        $plan = Plan::updateOrCreate(
+            ['slug' => 'logistics-free'],
+            [
+                'name' => 'Logistics Free',
+                'segment' => 'logistics',
+                'price_amount' => 0,
+                'price_currency' => 'XAF',
+                'billing_period' => 'yearly',
+                'sort_order' => 0,
+                'is_active' => true,
+                'description' => 'Carrier access: transport requests, shipments and fleet.',
+                'features' => ['max_gallery' => 3, 'verified_badge' => false, 'leads_receive' => true, 'featured' => false],
+            ],
+        );
+
+        if ((int) $company->plan_id !== (int) $plan->getKey()) {
+            $company->forceFill(['plan_id' => $plan->getKey()])->save();
+        }
+
+        DB::table('subscriptions')
+            ->where('company_id', $company->getKey())
+            ->where('plan_id', '!=', $plan->getKey())
+            ->update(['plan_id' => $plan->getKey()]);
+    }
+
+    /* ---------------------------------------------- buyer shipment (D-4) */
+
+    /**
+     * The buyer's shipped order must have shipment records. Keyed on a waybill
+     * derived from the order's own reference (DEMO-WB-<last 5>), carrier = the
+     * demo logistics company, two checkpoints. Runs after notifications so the
+     * order is already Shipped.
+     */
+    private function seedBuyerShipment(User $buyer): void
+    {
+        $carrier = Company::query()->where('slug', Str::slug(self::LOGISTICS_COMPANY))->first();
+
+        $order = Order::query()
+            ->where('user_id', $buyer->getKey())
+            ->where('status', OrderStatus::Shipped)
+            ->latest('id')
+            ->first()
+            ?? Order::query()->where('user_id', $buyer->getKey())->latest('id')->first();
+
+        if ($carrier === null || $order === null || blank($order->reference_code)) {
+            return;
+        }
+
+        $waybill = 'DEMO-WB-'.substr((string) $order->reference_code, -5);
+
+        $truck = Vehicle::query()->where('company_id', $carrier->getKey())->where('registration_number', 'CE-4821-A')->first();
+        $driver = Driver::query()->where('company_id', $carrier->getKey())->where('license_number', 'CMR-DL-448120')->first();
+
+        $shipment = Shipment::query()->firstOrCreate(
+            ['waybill_number' => $waybill],
+            [
+                'order_id' => $order->getKey(),
+                'carrier_company_id' => $carrier->getKey(),
+                'carrier_status' => ShipmentCarrierStatus::Accepted,
+                'carrier_responded_at' => now()->subDays(2),
+                'vehicle_id' => $truck?->getKey(),
+                'driver_id' => $driver?->getKey(),
+                'origin' => 'Douala Port',
+                'destination' => 'Antwerp',
+            ],
+        );
+
+        foreach ([
+            [TrackingCheckpointStatus::Dispatched, 'Douala Port', 40],
+            [TrackingCheckpointStatus::InTransit, 'Gulf of Guinea', 12],
+        ] as $n => [$cpStatus, $location, $hoursAgo]) {
+            CheckpointUpdate::query()->firstOrCreate(
+                ['trackable_type' => Shipment::class, 'trackable_id' => $shipment->getKey(), 'status' => $cpStatus->value],
+                [
+                    'tracking_token' => $waybill.'-'.($n + 1),
+                    'location' => $location,
+                    'occurred_at' => now()->subHours($hoursAgo),
+                    'notes' => 'Demo checkpoint',
+                ],
+            );
+        }
+    }
+
+    /* ----------------------------------------- supplier board data (D-6) */
+
+    /**
+     * Open buyer requests (public, approved, unrouted => they appear on the
+     * supplier's "open buyer requests" board), capacities and compliance
+     * documents for the demo supplier company. Literal natural keys only.
+     */
+    private function seedSupplierBoardData(Company $company): void
+    {
+        $buyer = User::query()->where('email', config('demo.personas.buyer.email'))->first();
+
+        $requests = [
+            ['DEMO-SUPPLIER-RFQ-001', 'Iroko sawn timber for decking', 'iroko', 'sawn', 'Grade A', '32mm x 145mm x 4000mm', 60, 'm3', 'BE', 'Antwerp', 'Marta Devos', 'Devos Hardwoods NV', 'marta.devos@devoshardwoods.example', true],
+            ['DEMO-SUPPLIER-RFQ-002', 'Sapele logs for veneer production', 'sapele', 'logs', 'Prime', '60cm+ diameter, 4m+ length', 250, 'm3', 'IT', 'Genoa', 'Luca Ferri', 'Ferri Impiallacciati Srl', 'luca@ferriimpiallacciati.example', false],
+            ['DEMO-SUPPLIER-RFQ-003', 'Ayous kiln-dried boards', 'ayous', 'sawn', 'Select', '25mm x 200mm x 3000mm', 35, 'm3', 'FR', 'Le Havre', 'Camille Roux', 'Roux Menuiserie SAS', 'camille@rouxmenuiserie.example', false],
+        ];
+
+        foreach ($requests as [$ref, $title, $slug, $form, $grade, $dimensions, $qty, $unit, $country, $port, $name, $org, $email, $isDemoBuyer]) {
+            $rfq = Rfq::query()->firstOrCreate(
+                ['reference_code' => $ref],
+                [
+                    'type' => RfqType::Export,
+                    'title' => $title,
+                    'buyer_name' => $isDemoBuyer ? ($buyer?->name ?? $name) : $name,
+                    'buyer_company' => $isDemoBuyer ? null : $org,
+                    'buyer_email' => $isDemoBuyer ? ($buyer?->email ?? $email) : $email,
+                    'user_id' => $isDemoBuyer ? $buyer?->getKey() : null,
+                    'buyer_country_code' => $country,
+                    'destination_country_code' => $country,
+                    'incoterm' => 'FOB',
+                    'shipping_port' => $port,
+                    'notes' => 'Please quote FOB Douala with lead time and available volumes.',
+                    'status' => RfqStatus::Approved,
+                    'visibility' => 'public',
+                    'email_verified_at' => now(),
+                    'source' => 'seeder-supplier-board',
+                ],
+            );
+
+            // Keep the demo requests open: refresh the deadline when it lapses.
+            if ($rfq->deadline === null || $rfq->deadline->isPast()) {
+                $rfq->forceFill(['deadline' => now()->addDays(30)->toDateString()])->save();
+            }
+
+            if ($rfq->items()->doesntExist()) {
+                $species = Species::query()->where('slug', $slug)->first();
+
+                $rfq->items()->create([
+                    'species_id' => $species?->getKey(),
+                    'species_text' => $species ? null : Str::headline($slug),
+                    'form' => $form,
+                    'grade' => $grade,
+                    'dimensions' => $dimensions,
+                    'quantity' => $qty,
+                    'unit' => $unit,
+                ]);
+            }
+        }
+
+        foreach ([
+            ['Log supply', 400, 'm3', 'month'],
+            ['Sawn timber export', 250, 'm3', 'month'],
+            ['Container loading', 12, 'containers', 'week'],
+        ] as [$capability, $quantity, $unit, $period]) {
+            Capacity::firstOrCreate(
+                ['owner_type' => Company::class, 'owner_id' => $company->getKey(), 'capability' => $capability],
+                ['quantity' => $quantity, 'unit' => $unit, 'period' => $period],
+            );
+        }
+
+        // Placeholder paths follow the demo fleet documents' convention; the
+        // listing endpoints never touch the file, only download() would.
+        foreach ([
+            ['business_registration', 'rccm-kuete-timber.pdf', DocumentStatus::Approved, DocumentVisibility::BuyerVisible, '-18 months', null],
+            ['tax_clearance', 'niu-kuete-timber.pdf', DocumentStatus::Approved, DocumentVisibility::Private, '-6 months', '+6 months'],
+            ['legality_certificate', 'cobam-legality-kuete-timber.pdf', DocumentStatus::Pending, DocumentVisibility::Private, '-1 month', '+11 months'],
+        ] as [$typeKey, $filename, $status, $visibility, $issued, $expires]) {
+            $type = DocumentType::query()->where('key', $typeKey)->first();
+
+            if ($type === null || CompanyDocument::query()->where('company_id', $company->getKey())->where('document_type_id', $type->getKey())->exists()) {
+                continue;
+            }
+
+            CompanyDocument::query()->create([
+                'company_id' => $company->getKey(),
+                'document_type_id' => $type->getKey(),
+                'original_filename' => $filename,
+                'storage_path' => 'demo/company-documents/'.$filename,
+                'disk' => 'documents',
+                'mime_type' => 'application/pdf',
+                'file_size' => 1024,
+                'status' => $status,
+                'visibility' => $visibility,
+                'issue_date' => now()->modify($issued)->toDateString(),
+                'expiry_date' => $expires ? now()->modify($expires)->toDateString() : null,
+                'reviewed_at' => $status === DocumentStatus::Approved ? now()->subDays(20) : null,
+            ]);
         }
     }
 
@@ -1162,6 +1378,10 @@ class DemoLoginSeeder extends Seeder
     {
         if (Role::query()->doesntExist()) {
             $this->call(RolesAndPermissionsSeeder::class);
+        }
+
+        if (DocumentType::query()->doesntExist()) {
+            $this->call(DocumentTypeSeeder::class);
         }
 
         if (Species::query()->doesntExist()) {

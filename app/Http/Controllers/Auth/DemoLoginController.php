@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Auth\Concerns\RedirectsAfterAuth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\DemoStateReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -54,6 +55,8 @@ class DemoLoginController extends Controller
         // No password is involved at any point: the seeded accounts carry
         // strong random passwords that nothing (UI, log or flash message) ever
         // knows or prints.
+        app(DemoStateReset::class)->resetUser($user);
+
         Auth::login($user);
 
         $request->session()->regenerate();

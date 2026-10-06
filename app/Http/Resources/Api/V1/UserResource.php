@@ -206,7 +206,10 @@ class UserResource extends JsonResource
             // it does not back company-member product management. This
             // mirrors CompanyUserRole::canManage() instead — owner/manager
             // pivot roles only, not `member`.
-            if (in_array($company['role'], [CompanyUserRole::Owner->value, CompanyUserRole::Manager->value], true)) {
+            // A logistics (carrier) company lists no products, so it never
+            // advertises product management.
+            if (($company['type'] ?? null) !== 'logistics'
+                && in_array($company['role'], [CompanyUserRole::Owner->value, CompanyUserRole::Manager->value], true)) {
                 $capabilities[] = 'product.manage';
             }
 

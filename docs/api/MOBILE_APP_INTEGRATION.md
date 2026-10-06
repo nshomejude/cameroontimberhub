@@ -300,7 +300,7 @@ Personas and what they demonstrate:
 | Persona | Role | What's seeded |
 |---|---|---|
 | `buyer` | buyer | Owns the seeded RFQs/orders/receipts. |
-| `supplier` | supplier | Owner of a verified exporter company, with fleet, leads and a routed RFQ. |
+| `supplier` | supplier | Owner of a verified `company.type: "supplier"` exporter company, with fleet, leads and a routed RFQ. |
 | `logistics` | supplier | Owner of a `company.type: "logistics"` company with seeded vehicles/drivers — exercises the Fleet endpoints. |
 | `processor` | supplier | Owner of a transformation-provider company; default `received` box on `transformation/requests`. |
 | `carbon_developer` | supplier | Owner of a carbon-developer company (carbon signup is flagged off in production). |
@@ -317,10 +317,32 @@ defined in config and actually seeded. There is deliberately **no `admin`
 persona**: the demo admin login was removed by the owner and must not be
 re-added without their say-so.
 
-The `logistics` persona also carries carrier-side jobs: three shipments (one
+The `logistics` persona also carries carrier-side jobs: shipments (one
 `carrier_status: pending` booking request, one `in_transit` with two
 checkpoints, one `delivered`), a `transport` RFQ routed to it and a
 buyer-to-logistics conversation about that RFQ.
+
+Additional seeded demo data (idempotent; re-running `DemoLoginSeeder` also repairs an
+already-seeded database):
+
+- `supplier`: `company.type` is `supplier` (the flagship company was previously
+  backfilled as `manufacturer`); three open buyer requests on the
+  `supplier/rfq-board` (different species/quantities, from the demo buyer and
+  other buyers), three capacities and three company documents (two `approved`,
+  one `pending`; placeholder files, so `download` will 404 while listing works).
+- `logistics`: plan segment `logistics` (plan `logistics-free`) and no
+  `product.manage` capability (a logistics company never advertises product
+  management; `GET auth/me` `capabilities`).
+- `buyer`: the shipped order has a shipment (`DEMO-WB-<last 5 chars of the order
+  reference>`) carried by the demo logistics company with two checkpoints. The
+  logistics persona therefore sees four shipments (three `accepted`, one `pending`).
+
+**Demo reset.** Every demo login (API and web) first resets that persona's own
+state: `users.locale` back to `en`, the company's vehicles/drivers back to
+`is_active: true`, and notification preferences back to all-enabled. The same
+reset runs for all personas via `php artisan demo:reset` (scheduled daily at
+04:10). It only touches users whose email is a configured persona email and
+their companies; real users and companies are never modified.
 
 No password is ever involved, transmitted, or displayed for any persona —
 `DemoLoginController` resolves the literal `{persona}` key to a config-defined
@@ -443,6 +465,10 @@ published species.
   anonymous) — not the shared 60/min anonymous limit. On `429`, stop
   suggesting until `Retry-After` elapses; the search button still works.
 
+- **RFQ pre-fill:** each product row carries `product_type` and `unit` (the
+  same values as `products/{slug}` `product_type` and `price.unit`; either may
+  be `null`) so the app can pre-fill the RFQ form. Additive fields.
+
 **Example**
 
 ```http
@@ -462,6 +488,8 @@ Accept: application/json
         "company_name": "Scierie Nkongsamba",
         "image_url": "https://cameroontimberhub.com/storage/products/abc.jpg",
         "price_label": "650,000 FCFA",
+        "product_type": "sawn_timber",
+        "unit": "m3",
         "url": "https://cameroontimberhub.com/marketplace/sawn-beams-50x150"
       }
     ],

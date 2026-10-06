@@ -6,6 +6,7 @@ use App\Features\DemoLoginsEnabled;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\UserResource;
 use App\Models\User;
+use App\Services\DemoStateReset;
 use App\Support\DemoPersonas;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -87,6 +88,9 @@ class DemoLoginController extends Controller
         $user = User::query()->where('email', $personas[$persona]['email'])->first();
 
         abort_if($user === null, 404, "The demo {$persona} account has not been set up yet.");
+
+        app(DemoStateReset::class)->resetUser($user);
+        $user->refresh();
 
         return response()->json([
             'data' => [

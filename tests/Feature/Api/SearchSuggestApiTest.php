@@ -32,9 +32,18 @@ it('finds a product by its species name even when the product name lacks it', fu
     $response = $this->getJson('/api/v1/search/suggest?q=iroko')->assertOk();
 
     expect(collect($response->json('data.products'))->pluck('slug')->all())->toBe([$f['beams']->slug])
-        ->and($response->json('data.products.0'))->toHaveKeys(['id', 'slug', 'name', 'species', 'company_name', 'image_url', 'price_label', 'url'])
+        ->and($response->json('data.products.0'))->toHaveKeys(['id', 'slug', 'name', 'species', 'company_name', 'image_url', 'price_label', 'product_type', 'unit', 'url'])
         ->and($response->json('data.products.0.species'))->toBe('Iroko')
         ->and(collect($response->json('data.species'))->pluck('slug')->all())->toBe([$f['iroko']->slug]);
+});
+
+it('returns product_type and unit on product suggestions', function () {
+    $f = suggestFixture();
+
+    $response = $this->getJson('/api/v1/search/suggest?q=iroko')->assertOk();
+
+    expect($response->json('data.products.0.product_type'))->toBe($f['beams']->product_type?->value)
+        ->and($response->json('data.products.0.unit'))->toBe($f['beams']->price_unit?->value);
 });
 
 it('finds products and suppliers by the company name', function () {
