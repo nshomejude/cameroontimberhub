@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Api\V1;
 
+use App\Enums\ShipmentCarrierStatus;
 use App\Models\CheckpointUpdate;
 use App\Models\Shipment;
 use App\Services\ShipmentWaybillQrCodeService;
@@ -28,6 +29,14 @@ class SupplierShipmentResource extends JsonResource
     {
         $current = $this->latestCheckpoint();
         $token = $current?->tracking_token;
+        $user = $request->user();
+
+        // Same gate as PATCH supplier/shipments/{id}/carrier-assignment (BC5): the caller belongs to the
+        // booked carrier company and the booking is accepted. Memoised companies keeps lists N+1 safe.
+        $canAssignFleet = $user !== null
+            && $this->carrier_company_id !== null
+            && $this->carrier_status === ShipmentCarrierStatus::Accepted
+            && $user->loadMissing('companies')->companies->contains('id', $this->carrier_company_id);
 
         return [
             'id' => $this->id,
@@ -43,6 +52,7 @@ class SupplierShipmentResource extends JsonResource
             'carrier_status_label' => $this->carrier_status?->label(),
             'carrier_decline_reason' => $this->carrier_decline_reason,
             'carrier_responded_at' => $this->carrier_responded_at?->toIso8601String(),
+            'can_assign_carrier_fleet' => $canAssignFleet,
             'vehicle' => $this->vehicle ? [
                 'id' => $this->vehicle->id,
                 'registration_number' => $this->vehicle->registration_number,

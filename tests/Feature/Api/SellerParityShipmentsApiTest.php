@@ -211,3 +211,28 @@ it('validates q length', function () {
 
     $this->getJson('/api/v1/supplier/shipments?q='.str_repeat('a', 65), sellerAs($seller))->assertStatus(422);
 });
+
+it('exposes can_assign_carrier_fleet only to the accepted carrier side', function () {
+    ['order' => $order, 'seller' => $seller] = sellerParityOrder();
+    [$carrier, $carrierUser] = parityCarrier();
+    $shipment = parityBooking($order, $carrier, 'request', 'accepted');
+
+    $flag = fn (User $u) => test()->getJson("/api/v1/supplier/shipments/{$shipment->id}", sellerAs($u))->assertOk()->json('data.can_assign_carrier_fleet');
+
+    expect($flag($carrierUser))->toBeTrue()
+        ->and($flag($seller))->toBeFalse();
+
+    foreach (['pending', 'declined'] as $status) {
+        $shipment->forceFill(['carrier_status' => $status])->save();
+        expect($flag($carrierUser))->toBeFalse("carrier with {$status} booking");
+    }
+});
+
+it('lists can_assign_carrier_fleet per shipment for the carrier', function () {
+    ['order' => $order] = sellerParityOrder();
+    [$carrier, $carrierUser] = parityCarrier();
+    parityBooking($order, $carrier, 'request', 'accepted');
+
+    $this->getJson('/api/v1/supplier/shipments', sellerAs($carrierUser))->assertOk()
+        ->assertJsonPath('data.0.can_assign_carrier_fleet', true);
+});
