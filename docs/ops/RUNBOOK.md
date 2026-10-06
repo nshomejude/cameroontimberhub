@@ -1,8 +1,10 @@
 # Operations Runbook — Cameroon Timber Hub
 
-Production host: `www.cameroontimberhub.com` · app root `/home/timberhub/htdocs/www.cameroontimberhub.com` · runs as user `timberhub` · PHP 8.3-FPM · PostgreSQL 16 · Redis · nginx.
+Production host: `www.cameroontimberhub.com` · app root `/home/timberhub/htdocs/www.cameroontimberhub.com` · runs as user `timberhub` · PHP 8.4-FPM · PostgreSQL 16 · Redis · nginx.
 
 SSH: `ssh -i ~/.ssh/cameroontimberhub_deploy root@www.cameroontimberhub.com` (the `timberhub` user has no direct SSH; `sudo -u timberhub` for app commands).
+
+> **Refreshed 2026-10-06.** PHP is 8.4 (CI runs 8.4; `composer.json` allows `^8.3`). **Unverified from this repo:** the exact systemd unit name and PHP binary on the host. Every repo file that names them (`deploy/cron`, `deploy/systemd/timberhub-queue.service`, older runbook text) says the versioned `php8.3` binary, and no commit mentions `php8.4`; production was deliberately not inspected. Before the next deploy run on the host `systemctl list-units 'php*fpm*'` and `ls -l /usr/bin/php8.*`, and use what they print (expected `php8.4-fpm`). If `/usr/bin/php8.3` no longer exists, `deploy/cron` and `deploy/systemd/timberhub-queue.service` (they hard-code `/usr/bin/php8.3`) must be changed to `/usr/bin/php8.4` too, or the scheduler and queue worker stop.
 
 ---
 
@@ -23,25 +25,33 @@ SSH: `ssh -i ~/.ssh/cameroontimberhub_deploy root@www.cameroontimberhub.com` (th
 
 ## 2. Deploy
 
-From a machine with the deploy key (commit + push to `origin/master` first):
+From a machine with the deploy key (commit + push to `origin/master` first). Sequence: git pull, `composer install --no-dev` only if `composer.*` changed, `migrate --force`, roles seeder, config/route/view/event cache, `filament:cache-components`, `scramble:clear`, `queue:restart`, reload PHP-FPM, restart the queue unit.
 
 ```bash
-ssh -i ~/.ssh/cameroontimberhub_deploy root@www.cameroontimberhub.com \
- 'cd /home/timberhub/htdocs/www.cameroontimberhub.com && \
-  sudo -u timberhub git pull --ff-only origin master && \
-  sudo -u timberhub composer install --no-dev --optimize-autoloader && \
-  sudo -u timberhub php artisan migrate --force && \
-  sudo -u timberhub php artisan db:seed --class=RolesAndPermissionsSeeder --force && \
-  sudo -u timberhub php artisan config:cache && \
-  sudo -u timberhub php artisan route:cache && \
-  sudo -u timberhub php artisan view:cache && \
-  sudo -u timberhub php artisan event:cache && \
-  sudo -u timberhub php artisan filament:cache-components && \
-  sudo -u timberhub php artisan scramble:clear && \
-  sudo -u timberhub php artisan queue:restart && \
-  systemctl reload php8.3-fpm && \
-  systemctl restart timberhub-queue.service'
+ssh -i ~/.ssh/cameroontimberhub_deploy root@www.cameroontimberhub.com 'bash -s' <<'EOF'
+set -euo pipefail
+cd /home/timberhub/htdocs/www.cameroontimberhub.com
+APP="sudo -u timberhub"
+OLD=$($APP git rev-parse HEAD)
+$APP git pull --ff-only origin master
+if ! $APP git diff --quiet "$OLD" HEAD -- composer.json composer.lock; then
+  $APP composer install --no-dev --optimize-autoloader
+fi
+$APP php artisan migrate --force
+$APP php artisan db:seed --class=RolesAndPermissionsSeeder --force
+$APP php artisan config:cache
+$APP php artisan route:cache
+$APP php artisan view:cache
+$APP php artisan event:cache
+$APP php artisan filament:cache-components
+$APP php artisan scramble:clear
+$APP php artisan queue:restart
+systemctl reload php8.4-fpm   # verify the unit name first, see the banner at the top
+systemctl restart timberhub-queue.service
+EOF
 ```
+
+Front-end assets (`public/build`) are not built on the host; build and ship them the way previous releases did when `resources/js`, `resources/css` or `package*.json` changed.
 
 - **Run `deploy/backup.sh` before `migrate --force` — required, not optional.** Most migrations are additive, but this release ships **irreversible data migrations**: `2026_10_01_100100_normalise_user_emails_to_lowercase` (rewrites `users.email`), `2026_10_01_130000_backfill_email_verified_at_for_existing_users` (sets `email_verified_at`), `2026_10_01_140000_enable_leads_receive_on_free_plan` (flips the Free plan's `leads_receive`). Their `down()` cannot restore the previous values — only the backup can.
 - **PostgreSQL extensions (superuser, once, before the first migrate of this release):** the app DB user usually cannot create extensions, so the search-index migration silently falls back to accent-sensitive `lower()` matching. As `postgres`: `sudo -u postgres psql -d cameroontimberhub -c 'CREATE EXTENSION IF NOT EXISTS unaccent; CREATE EXTENSION IF NOT EXISTS pg_trgm;'`. `launch:check` warns if either extension or `ct_unaccent()` is missing.
@@ -61,7 +71,7 @@ ssh -i ~/.ssh/cameroontimberhub_deploy root@www.cameroontimberhub.com \
   sudo -u timberhub php artisan filament:cache-components && \
   sudo -u timberhub php artisan scramble:clear && \
   sudo -u timberhub php artisan queue:restart && \
-  systemctl reload php8.3-fpm && systemctl restart timberhub-queue.service'
+  systemctl reload php8.4-fpm && systemctl restart timberhub-queue.service'
 ```
 
 (The roles seeder re-syncs staff permissions to the rolled-back code's matrix; `scramble:clear` drops the newer code's cached API docs.)
@@ -78,17 +88,37 @@ A migration that ran and now needs reverting: `php artisan migrate:rollback --st
 
 **Backup:** `deploy/backup.sh` (installed from `deploy/cron`, daily 02:00) writes `cth-db-<stamp>.dump` (`pg_dump -Fc`) **and** `cth-files-<stamp>.tar.gz` (`storage/app` — uploaded documents, certificates, media; excludes framework caches/logs/livewire-tmp) to `/home/timberhub/backups`, keeps `BACKUP_RETENTION_DAYS` (default 14) days, and copies both offsite with `rclone` when `BACKUP_RCLONE_REMOTE` is set. DB-only backups lose every uploaded document — always restore both. The **certificate signing key** is inside the files archive when it lives at the default `storage/app/certificates/signing-key.json`; when `CERTIFICATE_SIGNING_KEY_PATH` points elsewhere (e.g. `/home/timberhub/secrets/`), the script copies it to `cth-signing-key-<stamp>.json` (mode 600) next to the archives and offsite. Keep a second copy in the password manager too.
 
-> **TODO (owner decision):** confirm the offsite target (S3 bucket / second host / Hostinger snapshot) and set `BACKUP_RCLONE_REMOTE` in the cron environment. Until then a single-host failure loses everything.
+**Offsite (S3-compatible bucket) - `ops/backup-offsite.sh`.** Uploads the newest local set (`cth-db-*`, `cth-files-*`, `cth-signing-key-*`) with rclone (default) or aws-cli, verifies each object (rclone hash check plus remote size equals local size), then prunes remote objects older than `BACKUP_S3_RETENTION_DAYS` (default 30). It is **inert until `/etc/cth/backup-offsite.env` exists** (exit 0 with a notice), so it is safe to deploy before the owner picks a provider.
 
-**Restore drill (against a scratch DB — never the live one without a maintenance window):**
+1. Create the bucket and a key pair scoped to that bucket only. Enable bucket versioning or object lock if the provider offers it.
+2. As root: `install -d -m 750 -o root -g timberhub /etc/cth`, then create `/etc/cth/backup-offsite.env` with `chown timberhub:timberhub` and `chmod 600` (the script refuses any other mode). Contents, plain `KEY=value` lines, never committed:
+   ```
+   BACKUP_S3_ENDPOINT=https://s3.example.com
+   BACKUP_S3_BUCKET=cth-backups
+   BACKUP_S3_ACCESS_KEY=...
+   BACKUP_S3_SECRET_KEY=...
+   BACKUP_S3_REGION=auto
+   BACKUP_S3_PREFIX=cth
+   BACKUP_S3_RETENTION_DAYS=30
+   BACKUP_ALERT_EMAIL=ops@cameroontimberhub.com
+   ```
+3. Install `rclone` (or `awscli` and set `BACKUP_S3_TOOL=aws`). Do not also set `BACKUP_RCLONE_REMOTE` for `deploy/backup.sh`, or the set is uploaded twice.
+4. Add to the `timberhub` crontab, after the 02:00 local backup: `MAILTO=ops@cameroontimberhub.com` and `30 2 * * * /home/timberhub/htdocs/www.cameroontimberhub.com/ops/backup-offsite.sh >> /home/timberhub/backups/offsite.log 2>&1`.
+5. Run it once by hand as `timberhub`, confirm the objects in the bucket, then run the restore drill below from the **bucket copy**.
 
-```bash
-createdb cth_restore_test
-pg_restore -d cth_restore_test --clean --if-exists /home/timberhub/backups/cth-db-<stamp>.dump
-psql cth_restore_test -c "select count(*) from orders; select count(*) from companies;"
-mkdir /tmp/files-restore && tar -xzf /home/timberhub/backups/cth-files-<stamp>.tar.gz -C /tmp/files-restore && ls /tmp/files-restore/app
-dropdb cth_restore_test && rm -rf /tmp/files-restore
-```
+**Failure alerts.** Any failure (missing creds, no local set, local set older than 26 h, upload error, hash/size mismatch, prune error) logs `FAILED: ...` to stderr, exits 1 and, if `BACKUP_ALERT_EMAIL` is set and `mail`/`sendmail` exists, mails that address. Cron's own `MAILTO` mails the non-zero exit as a second path. `ops:error-digest` and `ops:queue-health` only read the app's `errors` log channel and cannot see a shell cron job, so they are not used here. Check `tail ~/backups/offsite.log` weekly until an external monitor covers it.
+
+**Restore drill (against a scratch DB, never the live one without a maintenance window).** Run quarterly and after any change to the backup scripts. Run as `timberhub` (or any user with `createdb` rights).
+
+1. Get a set. Local: `ls -t /home/timberhub/backups/cth-db-*.dump | head -1`. From the bucket (preferred, it proves the offsite copy): `rclone copy` the three `cth-*-<stamp>*` objects from `<bucket>/cth/` into `/tmp/drill` (same endpoint/keys as the env file), or `aws --endpoint-url ... s3 cp`.
+2. Note live row counts: `psql cameroontimberhub -Atc "select 'orders',count(*) from orders union all select 'companies',count(*) from companies union all select 'users',count(*) from users union all select 'products',count(*) from products"`. Backup counts may be lower than live (drift since the backup), never higher.
+3. Create the scratch DB: `createdb cth_restore_test`.
+4. Restore: `pg_restore -d cth_restore_test --no-owner --clean --if-exists <dump>`. Warnings about missing roles are fine; any `ERROR` line is not.
+5. Verify row counts: run the step-2 query against `cth_restore_test` and compare. Also `select max(created_at) from orders` (should be within about 24 h of the backup stamp) and `select count(*) from migrations` (equals the live count at backup time).
+6. Verify files: extract the `cth-files-<stamp>.tar.gz` into `/tmp/files-restore`, list `app/`, open one certificate or document to confirm it is intact, and confirm the signing key is present (inside the archive, or as `cth-signing-key-<stamp>.json`).
+7. Optional app-level check: point a throwaway checkout's `.env` at `cth_restore_test` and run `php artisan tinker --execute="echo App\Models\Order::count();"`.
+8. Clean up: `dropdb cth_restore_test`, then delete `/tmp/files-restore` and `/tmp/drill`.
+9. Record the result in the table below. A drill that was not recorded did not happen.
 
 Record the drill date + row counts here each time one is run:
 
@@ -157,7 +187,7 @@ The one-pass order for go-live day (details in the checklist above):
 5. **Migrate** — `php artisan migrate --force` (then check the log for the email-duplicates warning, step 15).
 6. **Seed roles** — `php artisan db:seed --class=RolesAndPermissionsSeeder --force` (first install: `php artisan db:seed --force` for all reference data).
 7. **Caches** — `config:cache route:cache view:cache event:cache`, `filament:cache-components`, `scramble:clear`.
-8. **Restart workers** — `php artisan queue:restart`, `systemctl reload php8.3-fpm`, `systemctl restart timberhub-queue.service`.
+8. **Restart workers** — `php artisan queue:restart`, `systemctl reload php8.4-fpm`, `systemctl restart timberhub-queue.service`.
 9. **Gate** — `php artisan launch:check` must exit 0; read every warning.
 10. **Smoke URLs** — `curl -sI https://www.cameroontimberhub.com/` (200 + HSTS), `/login`, `/register`, `/marketplace`, `/cameroon-timber-suppliers`, `/request-quote`, `/admin/login`, `/api/v1/products?per_page=1` (`{"data":[…]}`), `/up/health` (all checks `true`).
 11. **Admins** — `php artisan admin:create <first>@cameroontimberhub.com --name="…"`, then the **second** admin; both sign in and enrol TOTP 2FA (recovery codes offline).
