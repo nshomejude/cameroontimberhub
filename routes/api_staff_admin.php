@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Staff\StaffCompanyController;
+use App\Http\Controllers\Api\V1\Staff\StaffContentReportController;
 use App\Http\Controllers\Api\V1\Staff\StaffDashboardController;
 use App\Http\Controllers\Api\V1\Staff\StaffDocumentController;
 use App\Http\Controllers\Api\V1\Staff\StaffModerationController;
@@ -52,6 +53,17 @@ Route::middleware(['auth:sanctum', 'api.staff', 'api.staff.2fa'])->prefix('staff
 
     /* ------------------------------------------------------ moderation */
     Route::prefix('moderation')->name('moderation.')->group(function (): void {
+        // User reports queue (declared before the `{kind}` catch-all).
+        Route::prefix('reports')->name('reports.')->group(function (): void {
+            Route::get('/', [StaffContentReportController::class, 'index'])->name('index');
+            Route::get('{id}', [StaffContentReportController::class, 'show'])->whereNumber('id')->name('show');
+
+            Route::middleware('throttle:api-decision')->whereNumber('id')->group(function (): void {
+                Route::post('{id}/dismiss', [StaffContentReportController::class, 'dismiss'])->name('dismiss');
+                Route::post('{id}/action', [StaffContentReportController::class, 'action'])->name('action');
+            });
+        });
+
         Route::get('{kind}', [StaffModerationController::class, 'index'])
             ->whereIn('kind', ['products', 'inquiries', 'rfqs'])->name('index');
 

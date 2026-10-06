@@ -6,7 +6,9 @@ namespace App\Http\Controllers\Api\V1\Staff;
 
 use App\Domain\Identity\Queries\ListPendingVerificationsQuery;
 use App\Enums\DisputeStatus;
+use App\Enums\ReportStatus;
 use App\Models\CompanyDocument;
+use App\Models\ContentReport;
 use App\Models\Dispute;
 use App\Models\Rfq;
 use App\Models\SupportTicket;
@@ -28,6 +30,7 @@ use Illuminate\Http\Request;
  *   open_disputes          disputes.manage  every status except resolved/closed (no admin widget exists)
  *   expiring_badges        companies.view   ExpiringBadgesWidget query (active, valid_until within 30 days)
  *   rfqs_to_triage         rfqs.triage      verified RFQs with status new (PlatformOverview stat)
+ *   open_reports           inquiries.review user reports with status open (ContentReportResource default filter)
  */
 class StaffDashboardController extends StaffAdminController
 {
@@ -44,6 +47,7 @@ class StaffDashboardController extends StaffAdminController
                 ->whereNotIn('status', [DisputeStatus::Resolved->value, DisputeStatus::Closed->value])->count()),
             'expiring_badges' => $when('companies.view', fn () => VerificationBadge::query()->expiringSoon()->count()),
             'rfqs_to_triage' => $when('rfqs.triage', fn () => Rfq::verified()->where('status', 'new')->count()),
+            'open_reports' => $when('inquiries.review', fn () => ContentReport::query()->where('status', ReportStatus::Open->value)->count()),
         ]]);
     }
 }
