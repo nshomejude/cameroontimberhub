@@ -102,6 +102,14 @@ return [
         'body' => 'The buyer withdrew request :reference.',
     ],
 
+    // ----- app/Notifications/ModerationWarningNotification -----
+    'moderation_warning' => [
+        'subject' => 'A notice about your activity on Cameroon Timber Hub',
+        'line' => 'Our team reviewed a report about content connected to your account. Please make sure your messages and listings follow our community rules and terms of use.',
+        'note' => 'Note from our team: :note',
+        'footer' => 'Repeated or serious breaches can lead to restrictions on your account.',
+    ],
+
     // ----- app/Notifications/DisputeDecisionNotification -----
     'dispute_decision' => [
         'resolved' => [
