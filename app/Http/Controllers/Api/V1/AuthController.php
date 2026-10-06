@@ -16,6 +16,7 @@ use App\Http\Requests\Api\V1\UpdateMeRequest;
 use App\Http\Requests\Api\V1\UpdatePasswordRequest;
 use App\Http\Resources\Api\V1\UserResource;
 use App\Models\User;
+use App\Support\DemoPersonas;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
@@ -83,6 +84,10 @@ class AuthController extends Controller
                 'email' => __('These credentials do not match our records.'),
             ]);
         }
+
+        // Demo personas: restore pristine data on every password sign-in too.
+        app(\App\Listeners\ResetDemoStateOnLogin::class)->reset($user);
+        $user->refresh();
 
         // Blueprint §39: a user with a CONFIRMED 2FA secret must complete
         // the challenge below before a token is ever minted. This is the one
@@ -256,7 +261,13 @@ class AuthController extends Controller
      */
     public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
     {
-        Password::sendResetLink(['email' => strtolower(trim((string) $request->validated('email')))]);
+        $email = strtolower(trim((string) $request->validated('email')));
+
+        // Demo accounts are shared: nobody may obtain a reset link for one.
+        // Silent no-op with the same generic response.
+        if (! DemoPersonas::isDemoEmail($email)) {
+            Password::sendResetLink(['email' => $email]);
+        }
 
         return response()->json([
             'data' => [
@@ -276,7 +287,7 @@ class AuthController extends Controller
         $data = $request->validated();
         $data['email'] = strtolower(trim((string) $data['email']));
 
-        $status = Password::reset($data, function (User $user, string $password): void {
+        $status = DemoPersonas::isDemoEmail($data['email']) ? Password::INVALID_TOKEN : Password::reset($data, function (User $user, string $password): void {
             $user->forceFill([
                 'password' => $password,
                 'remember_token' => Str::random(60),

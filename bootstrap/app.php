@@ -97,6 +97,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'api.buyer' => EnsureApiBuyer::class,
             'api.supplier' => EnsureApiSupplier::class,
             'demo.logins.enabled' => EnsureDemoLoginsEnabled::class,
+            'demo.protect' => \App\Http\Middleware\EnsureNotDemoAccount::class,
             'requires.recent.2fa' => RequiresRecentTwoFactor::class,
             'api.staff' => \App\Http\Middleware\EnsureApiStaff::class,
             'api.staff.2fa' => \App\Http\Middleware\EnsureApiStaffTwoFactor::class,
