@@ -47,6 +47,11 @@ class ConversationResource extends JsonResource
             ?? app(MessagingService::class)->unreadCounts($user, [$this->id])[$this->id]
             ?? 0;
 
+        // Stamped for a whole page by ConversationController (one query);
+        // a single-conversation response falls back to one lookup.
+        $blockState = $this->resource->getAttribute('block_state')
+            ?? app(\App\Services\UserBlockService::class)->conversationState($user, $this->resource);
+
         return [
             'id' => $this->id,
             'subject' => $this->subjectLine(),
@@ -69,6 +74,9 @@ class ConversationResource extends JsonResource
                 ],
             ] : null,
             'unread_count' => $unread,
+            // Either direction; blocked_by_me only when the viewer did the blocking.
+            'blocked' => $blockState['blocked'],
+            'blocked_by_me' => $blockState['blocked_by_me'],
             'composer_actions' => $user ? $this->composerActions($user) : [],
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

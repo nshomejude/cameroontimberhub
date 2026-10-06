@@ -6,6 +6,7 @@ use App\Enums\RfqIncoterm;
 use App\Enums\RfqUnit;
 use App\Enums\TimberForm;
 use App\Exceptions\Api\ConflictException;
+use App\Exceptions\Api\ConversationBlockedException;
 use App\Http\Controllers\Controller;
 use App\Enums\MessageType;
 use App\Http\Resources\Api\V1\MessageResource;
@@ -219,7 +220,7 @@ class ChatCommerceController extends Controller
     {
         try {
             return $action();
-        } catch (HttpExceptionInterface $e) {
+        } catch (HttpExceptionInterface|ConversationBlockedException $e) {
             throw $e;
         } catch (RuntimeException $e) {
             throw new ConflictException($e->getMessage(), $code, $e);

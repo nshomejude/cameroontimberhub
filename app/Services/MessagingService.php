@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ConversationStatus;
 use App\Enums\ConversationTopic;
 use App\Enums\MessageType;
+use App\Exceptions\Api\ConversationBlockedException;
 use App\Models\Company;
 use App\Models\CompanyReview;
 use App\Models\ContractAcceptance;
@@ -98,6 +99,19 @@ class MessagingService
         );
     }
 
+    /**
+     * Refuse a WRITE into a thread whose buyer and any supplier-company member
+     * have a block between them, in either direction. 403 `conversation_blocked`
+     * with one neutral message so it never reveals who blocked whom. Reads are
+     * never refused (the blocker must still be able to open, report, unblock).
+     */
+    public function assertWritable(Conversation $conversation): void
+    {
+        if (app(UserBlockService::class)->isConversationBlocked($conversation)) {
+            throw new ConversationBlockedException;
+        }
+    }
+
     /* -------------------------------------------------------- conversation */
 
     /**
@@ -116,6 +130,10 @@ class MessagingService
         ?Order $order = null,
         ?string $subject = null,
     ): Conversation {
+        if (app(UserBlockService::class)->isBuyerBlockedWithCompany($buyer, (int) $company->getKey())) {
+            throw new ConversationBlockedException;
+        }
+
         $conversation = Conversation::query()
             ->where('user_id', $buyer->getKey())
             ->where('company_id', $company->getKey())
@@ -196,6 +214,7 @@ class MessagingService
     public function post(Conversation $conversation, User $sender, string $body, ?Message $replyTo = null): Message
     {
         $this->authorize($sender, $conversation);
+        $this->assertWritable($conversation);
 
         $body = trim(preg_replace('/\R{3,}/u', "\n\n", $body) ?? '');
 
@@ -237,8 +256,12 @@ class MessagingService
 
         $conversation->loadMissing('company.users');
 
+        $blocks = app(UserBlockService::class);
+
         $conversation->company?->users
             ?->reject(fn (User $user) => (int) $user->getKey() === (int) $sender->getKey())
+            // Defence in depth: never notify someone who has blocked the sender.
+            ->reject(fn (User $user) => $blocks->isBlockedBetween($sender, $user))
             ->each(fn (User $user) => $user->notify($notification));
     }
 
@@ -362,6 +385,8 @@ class MessagingService
      */
     public function postQuotation(Conversation $conversation, ?User $sender, Quote $quote): Message
     {
+        $this->assertWritable($conversation);
+
         $quote->loadMissing(['items.species', 'company', 'rfq']);
 
         return $this->write($conversation, [
@@ -423,6 +448,8 @@ class MessagingService
      */
     public function postCounterOffer(Conversation $conversation, User $sender, QuoteCounterOffer $offer): Message
     {
+        $this->assertWritable($conversation);
+
         $participant = $this->participantFor($sender, $conversation);
 
         return $this->write($conversation, [
@@ -541,7 +568,7 @@ class MessagingService
     /** Total unread across every thread this user participates in. */
     public function totalUnread(User $user): int
     {
-        $ids = Conversation::query()->forParticipant($user)->pluck('id')->all();
+        $ids = Conversation::query()->forParticipant($user)->notHiddenBy($user)->pluck('id')->all();
 
         return array_sum($this->unreadCounts($user, array_map('intval', $ids)));
     }
@@ -582,6 +609,7 @@ class MessagingService
                 'user:id,name',
                 'latestMessage',
             ])
+            ->notHiddenBy($user)
             ->orderByDesc('last_message_at')
             ->orderByDesc('id');
 
@@ -616,7 +644,7 @@ class MessagingService
             // slice of a larger page.
             $query->whereKey(array_keys($this->unreadCounts(
                 $user,
-                Conversation::query()->forParticipant($user)->pluck('id')->map(fn ($id) => (int) $id)->all(),
+                Conversation::query()->forParticipant($user)->notHiddenBy($user)->pluck('id')->map(fn ($id) => (int) $id)->all(),
             )));
         }
 

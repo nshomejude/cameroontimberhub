@@ -261,10 +261,12 @@ class ConversationController extends Controller
     {
         $ids = collect($conversations->items())->map(fn (Conversation $c) => (int) $c->id)->all();
         $counts = $this->messaging->unreadCounts(request()->user(), $ids);
+        $blocked = app(\App\Services\UserBlockService::class)->conversationStates(request()->user(), $ids);
 
-        $conversations->getCollection()->each(
-            fn (Conversation $c) => $c->setAttribute('unread_count', $counts[$c->id] ?? 0)
-        );
+        $conversations->getCollection()->each(function (Conversation $c) use ($counts, $blocked) {
+            $c->setAttribute('unread_count', $counts[$c->id] ?? 0);
+            $c->setAttribute('block_state', $blocked[$c->id] ?? ['blocked' => false, 'blocked_by_me' => false]);
+        });
 
         return $conversations;
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Enums\MessageType;
 use App\Enums\OrderDocumentKind;
 use App\Exceptions\Api\ConflictException;
+use App\Exceptions\Api\ConversationBlockedException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\MessageResource;
 use App\Models\Conversation;
@@ -349,7 +350,7 @@ class ChatOrderController extends Controller
     {
         try {
             return $action();
-        } catch (HttpExceptionInterface $e) {
+        } catch (HttpExceptionInterface|ConversationBlockedException $e) {
             throw $e;
         } catch (RuntimeException $e) {
             throw new ConflictException($e->getMessage(), $code, $e);

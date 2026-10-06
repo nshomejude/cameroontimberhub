@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Enums\ConversationTopic;
+use App\Exceptions\Api\ConversationBlockedException;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\Conversation;
@@ -98,13 +99,17 @@ class MessageController extends Controller
             return redirect()->route('account.messages.show', $existing);
         }
 
-        $conversation = $this->messaging->start(
-            buyer: $request->user(),
-            company: $company,
-            topic: ConversationTopic::tryFrom($data['topic'] ?? '') ?? ($product ? ConversationTopic::Product : ConversationTopic::General),
-            product: $product,
-            order: $order,
-        );
+        try {
+            $conversation = $this->messaging->start(
+                buyer: $request->user(),
+                company: $company,
+                topic: ConversationTopic::tryFrom($data['topic'] ?? '') ?? ($product ? ConversationTopic::Product : ConversationTopic::General),
+                product: $product,
+                order: $order,
+            );
+        } catch (ConversationBlockedException $e) {
+            return back()->withErrors(['company' => $e->getMessage()]);
+        }
 
         return redirect()->route('account.messages.show', $conversation);
     }
@@ -118,7 +123,12 @@ class MessageController extends Controller
             'body' => ['required', 'string', 'max:4000'],
         ]);
 
-        $this->messaging->post($conversation, $request->user(), $data['body']);
+        try {
+            $this->messaging->post($conversation, $request->user(), $data['body']);
+        } catch (ConversationBlockedException $e) {
+            return redirect()->route('account.messages.show', $conversation)
+                ->withErrors(['body' => $e->getMessage()]);
+        }
 
         return redirect()->route('account.messages.show', $conversation);
     }

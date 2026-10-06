@@ -67,6 +67,9 @@ class ChatCommerceService
     public function party(Conversation $conversation, User $user): string
     {
         $this->messaging->authorize($user, $conversation);
+        // Every in-thread commerce write resolves the actor's side first, so
+        // this is the single choke point for the block rule.
+        $this->messaging->assertWritable($conversation);
 
         return (int) $conversation->user_id === (int) $user->getKey()
             ? ConversationParticipant::ROLE_BUYER
