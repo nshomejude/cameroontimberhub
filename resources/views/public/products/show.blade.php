@@ -109,9 +109,9 @@
 
             {{-- ---------------- Breadcrumb ---------------- --}}
             <nav aria-label="Breadcrumb">
-                <ol class="flex flex-wrap items-center gap-2 text-[0.9375rem] text-ink-soft lg:text-[1.0625rem]">
+                <ol class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 break-words text-[0.9375rem] text-ink-soft lg:text-[1.0625rem]">
                     @foreach ($breadcrumbs as $i => $crumb)
-                        <li>
+                        <li class="min-w-0">
                             @if ($i === count($breadcrumbs) - 1)
                                 <span aria-current="page" class="font-medium text-ink">{{ $crumb['label'] }}</span>
                             @else
@@ -134,23 +134,23 @@
             {{-- ============================================================
                  HERO — gallery + buying panel
             ============================================================= --}}
-            <div class="mt-4 grid gap-6 lg:grid-cols-2 lg:gap-8">
+            <div class="mt-4 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8 xl:gap-10">
 
                 {{-- ---------------- Gallery ---------------- --}}
-                <div x-data="{
+                <div class="min-w-0 lg:sticky lg:top-24" x-data="{
                         active: 0,
                         total: {{ max(count($images), 1) }},
                         go(i) { this.active = (i + this.total) % this.total; },
                      }">
-                    <div class="relative overflow-hidden rounded-xl bg-sand-100">
+                    <div class="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-sand-100">
                         @forelse ($images as $i => $image)
                             <img src="{{ $image['url'] }}"
                                  alt="{{ $i === 0 ? $product->name : ($image['alt'] ?: '') }}"
                                  width="960" height="720"
                                  @if ($i > 0) x-show="active === {{ $i }}" x-cloak @else x-show="active === 0" @endif
-                                 class="aspect-[4/3] w-full object-cover">
+                                 class="h-full w-full object-cover">
                         @empty
-                            <div class="flex aspect-[4/3] w-full items-center justify-center text-sand-400" aria-hidden="true">
+                            <div class="flex h-full w-full items-center justify-center text-sand-400" aria-hidden="true">
                                 <x-heroicon-o-photo class="h-14 w-14" />
                             </div>
                         @endforelse
@@ -213,9 +213,9 @@
                 </div>
 
                 {{-- ---------------- Buying panel ---------------- --}}
-                <div>
+                <div class="min-w-0">
                     <div class="flex flex-wrap items-start gap-x-3 gap-y-2">
-                        <h1 class="text-[1.5rem] font-bold leading-tight tracking-tight text-ink lg:text-[1.875rem]">{{ $product->name }}</h1>
+                        <h1 class="min-w-0 break-words text-[1.5rem] font-bold leading-tight tracking-tight text-ink lg:text-[1.875rem]">{{ $product->name }}</h1>
                         @if ($verifiedSupplier)
                             <span class="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-forest-50 px-3 py-1 text-[0.9375rem] font-semibold text-forest-800">
                                 <x-heroicon-s-check-badge class="h-4 w-4" />
@@ -266,11 +266,11 @@
                         <dl class="mt-5 divide-y divide-sand-200 border-y border-sand-200">
                             @foreach ($heroSpecs as $row)
                                 <div class="flex items-start gap-3 py-2.5">
-                                    <dt class="flex w-[11rem] shrink-0 items-center gap-2 text-[1.0625rem] text-ink-soft">
+                                    <dt class="flex w-[9.5rem] shrink-0 xl:w-[11rem] items-center gap-2 text-[1.0625rem] text-ink-soft">
                                         <x-dynamic-component :component="'heroicon-o-'.$row['icon']" class="h-4 w-4 shrink-0 text-forest-600" />
                                         {{ $row['label'] }}
                                     </dt>
-                                    <dd class="min-w-0 flex-1 text-[1.0625rem] font-medium text-ink">
+                                    <dd class="min-w-0 flex-1 break-words text-[1.0625rem] font-medium text-ink">
                                         @if (! empty($row['accent']))
                                             <span class="inline-flex items-center gap-1.5 text-forest-700">
                                                 <x-heroicon-s-check-circle class="h-4 w-4" />
@@ -354,10 +354,10 @@
             {{-- ============================================================
                  SPECIFICATIONS + SUPPLIER
             ============================================================= --}}
-            <div class="mt-8 grid gap-6 lg:grid-cols-2">
+            <div class="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8 xl:gap-10">
 
                 @if ($specRows !== [])
-                    <section class="{{ $card }} overflow-hidden" aria-labelledby="specs-heading">
+                    <section class="{{ $card }} min-w-0 overflow-hidden" aria-labelledby="specs-heading">
                         <h2 id="specs-heading" class="border-b border-sand-200 bg-sand-100 px-5 py-3.5 text-[1.0625rem] font-bold text-ink">Product Specifications</h2>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-[1.0625rem]">
@@ -365,8 +365,8 @@
                                 <tbody>
                                     @foreach ($specRows as $i => $row)
                                         <tr @class(['bg-sand-50' => $i % 2 === 1])>
-                                            <th scope="row" class="w-2/5 px-5 py-2.5 font-normal text-ink-soft">{{ $row['label'] }}</th>
-                                            <td class="px-5 py-2.5 font-medium text-ink">{{ $row['value'] }}</td>
+                                            <th scope="row" class="w-2/5 px-5 py-2.5 align-top font-normal text-ink-soft">{{ $row['label'] }}</th>
+                                            <td class="break-words px-5 py-2.5 font-medium text-ink">{{ $row['value'] }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -376,13 +376,13 @@
                 @endif
 
                 @if ($product->custom_attributes)
-                    <section class="{{ $card }} overflow-hidden" aria-labelledby="attributes-heading">
+                    <section class="{{ $card }} min-w-0 overflow-hidden" aria-labelledby="attributes-heading">
                         <h2 id="attributes-heading" class="border-b border-sand-200 bg-sand-100 px-5 py-3.5 text-[1.0625rem] font-bold text-ink">Additional Attributes</h2>
                         <dl class="divide-y divide-sand-200">
                             @foreach ($product->custom_attributes as $key => $value)
                                 <div class="flex items-start gap-3 px-5 py-2.5">
                                     <dt class="w-2/5 shrink-0 text-[1.0625rem] font-normal text-ink-soft">{{ Str::headline($key) }}</dt>
-                                    <dd class="min-w-0 flex-1 text-[1.0625rem] font-medium text-ink">{{ $value }}</dd>
+                                    <dd class="min-w-0 flex-1 break-words text-[1.0625rem] font-medium text-ink">{{ $value }}</dd>
                                 </div>
                             @endforeach
                         </dl>
@@ -390,7 +390,7 @@
                 @endif
 
                 @if ($company)
-                    <section class="{{ $card }} overflow-hidden" aria-labelledby="supplier-heading">
+                    <section class="{{ $card }} min-w-0 overflow-hidden" aria-labelledby="supplier-heading">
                         <h2 id="supplier-heading" class="border-b border-sand-200 bg-sand-100 px-5 py-3.5 text-[1.0625rem] font-bold text-ink">Supplier Information</h2>
 
                         <div class="p-5">
@@ -453,11 +453,11 @@
                                 <dl class="mt-5 space-y-2 border-t border-sand-200 pt-4">
                                     @foreach ($supplierMeta as $row)
                                         <div class="flex items-start gap-3">
-                                            <dt class="flex w-[9rem] shrink-0 items-center gap-2 text-[1.0625rem] text-ink-soft">
+                                            <dt class="flex w-[8.5rem] shrink-0 xl:w-[9rem] items-center gap-2 text-[1.0625rem] text-ink-soft">
                                                 <x-dynamic-component :component="'heroicon-o-'.$row['icon']" class="h-4 w-4 shrink-0 text-forest-600" />
                                                 {{ $row['label'] }}
                                             </dt>
-                                            <dd class="min-w-0 flex-1 text-[1.0625rem] font-medium text-ink">{{ $row['value'] }}</dd>
+                                            <dd class="min-w-0 flex-1 break-words text-[1.0625rem] font-medium text-ink">{{ $row['value'] }}</dd>
                                         </div>
                                     @endforeach
                                 </dl>
@@ -577,8 +577,8 @@
                                             <tbody>
                                                 @foreach ($specRows as $i => $row)
                                                     <tr @class(['bg-sand-50' => $i % 2 === 1])>
-                                                        <th scope="row" class="w-2/5 px-4 py-2.5 font-normal text-ink-soft">{{ $row['label'] }}</th>
-                                                        <td class="px-4 py-2.5 font-medium text-ink">{{ $row['value'] }}</td>
+                                                        <th scope="row" class="w-2/5 px-4 py-2.5 align-top font-normal text-ink-soft">{{ $row['label'] }}</th>
+                                                        <td class="break-words px-4 py-2.5 font-medium text-ink">{{ $row['value'] }}</td>
                                                     </tr>
                                                 @endforeach
                                             </tbody>
@@ -714,7 +714,7 @@
                         </a>
                     </div>
 
-                    <div class="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                    <div class="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4 [&>article]:h-full [&>article]:min-w-0">
                         @foreach ($similar as $item)
                             <x-product-card :product="$item" compact />
                         @endforeach
