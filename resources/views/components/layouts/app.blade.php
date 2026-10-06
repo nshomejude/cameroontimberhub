@@ -36,6 +36,7 @@
         ['label' => __('messages.nav.transformation_network'), 'url' => route('transformation-network')],
         ['label' => __('messages.nav.made_in_cameroon'), 'url' => route('made-in-cameroon')],
         ['label' => __('messages.nav.logistics_directory'), 'url' => route('logistics-directory')],
+        ['label' => __('site.nav.sme_programme'), 'url' => route('sme.programme')],
     ];
     // Hidden while carbon signup is dormant and the directory is empty.
     $showCarbonLinks = \App\Support\CarbonDirectory::linksVisible();
@@ -231,7 +232,7 @@
     <div class="hidden bg-bark-800 text-white lg:block">
         <div class="mx-auto flex h-9 max-w-[1400px] items-center gap-6 px-6 text-[11px]">
             <ul class="flex items-center gap-5">
-                @foreach ([__('messages.utility.verified_suppliers'), __('messages.utility.secure_transactions'), __('messages.utility.quality_assurance'), __('messages.utility.export_documentation'), __('messages.utility.global_buyer_network')] as $item)
+                @foreach ([__('messages.utility.verified_suppliers'), __('messages.utility.export_documentation'), __('messages.utility.global_buyer_network')] as $item)
                     <li class="flex items-center gap-1.5">
                         <x-heroicon-s-check-badge class="h-3.5 w-3.5 text-forest-300" />
                         <span>{{ $item }}</span>
@@ -245,30 +246,20 @@
                         {{ $headerPhone }}
                     </a>
                 @endif
+                @php($waDigits = preg_replace('/\D/', '', (string) config('contact.whatsapp')))
+                @if ($waDigits !== '')
+                    <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 transition hover:text-forest-200">
+                        <x-heroicon-s-chat-bubble-left-ellipsis class="h-3.5 w-3.5 text-forest-300" />
+                        {{ __('site.header.whatsapp') }}
+                    </a>
+                @endif
                 @if ($headerEmail = config('contact.emails.0'))
                     <a href="mailto:{{ $headerEmail }}" class="flex items-center gap-1.5 transition hover:text-forest-200">
                         <x-heroicon-s-envelope class="h-3.5 w-3.5 text-forest-300" />
                         {{ $headerEmail }}
                     </a>
                 @endif
-                <div class="relative" x-data="{ langOpen: false }" @keydown.escape.window="langOpen = false">
-                    <button type="button" @click="langOpen = !langOpen" :aria-expanded="langOpen ? 'true' : 'false'"
-                            class="flex items-center gap-1 transition hover:text-forest-200">
-                        {{ strtoupper(app()->getLocale()) }} <x-heroicon-m-chevron-down class="h-3 w-3" />
-                    </button>
-                    <div x-show="langOpen" x-cloak x-transition.opacity @click.outside="langOpen = false"
-                         class="absolute right-0 top-full z-50 mt-1 w-36 rounded-lg border border-sand-200 bg-white py-1 text-left shadow-lg">
-                        @foreach ($localeLabels as $code => $label)
-                            <form method="POST" action="{{ route('locale.set', $code) }}">
-                                @csrf
-                                <button type="submit" @class([
-                                    'block w-full px-3 py-1.5 text-left text-sm text-ink transition hover:bg-sand-100 hover:text-forest-700',
-                                    'font-semibold text-forest-700' => app()->getLocale() === $code,
-                                ])>{{ $label }}</button>
-                            </form>
-                        @endforeach
-                    </div>
-                </div>
+                <x-lang-toggle variant="bar" :labels="$localeLabels" />
             </div>
         </div>
     </div>
@@ -276,7 +267,7 @@
     {{-- ---------------- Header ---------------- --}}
     <header x-data="{ mobileMenu: false, mobileSearch: false, resources: false, domesticMarket: false }"
             class="sticky top-0 z-40 border-b border-sand-200 bg-white">
-        <div class="mx-auto flex h-16 max-w-[1400px] items-center gap-4 px-4 lg:h-[72px] lg:px-6">
+        <div class="mx-auto flex h-16 max-w-[1400px] items-center gap-2 px-4 sm:gap-4 lg:h-[72px] lg:px-6">
 
             {{-- Mobile: back on deep screens, hamburger elsewhere --}}
             @if ($showBack)
@@ -295,7 +286,7 @@
 
             <a href="{{ route('home') }}" class="flex shrink-0 items-center">
                 <img src="/brand/logo-600.png" alt="Cameroon Timber Hub"
-                     class="h-10 w-auto lg:h-12" width="600" height="200">
+                     class="h-9 w-auto sm:h-10 lg:h-12" width="600" height="200">
             </a>
 
             {{-- Instant search (wide screens); lg-only gets an icon link to /search. --}}
@@ -375,6 +366,7 @@
 
             {{-- Mobile actions --}}
             <div class="ml-auto flex items-center gap-1 lg:hidden">
+                <x-lang-toggle variant="header" :labels="$localeLabels" :more="false" class="mr-1" />
                 <button type="button" @click="mobileSearch = ! mobileSearch; $nextTick(() => mobileSearch && document.getElementById('mobile-header-search').focus())"
                         class="flex h-10 w-10 items-center justify-center rounded-lg text-ink" aria-label="{{ __('messages.nav.search') }}"
                         aria-controls="mobile-search-panel" :aria-expanded="mobileSearch ? 'true' : 'false'">
@@ -484,6 +476,22 @@
         </div>
     </div>
 
+    {{-- Floating WhatsApp button (mobile only; rendered only when a number is configured).
+         Sits above the bottom tab bar and lifts above the install chip when that is shown. --}}
+    @if (! empty($waDigits))
+        <div x-data="{ lifted: false }" @pwa-installable.window="lifted = true"
+             class="fixed right-3 z-30 lg:hidden"
+             :style="'bottom: calc(' + (lifted ? '9rem' : '5.25rem') + ' + env(safe-area-inset-bottom))'"
+             style="bottom: calc(5.25rem + env(safe-area-inset-bottom))">
+            <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener noreferrer"
+               aria-label="{{ __('site.header.whatsapp_aria') }}"
+               class="flex h-11 items-center gap-1.5 rounded-full bg-forest-700 px-3.5 text-[13px] font-semibold text-white shadow-lg ring-1 ring-white/30 transition hover:bg-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700">
+                <x-heroicon-s-chat-bubble-left-ellipsis class="h-5 w-5" />
+                {{ __('site.header.whatsapp') }}
+            </a>
+        </div>
+    @endif
+
     {{-- ---------------- Footer ---------------- --}}
     <footer class="bg-bark-700 text-sand-200">
         <div class="mx-auto max-w-[1400px] px-6 py-12">
@@ -495,12 +503,14 @@
                     </p>
                     <div class="mt-5 flex items-center gap-2">
                         @foreach ([
-                            ['label' => 'LinkedIn', 'path' => 'M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-.95 1.83-1.95 3.76-1.95 4.02 0 4.76 2.5 4.76 5.76V21h-4v-5.6c0-1.34-.03-3.07-1.9-3.07-1.9 0-2.19 1.46-2.19 2.97V21H9z'],
-                            ['label' => 'Facebook', 'path' => 'M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.54-1.5h1.65V3.6c-.29-.04-1.27-.12-2.4-.12-2.38 0-4.01 1.45-4.01 4.12v2.3H7.6V13h2.68v8z'],
-                            ['label' => 'X', 'path' => 'M17.53 3H20l-5.46 6.24L21 21h-5.06l-3.96-5.18L7.44 21H4.97l5.84-6.68L4 3h5.19l3.58 4.73zm-.87 16.2h1.37L8.4 4.72H6.93z'],
-                            ['label' => 'YouTube', 'path' => 'M21.6 7.2c-.23-.86-.9-1.53-1.76-1.76C18.28 5 12 5 12 5s-6.28 0-7.84.44c-.86.23-1.53.9-1.76 1.76C2 8.76 2 12 2 12s0 3.24.4 4.8c.23.86.9 1.53 1.76 1.76C5.72 19 12 19 12 19s6.28 0 7.84-.44c.86-.23 1.53-.9 1.76-1.76.4-1.56.4-4.8.4-4.8s0-3.24-.4-4.8zM10 15.05v-6.1L15.2 12z'],
+                            ['key' => 'linkedin', 'label' => 'LinkedIn', 'path' => 'M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-.95 1.83-1.95 3.76-1.95 4.02 0 4.76 2.5 4.76 5.76V21h-4v-5.6c0-1.34-.03-3.07-1.9-3.07-1.9 0-2.19 1.46-2.19 2.97V21H9z'],
+                            ['key' => 'facebook', 'label' => 'Facebook', 'path' => 'M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.54-1.5h1.65V3.6c-.29-.04-1.27-.12-2.4-.12-2.38 0-4.01 1.45-4.01 4.12v2.3H7.6V13h2.68v8z'],
+                            ['key' => 'x', 'label' => 'X', 'path' => 'M17.53 3H20l-5.46 6.24L21 21h-5.06l-3.96-5.18L7.44 21H4.97l5.84-6.68L4 3h5.19l3.58 4.73zm-.87 16.2h1.37L8.4 4.72H6.93z'],
+                            ['key' => 'youtube', 'label' => 'YouTube', 'path' => 'M21.6 7.2c-.23-.86-.9-1.53-1.76-1.76C18.28 5 12 5 12 5s-6.28 0-7.84.44c-.86.23-1.53.9-1.76 1.76C2 8.76 2 12 2 12s0 3.24.4 4.8c.23.86.9 1.53 1.76 1.76C5.72 19 12 19 12 19s6.28 0 7.84-.44c.86-.23 1.53-.9 1.76-1.76.4-1.56.4-4.8.4-4.8s0-3.24-.4-4.8zM10 15.05v-6.1L15.2 12z'],
                         ] as $social)
-                            <a href="#" aria-label="{{ $social['label'] }}"
+                            {{-- Rendered only when the profile URL is configured (CONTACT_SOCIAL_*): no dead links. --}}
+                            @continue(! str_starts_with((string) config('contact.social.'.$social['key']), 'http'))
+                            <a href="{{ config('contact.social.'.$social['key']) }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $social['label'] }}"
                                class="flex h-8 w-8 items-center justify-center rounded-md bg-white/10 text-sand-200 transition hover:bg-forest-600 hover:text-white">
                                 <svg viewBox="0 0 24 24" fill="currentColor" class="h-4 w-4"><path d="{{ $social['path'] }}" /></svg>
                             </a>
@@ -525,6 +535,8 @@
                     ['title' => __('messages.footer.col_company'), 'links' => [
                         [__('messages.footer.link_about_us'), '/about'],
                         [__('messages.footer.link_how_it_works'), '/how-it-works'],
+                        [__('site.nav.how_we_verify'), route('about').'#how-we-verify'],
+                        [__('site.nav.sme_programme'), route('sme.programme')],
                         [__('messages.footer.link_pricing'), '/pricing'],
                         [__('messages.footer.link_mobile_app'), route('mobile.app')],
                         [__('messages.footer.link_contact_us'), '/contact'],
@@ -563,7 +575,7 @@
                     <form action="{{ url('/newsletter') }}" method="POST" class="mt-4 flex">
                         @csrf
                         <input type="email" name="email" required placeholder="{{ __('messages.footer.newsletter_placeholder') }}"
-                               class="w-full rounded-l-lg border-0 bg-white px-3 py-2.5 text-[13px] text-ink placeholder:text-ink-soft/60 focus:outline-none focus:ring-2 focus:ring-forest-500">
+                               class="w-full rounded-l-lg border-0 bg-white px-3 py-2.5 text-[13px] text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-forest-500">
                         <button type="submit" class="shrink-0 rounded-r-lg bg-forest-600 px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-forest-700">{{ __('messages.footer.newsletter_subscribe') }}</button>
                     </form>
                 </div>

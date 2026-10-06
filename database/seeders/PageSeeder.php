@@ -29,11 +29,8 @@ class PageSeeder extends Seeder
                 'why_title' => 'Why Cameroon?',
                 'why_intro' => 'Cameroon has rich and diverse forest resources and is strategically located for access to global markets.',
                 'why_points' => [
-                    'Over 22 million hectares of forest cover',
                     'Diverse hardwood species of global commercial value',
-                    'Favourable trade agreements and export incentives',
                     'A skilled workforce and long-standing forestry expertise',
-                    'A national commitment to legality and traceability',
                 ],
                 'story_eyebrow' => 'Our story',
                 'story_title' => 'Why we built Cameroon Timber Hub',

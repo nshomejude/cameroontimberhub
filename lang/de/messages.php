@@ -50,8 +50,6 @@ return [
     'home' => [
         'hero_eyebrow' => 'Der B2B-Marktplatz für kamerunisches Holz',
         'hero_title' => 'Verbinden. Beschaffen. Holz weltweit verkaufen.',
-        'hero_subtitle' => 'Cameroon Timber Hub ist der vertrauenswürdige B2B-Marktplatz, der verifizierte Holzlieferanten mit internationalen Käufern verbindet. Entdecken Sie Produkte, fordern Sie Angebote an, verhandeln Sie Ihre Bestellungen und handeln Sie mit Vertrauen.',
-        'hero_subtitle_mobile' => 'Der vertrauenswürdige B2B-Marktplatz, der verifizierte kamerunische Holzlieferanten mit internationalen Käufern verbindet.',
         'cta_find' => 'Exporteure finden',
         'cta_quote' => 'Angebot anfragen',
         'pillars_title' => 'Auf Vertrauen aufgebaut',
@@ -110,11 +108,7 @@ return [
         'view_company' => 'Unternehmen ansehen',
 
         'join_as_supplier_heading' => 'Als Lieferant beitreten',
-        'join_as_supplier_body' => 'Lassen Sie Ihr Geschäft wachsen und erreichen Sie internationale Käufer auf unserer vertrauenswürdigen Plattform.',
         'join_now' => 'Jetzt beitreten',
-        'perk_verified_trusted' => 'Verifiziert und vertrauenswürdig',
-        'perk_global_exposure' => 'Internationale Sichtbarkeit',
-        'perk_more_business' => 'Mehr Geschäftsmöglichkeiten',
 
         'how_it_works_heading' => 'So funktioniert der B2B-Handel',
         'step_1_title' => '1. Entdecken',
@@ -126,42 +120,17 @@ return [
         'step_4_title' => '4. Verhandeln',
         'step_4_body' => 'Besprechen und verhandeln Sie die Bedingungen mit den Lieferanten',
         'step_5_title' => '5. Bestellen',
-        'step_5_body' => 'Bestätigen Sie die Bestellung und leisten Sie die Zahlung',
         'step_6_title' => '6. Exportieren',
-        'step_6_body' => 'Wir kümmern uns um die Dokumentation und die Lieferung',
 
         'why_choose_heading' => 'Warum Käufer sich für Cameroon Timber Hub entscheiden',
-        'reason_verified_title' => 'Verifiziert und vertrauenswürdig',
-        'reason_verified_body' => 'Alle Lieferanten werden auf ihre Rechtmäßigkeit geprüft',
-        'reason_quality_title' => 'Qualitätssicherung',
-        'reason_quality_body' => 'Strenge Qualitätskontrolle und Sortierung',
-        'reason_secure_title' => 'Sichere Transaktionen',
-        'reason_secure_body' => 'Sichere Zahlungen und Datenschutz',
-        'reason_export_title' => 'Exportunterstützung',
-        'reason_export_body' => 'Unterstützung bei Dokumentation und Logistik',
-        'reason_global_title' => 'Globales Netzwerk',
-        'reason_global_body' => 'Verbinden Sie sich mit Lieferanten weltweit',
-        'reason_pricing_title' => 'Wettbewerbsfähige Preise',
-        'reason_pricing_body' => 'Das beste Preis-Leistungs-Verhältnis für Ihr Geschäft',
 
-        'trust_verified_suppliers' => 'Verifizierte Lieferanten',
         'trust_bulk_wholesale' => 'Großhandel',
         'trust_rfq_quotations' => 'Anfragen und Angebote',
-        'trust_secure_transactions' => 'Sichere Transaktionen',
-        'trust_export_documentation' => 'Exportdokumentation',
-        'trust_global_network' => 'Globales Netzwerk',
-        'trust_mobile_verified' => "Verifizierte\nLieferanten",
-        'trust_mobile_quality' => "Qualitäts-\nsicherung",
-        'trust_mobile_secure' => "Sichere\nTransaktionen",
-        'trust_mobile_global' => "Globales\nNetzwerk",
-        'trust_mobile_export' => "Export-\nunterstützung",
 
         'faq_heading' => 'Kamerunisches Holz beschaffen — Häufige Fragen',
         'faq_subtitle' => 'Rechtmäßigkeit, Mindestbestellmengen, Fristen und wie Angebote auf dem Marktplatz funktionieren.',
 
         'closing_heading' => "Beschaffen Sie kamerunisches Holz\nmit Vertrauen",
-        'closing_body_mobile' => 'Schließen Sie sich einem wachsenden Netzwerk verifizierter Lieferanten und Käufer an, die Cameroon Timber Hub vertrauen.',
-        'closing_body_desktop' => 'Schließen Sie sich einem wachsenden Netzwerk verifizierter Lieferanten und Käufer an, die Cameroon Timber Hub für ihren Holzbedarf vertrauen.',
         'join_as_a_supplier' => 'Als Lieferant beitreten',
     ],
 
@@ -212,15 +181,10 @@ return [
     'register' => [
         'title' => 'Konto erstellen',
         'meta_description' => 'Treten Sie Cameroon Timber Hub als Käufer oder Holzlieferant bei.',
-        'promo_heading' => 'Treten Sie dem vertrauenswürdigsten Holzmarktplatz Afrikas bei',
         'promo_body' => 'Erstellen Sie Ihr Konto und verbinden Sie sich weltweit mit verifizierten Holzlieferanten und Käufern.',
         'privacy_note' => 'Ihre Daten sind bei der Übertragung geschützt, und Ihre Anfragen bleiben privat.',
-        'benefit_1_title' => 'Verifiziertes und vertrauenswürdiges Netzwerk',
         'benefit_1_text' => 'Lieferantendokumente werden vor der Eintragung eines Unternehmens geprüft.',
-        'benefit_2_title' => 'Zugang zum internationalen Markt',
         'benefit_2_text' => 'Erreichen Sie internationale Käufer und lassen Sie Ihr Holzgeschäft wachsen.',
-        'benefit_3_title' => 'Sichere Transaktionen',
-        'benefit_3_text' => 'Handeln Sie über eine sichere und transparente Plattform.',
         'benefit_4_title' => 'Lassen Sie Ihr Geschäft wachsen',
         'benefit_4_text' => 'Werkzeuge und Analysen, die Ihnen beim Wachstum und Erfolg helfen.',
         'create_your_account' => 'Erstellen Sie Ihr Konto',
@@ -287,7 +251,6 @@ return [
         'feature_api' => 'API-Zugang',
         'list_your_company' => 'Unternehmen eintragen',
         'get_in_touch' => 'Kontaktieren Sie uns',
-        'disclaimer' => 'Die angezeigten Preise sind die von Cameroon Timber Hub vorgeschlagenen Einführungspreise und stellen, sofern nicht ausdrücklich angegeben, keine Angaben zu gesetzlichen Gebühren, staatlichen Steuern, Zertifizierungsgebühren, Zahlungsdienstleistergebühren, Frachtraten oder Gebühren Dritter dar. Verifizierungsgebühren finanzieren einen Prüfprozess — die Genehmigung hängt von den vorgelegten Nachweisen ab, nicht allein von der Zahlung. Dokumente werden von Cameroon Timber Hub auf Grundlage der von den Unternehmen übermittelten Informationen geprüft; Käufer sollten vor jeder Transaktion eine eigene Sorgfaltsprüfung durchführen.',
     ],
 
     'billing' => [
@@ -422,11 +385,8 @@ return [
     ],
 
     'utility' => [
-        'verified_suppliers' => 'Verifizierte Lieferanten',
         'secure_transactions' => 'Sichere B2B-Transaktionen',
         'quality_assurance' => 'Qualitätssicherung',
-        'export_documentation' => 'Exportdokumentation',
-        'global_buyer_network' => 'Globales Käufernetzwerk',
     ],
 
     'common' => [

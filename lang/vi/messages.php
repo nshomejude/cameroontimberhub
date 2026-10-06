@@ -50,8 +50,6 @@ return [
     'home' => [
         'hero_eyebrow' => 'Chợ giao dịch B2B gỗ Cameroon',
         'hero_title' => 'Kết nối. Tìm nguồn hàng. Bán gỗ ra toàn thế giới.',
-        'hero_subtitle' => 'Cameroon Timber Hub là chợ giao dịch B2B đáng tin cậy kết nối các nhà cung cấp gỗ đã được xác minh với người mua quốc tế. Khám phá sản phẩm, yêu cầu báo giá, thương lượng đơn hàng và giao dịch với sự tự tin.',
-        'hero_subtitle_mobile' => 'Chợ giao dịch B2B đáng tin cậy kết nối các nhà cung cấp gỗ Cameroon đã xác minh với người mua quốc tế.',
         'cta_find' => 'Tìm nhà xuất khẩu',
         'cta_quote' => 'Yêu cầu báo giá',
         'pillars_title' => 'Xây dựng trên nền tảng niềm tin',
@@ -110,11 +108,7 @@ return [
         'view_company' => 'Xem doanh nghiệp',
 
         'join_as_supplier_heading' => 'Tham gia với vai trò nhà cung cấp',
-        'join_as_supplier_body' => 'Phát triển hoạt động kinh doanh và tiếp cận người mua quốc tế trên nền tảng đáng tin cậy của chúng tôi.',
         'join_now' => 'Tham gia ngay',
-        'perk_verified_trusted' => 'Đã xác minh và đáng tin cậy',
-        'perk_global_exposure' => 'Tiếp cận thị trường toàn cầu',
-        'perk_more_business' => 'Nhiều cơ hội kinh doanh hơn',
 
         'how_it_works_heading' => 'Cách hoạt động của thương mại B2B',
         'step_1_title' => '1. Khám phá',
@@ -126,42 +120,17 @@ return [
         'step_4_title' => '4. Thương lượng',
         'step_4_body' => 'Trao đổi và thương lượng điều khoản với nhà cung cấp',
         'step_5_title' => '5. Đặt hàng',
-        'step_5_body' => 'Xác nhận đơn hàng và thanh toán',
         'step_6_title' => '6. Xuất khẩu',
-        'step_6_body' => 'Chúng tôi xử lý hồ sơ và giao hàng',
 
         'why_choose_heading' => 'Vì sao người mua chọn Cameroon Timber Hub',
-        'reason_verified_title' => 'Đã xác minh và đáng tin cậy',
-        'reason_verified_body' => 'Tất cả nhà cung cấp đều được xác minh tính hợp pháp',
-        'reason_quality_title' => 'Đảm bảo chất lượng',
-        'reason_quality_body' => 'Kiểm soát chất lượng và phân loại nghiêm ngặt',
-        'reason_secure_title' => 'Giao dịch an toàn',
-        'reason_secure_body' => 'Thanh toán an toàn và bảo vệ dữ liệu',
-        'reason_export_title' => 'Hỗ trợ xuất khẩu',
-        'reason_export_body' => 'Hỗ trợ hồ sơ và hậu cần',
-        'reason_global_title' => 'Mạng lưới toàn cầu',
-        'reason_global_body' => 'Kết nối với nhà cung cấp trên toàn thế giới',
-        'reason_pricing_title' => 'Giá cả cạnh tranh',
-        'reason_pricing_body' => 'Giá trị tốt nhất cho hoạt động kinh doanh của bạn',
 
-        'trust_verified_suppliers' => 'Nhà cung cấp đã xác minh',
         'trust_bulk_wholesale' => 'Giao dịch sỉ',
         'trust_rfq_quotations' => 'Yêu cầu và báo giá',
-        'trust_secure_transactions' => 'Giao dịch an toàn',
-        'trust_export_documentation' => 'Hồ sơ xuất khẩu',
-        'trust_global_network' => 'Mạng lưới toàn cầu',
-        'trust_mobile_verified' => "Nhà cung cấp\nđã xác minh",
-        'trust_mobile_quality' => "Đảm bảo\nchất lượng",
-        'trust_mobile_secure' => "Giao dịch\nan toàn",
-        'trust_mobile_global' => "Mạng lưới\ntoàn cầu",
-        'trust_mobile_export' => "Hỗ trợ\nxuất khẩu",
 
         'faq_heading' => 'Tìm nguồn gỗ Cameroon — Câu hỏi thường gặp',
         'faq_subtitle' => 'Tính hợp pháp, số lượng đặt hàng tối thiểu, thời gian giao hàng và cách hoạt động của báo giá trên chợ giao dịch.',
 
         'closing_heading' => "Tìm nguồn gỗ Cameroon\nmột cách tự tin",
-        'closing_body_mobile' => 'Tham gia mạng lưới ngày càng lớn mạnh gồm các nhà cung cấp và người mua đã xác minh tin tưởng Cameroon Timber Hub.',
-        'closing_body_desktop' => 'Tham gia mạng lưới ngày càng lớn mạnh gồm các nhà cung cấp và người mua đã xác minh tin tưởng Cameroon Timber Hub cho nhu cầu về gỗ của họ.',
         'join_as_a_supplier' => 'Tham gia với vai trò nhà cung cấp',
     ],
 
@@ -212,15 +181,10 @@ return [
     'register' => [
         'title' => 'Tạo tài khoản',
         'meta_description' => 'Tham gia Cameroon Timber Hub với vai trò người mua hoặc nhà cung cấp gỗ.',
-        'promo_heading' => 'Tham gia chợ giao dịch gỗ đáng tin cậy nhất châu Phi',
         'promo_body' => 'Tạo tài khoản và kết nối với các nhà cung cấp và người mua gỗ đã xác minh trên toàn thế giới.',
         'privacy_note' => 'Dữ liệu của bạn được bảo vệ trong quá trình truyền và các yêu cầu của bạn được giữ riêng tư.',
-        'benefit_1_title' => 'Mạng lưới đã xác minh và đáng tin cậy',
         'benefit_1_text' => 'Tài liệu của nhà cung cấp được xem xét trước khi doanh nghiệp được đăng ký.',
-        'benefit_2_title' => 'Tiếp cận thị trường quốc tế',
         'benefit_2_text' => 'Tiếp cận người mua quốc tế và phát triển hoạt động kinh doanh gỗ của bạn.',
-        'benefit_3_title' => 'Giao dịch an toàn',
-        'benefit_3_text' => 'Giao dịch qua một nền tảng an toàn và minh bạch.',
         'benefit_4_title' => 'Phát triển hoạt động kinh doanh',
         'benefit_4_text' => 'Công cụ và phân tích giúp bạn phát triển và thành công.',
         'create_your_account' => 'Tạo tài khoản của bạn',
@@ -287,7 +251,6 @@ return [
         'feature_api' => 'Truy cập API',
         'list_your_company' => 'Đăng ký doanh nghiệp của bạn',
         'get_in_touch' => 'Liên hệ với chúng tôi',
-        'disclaimer' => 'Giá hiển thị là giá khởi điểm do Cameroon Timber Hub đề xuất và không phải là công bố về phí theo luật định, thuế nhà nước, phí chứng nhận, phí nhà cung cấp dịch vụ thanh toán, cước vận chuyển hoặc giá của bên thứ ba, trừ khi được nêu rõ ràng. Phí xác minh dùng để chi trả cho quy trình xem xét — việc chấp thuận phụ thuộc vào bằng chứng cung cấp, không chỉ vào việc thanh toán. Tài liệu được Cameroon Timber Hub xem xét dựa trên thông tin do doanh nghiệp cung cấp; người mua nên tự thực hiện xác minh trước khi giao dịch.',
     ],
 
     'billing' => [
@@ -420,11 +383,8 @@ return [
     ],
 
     'utility' => [
-        'verified_suppliers' => 'Nhà cung cấp đã xác minh',
         'secure_transactions' => 'Giao dịch B2B an toàn',
         'quality_assurance' => 'Đảm bảo chất lượng',
-        'export_documentation' => 'Hồ sơ xuất khẩu',
-        'global_buyer_network' => 'Mạng lưới người mua toàn cầu',
     ],
 
     'common' => [

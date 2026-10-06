@@ -38,27 +38,27 @@ class MobileAppController extends Controller
         return [
             [
                 'src' => 'img/app/marketplace.jpg',
-                'title' => 'Marketplace',
-                'caption' => 'Search the catalogue, filter by species and product type, and scroll results endlessly.',
-                'alt' => 'The marketplace screen: a search field, species and product-type filters, and a list of timber listings with price, MOQ and supplier.',
+                'title' => __('site.mobile_app.screen_marketplace_title'),
+                'caption' => __('site.mobile_app.screen_marketplace_caption'),
+                'alt' => __('site.mobile_app.screen_marketplace_alt'),
             ],
             [
                 'src' => 'img/app/product.jpg',
-                'title' => 'Product detail',
-                'caption' => 'Gallery, price and minimum order quantity, dimensions, specifications and the supplier behind the listing.',
-                'alt' => 'A product detail screen for Iroko sawn timber showing an image gallery, FOB price, minimum order quantity and a specifications table.',
+                'title' => __('site.mobile_app.screen_product_title'),
+                'caption' => __('site.mobile_app.screen_product_caption'),
+                'alt' => __('site.mobile_app.screen_product_alt'),
             ],
             [
                 'src' => 'img/app/species.jpg',
-                'title' => 'Species directory',
-                'caption' => 'Every species with its Cameroon classification — category, CITES listing and log-export status.',
-                'alt' => 'The timber species directory: a searchable list of species with grain photographs, category and weight class.',
+                'title' => __('site.mobile_app.screen_species_title'),
+                'caption' => __('site.mobile_app.screen_species_caption'),
+                'alt' => __('site.mobile_app.screen_species_alt'),
             ],
             [
                 'src' => 'img/app/suppliers.jpg',
-                'title' => 'Suppliers',
-                'caption' => 'Browse verified suppliers and open a trading profile: species handled, export markets, certifications.',
-                'alt' => 'The supplier directory: cards for verified Cameroonian timber suppliers with location, product categories and response rate.',
+                'title' => __('site.mobile_app.screen_suppliers_title'),
+                'caption' => __('site.mobile_app.screen_suppliers_caption'),
+                'alt' => __('site.mobile_app.screen_suppliers_alt'),
             ],
         ];
     }
@@ -71,33 +71,33 @@ class MobileAppController extends Controller
         return [
             [
                 'icon' => 'magnifying-glass',
-                'title' => 'Browse the whole catalogue',
-                'text' => 'The same listings as the website — searchable, filtered by species and product type, with infinite scroll and pull-to-refresh.',
+                'title' => __('site.mobile_app.feature_browse_title'),
+                'text' => __('site.mobile_app.feature_browse_text'),
             ],
             [
                 'icon' => 'rectangle-group',
-                'title' => 'Read a listing properly',
-                'text' => 'Photo gallery, FOB price, minimum order quantity, dimensions and the full specification table, plus a link straight to the supplier.',
+                'title' => __('site.mobile_app.feature_listing_title'),
+                'text' => __('site.mobile_app.feature_listing_text'),
             ],
             [
                 'icon' => 'squares-2x2',
-                'title' => 'Look up a species',
-                'text' => 'The full species directory with Cameroon classification: category, CITES appendix and the log-export status that decides what may leave the country.',
+                'title' => __('site.mobile_app.feature_species_title'),
+                'text' => __('site.mobile_app.feature_species_text'),
             ],
             [
                 'icon' => 'building-office-2',
-                'title' => 'Check a supplier',
-                'text' => 'Trading profile, species handled, export markets and certifications — the same verification signals the web directory shows.',
+                'title' => __('site.mobile_app.feature_supplier_title'),
+                'text' => __('site.mobile_app.feature_supplier_text'),
             ],
             [
                 'icon' => 'document-text',
-                'title' => 'Post a request for quote',
-                'text' => 'Species, quantity, form, grade, dimensions, moisture, incoterm, destination and target price, submitted from your phone.',
+                'title' => __('site.mobile_app.feature_rfq_title'),
+                'text' => __('site.mobile_app.feature_rfq_text'),
             ],
             [
                 'icon' => 'inbox-arrow-down',
-                'title' => 'Read and answer quotes',
-                'text' => 'Track your RFQs, open the quotes suppliers send back, and accept or decline a quotation with a confirmation step.',
+                'title' => __('site.mobile_app.feature_quotes_title'),
+                'text' => __('site.mobile_app.feature_quotes_text'),
             ],
         ];
     }
@@ -116,8 +116,8 @@ class MobileAppController extends Controller
             'appStoreUrl' => config('mobile.app_store_url'),
             'schema' => self::schema(),
             'breadcrumbs' => [
-                ['label' => 'Home', 'url' => route('home')],
-                ['label' => 'Mobile App', 'url' => route('mobile.app')],
+                ['label' => __('site.mobile_app.home'), 'url' => route('home')],
+                ['label' => __('site.mobile_app.crumb'), 'url' => route('mobile.app')],
             ],
         ]);
     }

@@ -7,7 +7,7 @@
     {{-- Hero --}}
     <section class="relative overflow-hidden border-b border-sand-200 dark:border-[#2c2a24] bg-gradient-to-b from-forest-50 dark:from-forest-950 to-sand-50 dark:to-[#14130f]">
         <div class="mx-auto max-w-6xl px-4 py-16 text-center">
-            <p class="eyebrow">Verified B2B timber platform</p>
+            <p class="eyebrow">{{ __('site.landing.eyebrow') }}</p>
             <h1 class="mt-4 font-display text-4xl font-semibold text-forest-950 dark:text-sand-100 sm:text-5xl lg:text-6xl">
                 {{ $page->h1 ?: $page->title }}
             </h1>
@@ -16,10 +16,10 @@
             @endif
             <div class="mt-8 flex flex-wrap justify-center gap-4">
                 <a href="{{ route('rfq.create') }}" class="inline-flex items-center gap-1.5 rounded-full bg-timber-400 px-6 py-3 text-sm font-semibold text-forest-950 transition hover:bg-timber-300">
-                    Request a quote <x-heroicon-m-arrow-right class="h-4 w-4" />
+                    {{ __('site.landing.request_quote') }} <x-heroicon-m-arrow-right class="h-4 w-4" />
                 </a>
                 <a href="{{ route('directory') }}" class="inline-flex items-center gap-1.5 rounded-full border border-forest-300 dark:border-forest-700 bg-white dark:bg-[#1f1d18] px-6 py-3 text-sm font-semibold text-forest-700 dark:text-forest-300 transition hover:bg-forest-50 dark:hover:bg-forest-950">
-                    Browse directory
+                    {{ __('site.landing.browse_directory') }}
                 </a>
             </div>
         </div>
@@ -51,10 +51,10 @@
     <section class="mx-auto max-w-6xl px-4 py-12">
         <div class="flex items-center justify-between">
             <h2 class="font-display text-2xl font-semibold text-forest-950 dark:text-sand-100">
-                Verified timber exporters from Cameroon
+                {{ __('site.landing.exporters_heading') }}
             </h2>
             <a href="{{ route('directory') }}" class="text-sm font-medium text-forest-700 dark:text-forest-300 hover:underline">
-                View all <x-heroicon-m-arrow-right class="inline h-4 w-4" />
+                {{ __('site.landing.view_all') }} <x-heroicon-m-arrow-right class="inline h-4 w-4" />
             </a>
         </div>
 
@@ -67,12 +67,12 @@
             <div class="mt-8">{{ $companies->links() }}</div>
         @else
             <div class="mt-6 rounded-2xl border border-dashed border-sand-300 dark:border-[#3a352e] bg-white dark:bg-[#1f1d18] p-12 text-center">
-                <p class="text-ink-soft dark:text-[#b3ab9b]">No verified exporters found. Check back soon.</p>
+                <p class="text-ink-soft dark:text-[#b3ab9b]">{{ __('site.landing.none_found') }}</p>
             </div>
         @endif
 
         <p class="mt-8 text-center text-xs text-ink-soft dark:text-[#b3ab9b]">
-            Documents are reviewed by Cameroon Timber Hub based on information submitted by companies. Buyers should conduct final due diligence before any transaction.
+            {{ __('site.verify_block.disclaimer') }}
         </p>
     </section>
 </x-layouts.app>

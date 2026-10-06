@@ -86,8 +86,7 @@
     $statIcons = [
         'suppliers' => 'building-storefront',
         'products' => 'cube',
-        'rfqs' => 'document-text',
-        'countries' => 'globe-alt',
+        'species' => 'sparkles',
     ];
 
     $supplierPerks = [__('messages.home.perk_verified_trusted'), __('messages.home.perk_global_exposure'), __('messages.home.perk_more_business')];
@@ -106,89 +105,39 @@
          Mobile: dark photo, white headline, stacked buttons, trust strip.
     =================================================================== --}}
 
-    {{-- Hero (mobile) --}}
-    <section class="relative isolate overflow-hidden bg-forest-950 lg:hidden">
+    {{-- One hero for every width: a single <h1> and a single copy of the
+         subtitle, with responsive classes switching colour/layout. Mobile uses
+         the dark photo + stacked buttons + trust strip; desktop uses the light
+         photo + search bar + stats panel. --}}
+    <section class="relative isolate overflow-hidden bg-forest-950 lg:bg-sand-100">
         <img src="{{ asset('img/hero/timber-logs-mobile.jpg') }}" alt=""
-             class="absolute inset-0 h-full w-full object-cover object-right" aria-hidden="true">
-        <div class="absolute inset-0 bg-gradient-to-r from-forest-950 via-forest-950/85 to-forest-950/25" aria-hidden="true"></div>
-
-        <div class="relative px-5 pb-6 pt-8">
-            <p class="inline-flex rounded-full border border-forest-400/40 bg-forest-950/40 px-3 py-1 text-[0.875rem] font-semibold uppercase tracking-[0.14em] text-forest-200">
-                {{ __('messages.home.hero_eyebrow') }}
-            </p>
-
-            <h2 class="mt-5 text-[2.4rem] font-bold leading-[1.12] tracking-tight text-white">
-                {!! nl2br(e(__('messages.home.hero_headline_mobile'))) !!}<br>
-                <span class="text-forest-300">{{ __('messages.home.hero_headline_grow') }}</span> {{ __('messages.home.hero_headline_globally') }}
-            </h2>
-
-            <p class="mt-4 max-w-[22rem] text-[1.125rem] leading-relaxed text-sand-200/90">
-                {{ __('messages.home.hero_subtitle_mobile') }}
-            </p>
-
-            <div class="mt-6 space-y-3">
-                <a href="{{ route('marketplace') }}"
-                   class="flex w-full items-center justify-center gap-2.5 rounded-xl bg-forest-700 px-5 py-3.5 text-[1.125rem] font-semibold text-white transition hover:bg-forest-600">
-                    <x-heroicon-o-shopping-bag class="h-5 w-5" /> {{ __('messages.home.browse_marketplace') }}
-                </a>
-                <a href="{{ route('rfq.create') }}"
-                   class="flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/40 bg-black/25 px-5 py-3.5 text-[1.125rem] font-semibold text-white transition hover:bg-black/40">
-                    <x-heroicon-o-paper-airplane class="h-5 w-5" /> {{ __('messages.home.post_an_rfq') }}
-                </a>
-            </div>
-
-            <div class="mt-4 flex flex-wrap gap-3">
-                <a href="{{ route('transformation-network', ['type' => 'processor']) }}"
-                   class="inline-flex items-center gap-1 text-[1.0625rem] font-semibold text-forest-300">
-                    {{ __('messages.home.find_a_processor') }} <x-heroicon-m-chevron-right class="h-4 w-4" />
-                </a>
-                <a href="{{ route('transformation-network', ['type' => 'manufacturer']) }}"
-                   class="inline-flex items-center gap-1 text-[1.0625rem] font-semibold text-forest-300">
-                    {{ __('messages.home.find_a_manufacturer') }} <x-heroicon-m-chevron-right class="h-4 w-4" />
-                </a>
-            </div>
-        </div>
-
-        <div class="relative mx-4 mb-24 rounded-2xl bg-forest-950/80 px-2 py-3 ring-1 ring-white/10">
-            <ul class="grid grid-cols-5 gap-1">
-                @foreach($trustMobile as $item)
-                    <li class="flex flex-col items-center gap-1.5 text-center">
-                        <x-dynamic-component :component="'heroicon-o-'.$item['icon']" class="h-5 w-5 text-forest-200" />
-                        <span class="whitespace-pre-line text-[0.8125rem] font-medium leading-tight text-sand-100">{{ $item['label'] }}</span>
-                    </li>
-                @endforeach
-            </ul>
-        </div>
-    </section>
-
-    {{-- Hero (desktop) --}}
-    <section class="relative isolate hidden overflow-hidden bg-sand-100 lg:block">
+             class="absolute inset-0 h-full w-full object-cover object-right lg:hidden" aria-hidden="true">
         <img src="{{ asset('img/hero/timber-logs-forest.jpg') }}"
              alt="Stacked hardwood logs at the edge of a Cameroon forest concession"
-             class="absolute inset-0 h-full w-full object-cover object-right" fetchpriority="high">
-        <div class="absolute inset-0 bg-gradient-to-r from-sand-50 via-sand-50/90 to-transparent" aria-hidden="true"></div>
+             class="absolute inset-0 hidden h-full w-full object-cover object-right lg:block" fetchpriority="high">
+        <div class="absolute inset-0 bg-gradient-to-r from-forest-950 via-forest-950/85 to-forest-950/25 lg:from-sand-50 lg:via-sand-50/90 lg:to-transparent" aria-hidden="true"></div>
 
-        <div class="relative mx-auto flex max-w-[80rem] items-start justify-between gap-10 px-8 pb-14 pt-16">
-            <div class="min-w-0 max-w-[48rem] flex-1">
-                <p class="text-[1.0625rem] font-bold uppercase tracking-[0.11em] text-forest-700">
+        <div class="relative mx-auto max-w-[80rem] px-5 pb-6 pt-8 lg:flex lg:items-start lg:justify-between lg:gap-10 lg:px-8 lg:pb-14 lg:pt-16">
+            <div class="min-w-0 lg:max-w-[48rem] lg:flex-1">
+                <p class="inline-flex rounded-full border border-forest-400/40 bg-forest-950/40 px-3 py-1 text-[0.875rem] font-semibold uppercase tracking-[0.14em] text-forest-200 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:text-[1.0625rem] lg:font-bold lg:tracking-[0.11em] lg:text-forest-700">
                     {{ __('messages.home.hero_eyebrow') }}
                 </p>
 
-                <h1 class="mt-4 text-[3.5rem] font-bold leading-[1.1] tracking-[-0.02em] text-ink">
+                <h1 class="mt-5 text-[2.4rem] font-bold leading-[1.12] tracking-tight text-white lg:mt-4 lg:text-[3.5rem] lg:leading-[1.1] lg:tracking-[-0.02em] lg:text-ink">
                     {{ __('messages.home.hero_headline_desktop') }}<br>
-                    {!! str_replace(':species', '<span class="text-forest-700">'.e(__('messages.home.hero_headline_timber')).'</span>', e(__('messages.home.hero_headline_desktop_2'))) !!}
+                    {!! str_replace(':species', '<span class="text-forest-300 lg:text-forest-700">'.e(__('messages.home.hero_headline_timber')).'</span>', e(__('messages.home.hero_headline_desktop_2'))) !!}
                 </h1>
 
-                <p class="mt-5 max-w-[34rem] text-[1.0625rem] leading-[1.65] text-ink-soft">
+                <p class="mt-4 max-w-[22rem] text-[1.125rem] leading-relaxed text-sand-200/90 lg:mt-5 lg:max-w-[34rem] lg:text-[1.0625rem] lg:leading-[1.65] lg:text-ink-soft">
                     {{ __('messages.home.hero_subtitle') }}
                 </p>
 
-                {{-- Hero search --}}
+                {{-- Hero search (desktop) --}}
                 <form method="GET" action="{{ route('search') }}"
-                      class="mt-7 flex max-w-[45rem] items-stretch gap-0 rounded-xl bg-white p-1.5 shadow-lg shadow-forest-950/10 ring-1 ring-black/5">
+                      class="mt-7 hidden max-w-[45rem] items-stretch gap-0 rounded-xl bg-white p-1.5 shadow-lg shadow-forest-950/10 ring-1 ring-black/5 lg:flex">
                     <label for="hero-q" class="sr-only">{{ __('messages.home.search_label') }}</label>
                     <input id="hero-q" name="q" type="search" placeholder="{{ __('messages.home.search_placeholder') }}"
-                           class="min-w-0 flex-1 border-0 bg-transparent px-4 text-[1.125rem] text-ink placeholder:text-ink-soft/70 focus:outline-none focus:ring-0">
+                           class="min-w-0 flex-1 border-0 bg-transparent px-4 text-[1.125rem] text-ink placeholder:text-ink-soft focus:outline-none focus:ring-0">
 
                     <label for="hero-species" class="sr-only">{{ __('messages.home.species_label') }}</label>
                     <select id="hero-species" name="species"
@@ -214,18 +163,31 @@
                     </button>
                 </form>
 
-                <div class="mt-6 flex flex-wrap items-center gap-3">
+                {{-- CTAs: stacked on mobile, inline on desktop --}}
+                <div class="mt-6 space-y-3 lg:flex lg:flex-wrap lg:items-center lg:gap-3 lg:space-y-0">
                     <a href="{{ route('marketplace') }}"
-                       class="inline-flex items-center gap-2.5 rounded-lg bg-forest-700 px-7 py-3.5 text-[1.125rem] font-semibold text-white transition hover:bg-forest-800">
+                       class="flex w-full items-center justify-center gap-2.5 rounded-xl bg-forest-700 px-5 py-3.5 text-[1.125rem] font-semibold text-white transition hover:bg-forest-600 lg:inline-flex lg:w-auto lg:rounded-lg lg:px-7 lg:hover:bg-forest-800">
                         <x-heroicon-o-shopping-bag class="h-5 w-5" /> {{ __('messages.home.browse_timber_marketplace') }}
                     </a>
                     <a href="{{ route('rfq.create') }}"
-                       class="inline-flex items-center gap-2.5 rounded-lg border border-forest-300 bg-white px-7 py-3.5 text-[1.125rem] font-semibold text-forest-800 transition hover:border-forest-600 hover:bg-forest-50">
+                       class="flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/40 bg-black/25 px-5 py-3.5 text-[1.125rem] font-semibold text-white transition hover:bg-black/40 lg:inline-flex lg:w-auto lg:rounded-lg lg:border-forest-300 lg:bg-white lg:px-7 lg:text-forest-800 lg:hover:border-forest-600 lg:hover:bg-forest-50">
                         <x-heroicon-o-paper-airplane class="h-5 w-5" /> {{ __('messages.home.post_an_rfq') }}
                     </a>
                 </div>
 
-                <ul class="mt-9 flex flex-nowrap items-center gap-x-6">
+                <div class="mt-4 flex flex-wrap gap-3 lg:hidden">
+                    <a href="{{ route('transformation-network', ['type' => 'processor']) }}"
+                       class="inline-flex items-center gap-1 text-[1.0625rem] font-semibold text-forest-300">
+                        {{ __('messages.home.find_a_processor') }} <x-heroicon-m-chevron-right class="h-4 w-4" />
+                    </a>
+                    <a href="{{ route('transformation-network', ['type' => 'manufacturer']) }}"
+                       class="inline-flex items-center gap-1 text-[1.0625rem] font-semibold text-forest-300">
+                        {{ __('messages.home.find_a_manufacturer') }} <x-heroicon-m-chevron-right class="h-4 w-4" />
+                    </a>
+                </div>
+
+                {{-- Trust row (desktop) --}}
+                <ul class="mt-9 hidden flex-wrap items-center gap-x-6 gap-y-2 lg:flex">
                     @foreach($trust as $item)
                         <li class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[0.9375rem] font-medium text-ink">
                             <x-dynamic-component :component="'heroicon-o-'.$item['icon']" class="h-[1.0625rem] w-[1.0625rem] shrink-0 text-forest-700" />
@@ -235,21 +197,35 @@
                 </ul>
             </div>
 
-            {{-- Stats panel --}}
-            <aside class="mt-4 ml-auto w-[19rem] shrink-0 rounded-2xl bg-forest-900/85 p-6 backdrop-blur-sm ring-1 ring-white/10"
-                   aria-label="Cameroon Timber Hub in numbers">
-                <dl class="divide-y divide-white/12">
-                    @foreach($stats as $key => $stat)
-                        <div class="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
-                            <x-dynamic-component :component="'heroicon-o-'.$statIcons[$key]" class="h-7 w-7 shrink-0 text-forest-200" />
-                            <div>
-                                <dt class="text-[1.75rem] font-bold leading-none text-white">{{ $stat['value'] }}</dt>
-                                <dd class="mt-1.5 text-[1.0625rem] text-sand-200/90">{{ $stat['label'] }}</dd>
+            {{-- Stats panel (desktop). Only real, thresholded counters; hidden when none qualify. --}}
+            @if(! empty($stats))
+                <aside class="mt-4 ml-auto hidden w-[19rem] shrink-0 rounded-2xl bg-forest-900/85 p-6 backdrop-blur-sm ring-1 ring-white/10 lg:block"
+                       aria-label="{{ __('site.stats.aria') }}">
+                    <dl class="divide-y divide-white/12">
+                        @foreach($stats as $key => $stat)
+                            <div class="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
+                                <x-dynamic-component :component="'heroicon-o-'.$statIcons[$key]" class="h-7 w-7 shrink-0 text-forest-200" />
+                                <div>
+                                    <dt class="text-[1.75rem] font-bold leading-none text-white">{{ $stat['value'] }}</dt>
+                                    <dd class="mt-1.5 text-[1.0625rem] text-sand-200/90">{{ $stat['label'] }}</dd>
+                                </div>
                             </div>
-                        </div>
-                    @endforeach
-                </dl>
-            </aside>
+                        @endforeach
+                    </dl>
+                </aside>
+            @endif
+        </div>
+
+        {{-- Trust strip (mobile) --}}
+        <div class="relative mx-4 mb-24 rounded-2xl bg-forest-950/80 px-2 py-3 ring-1 ring-white/10 lg:hidden">
+            <ul class="grid grid-cols-5 gap-1">
+                @foreach($trustMobile as $item)
+                    <li class="flex flex-col items-center gap-1.5 text-center">
+                        <x-dynamic-component :component="'heroicon-o-'.$item['icon']" class="h-5 w-5 text-forest-200" />
+                        <span class="whitespace-pre-line text-[0.8125rem] font-medium leading-tight text-sand-100">{{ $item['label'] }}</span>
+                    </li>
+                @endforeach
+            </ul>
         </div>
     </section>
 
@@ -345,7 +321,7 @@
                     </a>
                 </div>
 
-                <ul class="mt-6 grid grid-cols-4 gap-4">
+                <ul class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
                     @foreach($products as $product)
                         <li class="flex flex-col overflow-hidden rounded-xl bg-white ring-1 ring-sand-300/70 transition hover:ring-forest-300">
                             <div class="relative">
@@ -493,7 +469,7 @@
                 <h2 id="suppliers-heading" class="text-[1.75rem] font-bold tracking-tight text-ink">{{ __('messages.home.verified_suppliers_heading') }}</h2>
 
                 <div class="mt-5 grid grid-cols-[1fr_15rem] gap-5">
-                    <ul class="grid grid-cols-4 gap-4">
+                    <ul class="grid grid-cols-2 gap-4 sm:grid-cols-4">
                         @foreach($suppliers as $supplier)
                             <li class="flex flex-col rounded-xl bg-white p-4 ring-1 ring-sand-300/70">
                                 <div class="flex items-start gap-3">
@@ -513,10 +489,11 @@
 
                                 <dl class="mt-4 grid grid-cols-3 gap-1 border-t border-sand-200 pt-3 text-center">
                                     @foreach ([
-                                        [__('messages.home.stat_products'), max($supplier->products_count, 10).'+'],
-                                        [__('messages.home.stat_markets'), max($supplier->export_markets_count, 5).'+'],
-                                        [__('messages.home.stat_experience_years'), ($supplier->year_founded ? max(now()->year - $supplier->year_founded, 1) : 15).'+'],
+                                        [__('messages.home.stat_products'), $supplier->products_count ?: null],
+                                        [__('messages.home.stat_markets'), $supplier->export_markets_count ?: null],
+                                        [__('messages.home.stat_experience_years'), $supplier->year_founded ? max(now()->year - $supplier->year_founded, 1) : null],
                                     ] as [$label, $value])
+                                        @continue($value === null)
                                         <div>
                                             <dt class="text-[0.875rem] text-ink-soft">{{ $label }}</dt>
                                             <dd class="mt-0.5 text-[1.0625rem] font-bold text-ink">{{ $value }}</dd>
@@ -609,6 +586,31 @@
     </section>
 
     {{-- ==================================================================
+         7b. HOW WE VERIFY — the four-step verification standard, worded
+         exactly as on the About page, with the document-review disclaimer.
+    =================================================================== --}}
+    <section class="mt-9 lg:mt-6" aria-labelledby="verify-heading">
+        <div class="mx-auto max-w-[80rem] px-4 lg:px-8">
+            <div class="rounded-2xl bg-white p-5 ring-1 ring-sand-300/70 lg:p-8">
+                <h2 id="verify-heading" class="text-[1.1875rem] font-bold tracking-tight text-ink lg:text-[1.5rem]">{{ __('site.verify_block.heading') }}</h2>
+                <p class="mt-2 max-w-[44rem] text-[1.0625rem] leading-relaxed text-ink-soft">{{ __('site.verify_block.intro') }}</p>
+                <ol class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    @foreach (range(1, 4) as $n)
+                        <li class="flex items-start gap-3 rounded-xl bg-sand-50 p-4 ring-1 ring-sand-300/60">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest-700 text-[0.9375rem] font-bold text-white" aria-hidden="true">{{ $n }}</span>
+                            <span class="text-[1.0625rem] leading-snug text-ink">{{ __('site.verify_block.step_'.$n) }}</span>
+                        </li>
+                    @endforeach
+                </ol>
+                <p class="mt-5 text-[0.9375rem] leading-relaxed text-ink-soft">{{ __('site.verify_block.disclaimer') }}</p>
+                <a href="{{ route('about') }}#how-we-verify" class="mt-4 inline-flex items-center gap-1 text-[1.0625rem] font-semibold text-forest-700 hover:text-forest-800">
+                    {{ __('site.verify_block.read_more') }} <x-heroicon-m-chevron-right class="h-4 w-4" />
+                </a>
+            </div>
+        </div>
+    </section>
+
+    {{-- ==================================================================
          8. WHY BUYERS CHOOSE CAMEROON TIMBER HUB
     =================================================================== --}}
     <section class="mt-9 lg:mt-6" aria-labelledby="why-heading">
@@ -634,8 +636,9 @@
     {{-- ==================================================================
          9. PLATFORM STATS BAND (mobile)
     =================================================================== --}}
-    <section class="mt-8 px-4 lg:hidden" aria-label="Cameroon Timber Hub in numbers">
-        <dl class="grid grid-cols-4 gap-1 rounded-2xl bg-forest-950 px-3 py-4">
+    @if(! empty($stats))
+    <section class="mt-8 px-4 lg:hidden" aria-label="{{ __('site.stats.aria') }}">
+        <dl class="grid grid-cols-2 gap-3 rounded-2xl bg-forest-950 px-3 py-4 sm:grid-cols-3">
             @foreach($stats as $key => $stat)
                 <div class="flex flex-col items-center gap-1.5 text-center">
                     <x-dynamic-component :component="'heroicon-o-'.$statIcons[$key]" class="h-5 w-5 text-forest-200" />
@@ -645,6 +648,7 @@
             @endforeach
         </dl>
     </section>
+    @endif
 
     {{-- ==================================================================
          10. FAQ — visible copy matching the FAQPage JSON-LD above

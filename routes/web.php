@@ -115,6 +115,9 @@ Route::post('/locale/{locale}', function (\Illuminate\Http\Request $request, str
 // Pricing (plans-as-data).
 Route::get('/pricing', [PricingController::class, 'index'])->name('pricing');
 
+// SME programme landing for Cameroonian timber businesses (bilingual via lang/*/site.php).
+Route::get('/sme-programme', [\App\Http\Controllers\Public\SmeProgrammeController::class, 'show'])->name('sme.programme');
+
 // Self-serve subscribe flow (billing engine M11). `auth` only — suppliers,
 // exporters and buyers all buy plans; the buyer-account middleware would
 // wrongly bounce non-buyers. The POST checkout entry point lives in

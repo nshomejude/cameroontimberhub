@@ -23,7 +23,7 @@ return [
     'organisation' => env('CONTACT_ORG_NAME', 'Cameroon Timber Hub'),
 
     'address' => [
-        'label' => env('CONTACT_ADDRESS_LABEL', 'Head Quarters'),
+        'label' => env('CONTACT_ADDRESS_LABEL', 'Headquarters'),
         'lines' => array_values(array_filter([
             env('CONTACT_ADDRESS_LINE1', 'Bonamoussadi, Douala'),
             env('CONTACT_ADDRESS_LINE2', 'Littoral Region, Cameroon'),
@@ -73,6 +73,7 @@ return [
     'social' => array_filter([
         'linkedin' => env('CONTACT_SOCIAL_LINKEDIN', ''),
         'facebook' => env('CONTACT_SOCIAL_FACEBOOK', ''),
+        'x' => env('CONTACT_SOCIAL_X', ''),
         'instagram' => env('CONTACT_SOCIAL_INSTAGRAM', ''),
         'youtube' => env('CONTACT_SOCIAL_YOUTUBE', ''),
     ]),

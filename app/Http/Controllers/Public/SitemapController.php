@@ -77,6 +77,7 @@ class SitemapController extends Controller
             ),
             ['loc' => route('glossary.index'), 'priority' => '0.7', 'label' => 'Timber glossary — Cameroon timber trade terms defined'],
             ['loc' => route('pricing'), 'priority' => '0.7', 'label' => 'Pricing'],
+            ['loc' => route('sme.programme'), 'priority' => '0.6', 'label' => 'SME programme — sell timber on Cameroon Timber Hub'],
             ['loc' => route('about'), 'priority' => '0.5', 'label' => 'About'],
             ['loc' => route('contact'), 'priority' => '0.5', 'label' => 'Contact'],
         ];

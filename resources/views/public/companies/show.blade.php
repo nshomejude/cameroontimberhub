@@ -63,7 +63,7 @@
     // ---- Logistics & shipping -------------------------------------------
     $logisticsRows = collect([
         ['label' => 'Main ports', 'value' => $company->main_ports],
-        ['label' => 'Export markets', 'value' => $markets->isNotEmpty() ? $markets->count().' countries' : null],
+        ['label' => __('site.company.export_markets'), 'value' => $markets->isNotEmpty() ? trans_choice('site.company.countries_count', $markets->count()) : null],
         ['label' => 'Average delivery time', 'value' => $company->deliveryTimeLabel()],
         ['label' => 'Shipping terms', 'value' => $company->shipping_terms],
         ['label' => 'Export experience', 'value' => $company->years_experience ? $company->years_experience.'+ years' : null],
@@ -654,7 +654,7 @@
 
                                     @if ($markets->isNotEmpty())
                                         <section class="{{ $card }} p-5">
-                                            <h2 class="text-[1.0625rem] font-bold text-ink">Export markets</h2>
+                                            <h2 class="text-[1.0625rem] font-bold text-ink">{{ __('site.company.export_markets') }}</h2>
                                             <ul class="mt-3 flex flex-wrap gap-2">
                                                 @foreach ($markets as $code)
                                                     <li class="rounded-md bg-sand-100 px-3 py-1.5 text-[1.0625rem] font-medium text-ink-soft">{{ $code }}</li>

@@ -56,8 +56,6 @@ return [
     'home' => [
         'hero_eyebrow' => '喀麦隆木材B2B交易市场',
         'hero_title' => '连接、采购、将木材销往全球。',
-        'hero_subtitle' => 'Cameroon Timber Hub 是值得信赖的B2B交易市场，将经过验证的木材供应商与国际买家连接起来。浏览产品、请求报价、协商订单，安心交易。',
-        'hero_subtitle_mobile' => '值得信赖的B2B交易市场，将经过验证的喀麦隆木材供应商与国际买家连接起来。',
         'cta_find' => '查找出口商',
         'cta_quote' => '请求报价',
         'pillars_title' => '以信任为基础',
@@ -116,11 +114,7 @@ return [
         'view_company' => '查看企业',
 
         'join_as_supplier_heading' => '以供应商身份加入',
-        'join_as_supplier_body' => '在我们值得信赖的平台上拓展业务，触达国际买家。',
         'join_now' => '立即加入',
-        'perk_verified_trusted' => '已验证且值得信赖',
-        'perk_global_exposure' => '全球曝光',
-        'perk_more_business' => '更多商业机会',
 
         'how_it_works_heading' => 'B2B贸易如何运作',
         'step_1_title' => '1. 发现',
@@ -132,42 +126,17 @@ return [
         'step_4_title' => '4. 协商',
         'step_4_body' => '与供应商讨论并协商条款',
         'step_5_title' => '5. 下单',
-        'step_5_body' => '确认订单并完成付款',
         'step_6_title' => '6. 出口',
-        'step_6_body' => '我们负责处理文件和交货事宜',
 
         'why_choose_heading' => '买家为何选择 Cameroon Timber Hub',
-        'reason_verified_title' => '已验证且值得信赖',
-        'reason_verified_body' => '所有供应商的合法性均经过核实',
-        'reason_quality_title' => '质量保证',
-        'reason_quality_body' => '严格的质量控制与分级',
-        'reason_secure_title' => '安全交易',
-        'reason_secure_body' => '安全的支付方式与数据保护',
-        'reason_export_title' => '出口支持',
-        'reason_export_body' => '文件与物流协助',
-        'reason_global_title' => '全球网络',
-        'reason_global_body' => '与全球各地的供应商建立联系',
-        'reason_pricing_title' => '有竞争力的价格',
-        'reason_pricing_body' => '为您的业务提供最优性价比',
 
-        'trust_verified_suppliers' => '经验证供应商',
         'trust_bulk_wholesale' => '批量批发',
         'trust_rfq_quotations' => '询价与报价',
-        'trust_secure_transactions' => '安全交易',
-        'trust_export_documentation' => '出口文件',
-        'trust_global_network' => '全球网络',
-        'trust_mobile_verified' => "经验证\n供应商",
-        'trust_mobile_quality' => "质量\n保证",
-        'trust_mobile_secure' => "安全\n交易",
-        'trust_mobile_global' => "全球\n网络",
-        'trust_mobile_export' => "出口\n支持",
 
         'faq_heading' => '喀麦隆木材采购——常见问题',
         'faq_subtitle' => '合法性、最小起订量、交货周期以及市场报价流程说明。',
 
         'closing_heading' => "安心采购\n喀麦隆木材",
-        'closing_body_mobile' => '加入信赖 Cameroon Timber Hub 的经验证供应商与买家网络，共同成长。',
-        'closing_body_desktop' => '加入不断壮大的经验证供应商与买家网络，他们信赖 Cameroon Timber Hub 满足其木材采购需求。',
         'join_as_a_supplier' => '以供应商身份加入',
     ],
 
@@ -218,15 +187,10 @@ return [
     'register' => [
         'title' => '创建账户',
         'meta_description' => '以买家或木材供应商身份加入 Cameroon Timber Hub。',
-        'promo_heading' => '加入非洲最值得信赖的木材交易市场',
         'promo_body' => '创建您的账户，与全球经验证的木材供应商及买家建立联系。',
         'privacy_note' => '您的数据在传输过程中受到保护，您的询价请求保持私密。',
-        'benefit_1_title' => '经验证且值得信赖的网络',
         'benefit_1_text' => '在企业注册前，供应商文件将经过审核。',
-        'benefit_2_title' => '接触国际市场',
         'benefit_2_text' => '触达国际买家，拓展您的木材业务。',
-        'benefit_3_title' => '安全交易',
-        'benefit_3_text' => '通过安全、透明的平台开展交易。',
         'benefit_4_title' => '拓展您的业务',
         'benefit_4_text' => '借助工具与数据分析助力成长与成功。',
         'create_your_account' => '创建您的账户',
@@ -293,7 +257,6 @@ return [
         'feature_api' => 'API访问权限',
         'list_your_company' => '登记您的企业',
         'get_in_touch' => '联系我们',
-        'disclaimer' => '所示价格为 Cameroon Timber Hub 提供的起始价格，除非另有明确说明，并不构成关于法定费用、政府税费、认证费用、支付服务商费用、运费或第三方供应商费率的声明。验证费用用于支付审核流程——审批取决于所提供的证明材料，而非仅凭付款。相关文件由 Cameroon Timber Hub 根据企业提交的信息进行审核；买家在进行任何交易前应自行开展尽职调查。',
     ],
 
     'billing' => [
@@ -428,11 +391,8 @@ return [
     ],
 
     'utility' => [
-        'verified_suppliers' => '经验证供应商',
         'secure_transactions' => '安全的B2B交易',
         'quality_assurance' => '质量保证',
-        'export_documentation' => '出口文件',
-        'global_buyer_network' => '全球买家网络',
     ],
 
     'common' => [

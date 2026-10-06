@@ -5,9 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Enums\ProductType;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
-use App\Models\CompanyExportMarket;
 use App\Models\Product;
-use App\Models\Rfq;
 use App\Models\Species;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -74,19 +72,19 @@ class HomeController extends Controller
      */
     private function stats(): array
     {
+        // Every figure is a live aggregate over publicly visible records and is
+        // dropped when it is below a display threshold, so a near-empty
+        // catalogue never advertises "0" or a padded number. RFQ and
+        // export-country counters were removed: they are not auditable public
+        // facts (RFQs are not "completed" deals, markets are self-declared).
         $suppliers = Company::publiclyVisible()->count();
         $products = Product::active()->whereHas('company', fn ($c) => $c->publiclyVisible())->count();
-        $rfqs = class_exists(Rfq::class) ? Rfq::query()->count() : 0;
-        $countries = CompanyExportMarket::query()
-            ->whereHas('company', fn ($c) => $c->publiclyVisible())
-            ->distinct()
-            ->count('country_code');
+        $species = Species::published()->count();
 
         return array_filter([
-            'suppliers' => $this->counter($suppliers, 'Verified Suppliers'),
-            'products' => $this->counter($products, 'Timber Products'),
-            'rfqs' => $this->counter($rfqs, 'RFQs Completed'),
-            'countries' => $this->counter($countries, 'Countries Served'),
+            'suppliers' => $this->counter($suppliers, __('site.stats.suppliers'), 3),
+            'products' => $this->counter($products, __('site.stats.products'), 5),
+            'species' => $this->counter($species, __('site.stats.species'), 5),
         ]);
     }
 
@@ -99,9 +97,9 @@ class HomeController extends Controller
      *
      * @return array{value: string, label: string}|null
      */
-    private function counter(int $actual, string $label): ?array
+    private function counter(int $actual, string $label, int $minimum = 1): ?array
     {
-        if ($actual <= 0) {
+        if ($actual < max($minimum, 1)) {
             return null;
         }
 
@@ -111,7 +109,6 @@ class HomeController extends Controller
 
         return ['value' => $value, 'label' => $label];
     }
-
     /**
      * "Browse Timber Products" category rail (mobile mockup).
      *

@@ -141,45 +141,44 @@ it('still surfaces the CMS-managed about body, and re-renders it when an admin e
 it('renders about counters from real aggregates, not hardcoded mockup numbers', function () {
     makeAboutPage();
 
-    // Nothing published yet: every counter query returns zero, so the whole
-    // panel is omitted rather than padded with invented figures.
+    // Nothing published yet: every counter is below its display threshold, so
+    // the whole panel is omitted rather than padded with invented figures.
     $this->get(route('about'))
         ->assertOk()
-        ->assertDontSee('Verified suppliers')
+        ->assertDontSee('Suppliers with a verification badge')
         ->assertDontSee('Export markets reached');
 
     $companyA = Company::factory()->publiclyVisible()->create();
-    $companyB = Company::factory()->publiclyVisible()->create();
-    Species::factory()->count(3)->create(['is_published' => true]);
-    Product::factory()->active()->create(['company_id' => $companyA->id]);
+    Company::factory()->publiclyVisible()->create();
+    Company::factory()->publiclyVisible()->create();
+    Species::factory()->count(5)->create(['is_published' => true]);
+    Product::factory()->active()->count(5)->create(['company_id' => $companyA->id]);
     CompanyExportMarket::create(['company_id' => $companyA->id, 'country_code' => 'DE']);
-    CompanyExportMarket::create(['company_id' => $companyB->id, 'country_code' => 'CN']);
 
     $html = $this->get(route('about'))->assertOk()->getContent();
 
-    expect($html)->toContain('Verified suppliers')
+    // Export-market counts are self-declared, so they are no longer advertised.
+    expect($html)->toContain('Suppliers with a verification badge')
         ->toContain('Timber species catalogued')
-        ->toContain('Export markets reached')
-        ->toContain('Products listed');
+        ->toContain('Products publicly listed')
+        ->not->toContain('Export markets reached');
 
-    // The rendered figures track the fixtures above.
     $value = fn (string $label) => (function () use ($html, $label) {
         preg_match('#>([\d,]+)</dt>\s*<dd[^>]*>'.preg_quote($label, '#').'#s', $html, $m);
 
         return $m[1] ?? null;
     })();
 
-    expect($value('Verified suppliers'))->toBe('2')
+    expect($value('Suppliers with a verification badge'))->toBe('3')
         ->and($value('Timber species catalogued'))->toBe((string) Species::published()->count())
-        ->and($value('Export markets reached'))->toBe('2')
-        ->and($value('Products listed'))->toBe('1');
+        ->and($value('Products publicly listed'))->toBe('5');
 
-    // Add a third supplier — the counter must move with the data.
+    // Add a fourth supplier — the counter must move with the data.
     Company::factory()->publiclyVisible()->create();
 
     $html = $this->get(route('about'))->assertOk()->getContent();
-    preg_match('#>([\d,]+)</dt>\s*<dd[^>]*>Verified suppliers#s', $html, $m);
-    expect($m[1])->toBe('3');
+    preg_match('#>([\d,]+)</dt>\s*<dd[^>]*>Suppliers with a verification badge#s', $html, $m);
+    expect($m[1])->toBe('4');
 });
 
 it('emits valid AboutPage and BreadcrumbList JSON-LD on the about page', function () {
