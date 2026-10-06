@@ -20,6 +20,7 @@ class ContentReport extends Model
             'reason' => ReportReason::class,
             'status' => ReportStatus::class,
             'reviewed_at' => 'datetime',
+            'snapshot' => 'array',
         ];
     }
 
