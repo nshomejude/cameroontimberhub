@@ -16,7 +16,7 @@ class ListQuotes extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->label('New quote'),
+            CreateAction::make()->visible(fn (): bool => static::getResource()::canCreate())->label('New quote'),
         ];
     }
 }

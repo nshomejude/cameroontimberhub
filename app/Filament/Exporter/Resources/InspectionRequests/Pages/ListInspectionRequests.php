@@ -13,7 +13,7 @@ class ListInspectionRequests extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->label('Request Inspection'),
+            CreateAction::make()->visible(fn (): bool => static::getResource()::canCreate())->label('Request Inspection'),
         ];
     }
 }
