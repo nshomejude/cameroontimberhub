@@ -23,26 +23,30 @@ SSH: `ssh -i ~/.ssh/cameroontimberhub_deploy root@www.cameroontimberhub.com` (th
 
 ## 2. Deploy
 
-From a machine with the deploy key (commit + push to `origin/master` first):
+Production is deployed by git bundle through `deploy/release.sh` (runs on the server as root). Do not hand-run the old pull/composer chain.
 
 ```bash
+# locally, from the commit to ship:
+git bundle create /tmp/deploy.bundle master
+scp -i ~/.ssh/cameroontimberhub_deploy /tmp/deploy.bundle root@www.cameroontimberhub.com:/tmp/deploy.bundle
+# on the server: dry run first (preflight only), then the real thing
 ssh -i ~/.ssh/cameroontimberhub_deploy root@www.cameroontimberhub.com \
- 'cd /home/timberhub/htdocs/www.cameroontimberhub.com && \
-  sudo -u timberhub git pull --ff-only origin master && \
-  sudo -u timberhub composer install --no-dev --optimize-autoloader && \
-  sudo -u timberhub php artisan migrate --force && \
-  sudo -u timberhub php artisan config:cache && \
-  sudo -u timberhub php artisan route:cache && \
-  sudo -u timberhub php artisan view:cache && \
-  sudo -u timberhub php artisan event:cache && \
-  sudo -u timberhub php artisan filament:cache-components && \
-  sudo -u timberhub php artisan scramble:clear && \
-  sudo -u timberhub php artisan queue:restart && \
-  systemctl reload php8.3-fpm && \
-  systemctl restart timberhub-queue.service'
+  'cd /home/timberhub/htdocs/www.cameroontimberhub.com && deploy/release.sh --dry-run'
+ssh -i ~/.ssh/cameroontimberhub_deploy root@www.cameroontimberhub.com \
+  'cd /home/timberhub/htdocs/www.cameroontimberhub.com && deploy/release.sh'
 ```
 
-- `migrate --force` is safe — every migration in this repo is additive. If a migration is destructive, **take a backup first** (§4).
+Flags: `--dry-run` (preflight only), `--migrate` (dump first via `deploy/backup.sh` if present, else a gzip pg_dump in /root, then `migrate --force`; migrations never run otherwise), `--bundle PATH`, `--domain HOST`.
+
+What it does:
+1. Preflight, before touching anything: records `ROLLBACK_SHA`; **detects the FPM unit** by parsing `fastcgi_pass` in the nginx site conf and finding the php-fpm process listening on that port (`ss -ltnp`); php-fpm8.3 maps to `php8.3-fpm` and `/usr/bin/php8.3`. The unit is detected, never hardcoded: the server CLI `php` is 8.4 but the site is served by 8.3, and that mismatch caused the 2026-10-06 outage (Symfony 8 needs PHP >= 8.4.1). It fetches the bundle into `refs/deploy/incoming` (master not moved), runs `composer check-platform-reqs --lock` with the FPM PHP against the NEW `composer.lock`, and `php -l` on changed PHP files. Any failure aborts with nothing changed.
+2. Deploy: ff-only pull, `composer install --no-dev` with the FPM PHP (only if composer.* changed), `filament:upgrade`, config/route/view/event caches, `filament:cache-components`, `scramble:clear`, `queue:restart`, restart `timberhub-queue.service`, reload the detected FPM unit.
+3. Smoke: `/up`, `/health/deep`, `/login`, `/marketplace` must return 200 (3 tries, ~7s apart).
+4. Any step failure or smoke failure auto-rolls back to `ROLLBACK_SHA` (reset, composer install if composer.* differs, caches, queue, FPM reload, re-smoke) and prints a loud report. Migrations are not reverted; restore from the dump if needed.
+
+Helper tests: `bash deploy/tests/test_lib.sh`.
+
+- If a migration is destructive, **take a backup first** (§4); use `--migrate` so it is automatic.
 - `queue:restart` + a `timberhub-queue.service` restart are both needed: the signal tells running workers to finish and exit, the service restart brings them back with the new code.
 - After deploy: `GET /up/health` should be `ok`; `php artisan about --only=cache` should show every cache `CACHED`.
 
