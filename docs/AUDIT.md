@@ -1,5 +1,7 @@
 # Cameroon Timber Hub — Current-State Audit
 
+> **HISTORICAL (2026-10-06).** This audit is a snapshot of commit `08d8817` from 2026-08-27. Most gaps listed here have since been closed and the counts, file references and statuses below are out of date. It is kept unchanged for the record. For current state read `docs/HANDOVER.md`, `docs/architecture/GAPS.md` and `docs/superpowers/plans/2026-10-06-launch-readiness.md`.
+
 **Audited against:** `CTH_Claude_Code_Build_Brief.md` (Sections 3–9)
 **Date:** 2026-08-27
 **Codebase at:** commit `08d8817` (production parity)
