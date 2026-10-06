@@ -11,7 +11,7 @@
     <div class="hidden lg:flex lg:items-start">
 
         <aside class="sticky top-[72px] h-[calc(100vh-72px)] w-[17rem] shrink-0 overflow-hidden border-r border-sand-200 bg-white"
-               aria-label="Product filters">
+               aria-label="{{ __('site.directory.product_filters') }}">
             <div class="flex h-full flex-col">
                 <div class="px-4 pt-4" x-data="{ open: true }">
                     <button type="button" @click="open = !open" :aria-expanded="open ? 'true' : 'false'"
@@ -51,7 +51,7 @@
 
         <div class="min-w-0 flex-1 px-6 py-6">
 
-            <nav aria-label="Breadcrumb">
+            <nav aria-label="{{ __('site.directory.breadcrumb') }}">
                 <ol class="flex items-center gap-2 text-[0.9375rem] text-ink-soft">
                     <li><a href="{{ route('home') }}" class="rounded transition hover:text-forest-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-300">{{ __('messages.marketplace.breadcrumb_home') }}</a></li>
                     <li aria-hidden="true">/</li>
@@ -98,7 +98,7 @@
                 </p>
 
                 <div class="ml-auto flex items-center gap-3">
-                    <div class="inline-flex rounded-lg border border-sand-300 p-0.5" role="group" aria-label="Result layout">
+                    <div class="inline-flex rounded-lg border border-sand-300 p-0.5" role="group" aria-label="{{ __('site.directory.result_layout') }}">
                         @foreach ([['grid', __('messages.marketplace.grid_view'), 'squares-2x2'], ['list', __('messages.marketplace.list_view'), 'bars-3']] as [$mode, $label, $icon])
                             <button type="button" wire:click="setView('{{ $mode }}')"
                                     aria-pressed="{{ $view === $mode ? 'true' : 'false' }}"
@@ -161,7 +161,7 @@
     =============================================================== --}}
     <div x-data="{ drawer: false }" @close-filter-drawer.window="drawer = false" class="lg:hidden">
         <div class="px-4 pt-4">
-            <nav aria-label="Breadcrumb">
+            <nav aria-label="{{ __('site.directory.breadcrumb') }}">
                 <ol class="flex items-center gap-2 text-[1.0625rem] text-ink-soft">
                     <li><a href="{{ route('home') }}" class="rounded transition hover:text-forest-700">{{ __('messages.marketplace.breadcrumb_home') }}</a></li>
                     <li aria-hidden="true">›</li>
@@ -258,7 +258,7 @@
         </div>
 
         {{-- Filter drawer --}}
-        <div x-show="drawer" x-cloak class="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Product filters"
+        <div x-show="drawer" x-cloak class="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="{{ __('site.directory.product_filters') }}"
              @keydown.escape.window="drawer = false">
             <div class="absolute inset-0 bg-black/40" @click="drawer = false"></div>
             <div x-show="drawer"
