@@ -10,7 +10,13 @@ Items that need the owner. Work continued around them overnight. Update this fil
 | 4 | Production demo admin account | Already decided: admin persona removed in code. The seeded `demo.admin@` account must be neutralised on production at deploy (role revoked). | Public super_admin access if left. |
 | 5 | Large dependency upgrade (Filament 5.6.7 to 5.9.0 fixes a high-severity MFA bypass; Symfony 7 to 8, Guzzle, commonmark, Livewire) | Review of the test results. Will deploy only if the full suite is green; otherwise held for you. | Known advisories stay open. |
 
-## READY-TO-DEPLOY BRANCH
+## UPDATE 2026-10-06 (after deploy)
+- **Deployed:** release `2243925` live (everything except the dependency upgrade and email verification). First attempt with Symfony 8 took the site down about 10 minutes (PHP 8.3 FPM); owner rolled back; redeployed without the lockfile change.
+- **Real FPM unit is `php8.3-fpm`** (owns 127.0.0.1:18001). Earlier deploys reloaded `php8.4-fpm` by mistake.
+- **Filament security fix redone safely:** commit 64e85c3 pins `config.platform.php` to 8.3.0, so Symfony stays on 7.4 (Filament 5.9.0, Livewire 4.4.7, Guzzle 7.15.5, commonmark 2.10.3). `composer audit` leaves only the low Laravel debug-page advisory. Full suite running before deploy.
+- **Backups:** owner bought a yearly Hostinger **daily** backup plan (so up to about 24 hours of data can be lost between backups; the app's own local `pg_dump` also runs daily). Not verified by me (Hostinger connection failed this session): confirm it covers the VPS disk and the database, how often, and that a restore has been tested. It is a same-provider backup, so an offsite copy (S3) is still the safer second layer. `ops/backup-offsite.sh` stays inert until keys exist.
+
+## READY-TO-DEPLOY BRANCH (historical, see update above)
 `worktree-company-inquiries-admin-exporter` (head 311fb1a) = master 73466b1 + error pages, deep health, `.env.example`, demo admin removal, Hermes/admin-gate regression tests, dependency upgrade (Filament 5.9), ops/backup/CI/docs, privacy export/deletion. 90/90 targeted tests pass on the merged result (run against the old vendor, since vendor is not rebuilt here). Full suite on the merged branch has NOT been run; the deps branch alone ran 2595/2596. **Excluded: email verification** (branch `worktree-agent-a50dfa2d7fb10d69b`, needs SMTP first).
 Deploy order once you confirm the route: pull, `composer install --no-dev`, `php artisan filament:upgrade`, migrate --force, caches (`filament:cache-components`, `scramble:clear`), queue:restart, reload the correct PHP-FPM unit, close the demo admin hole (see #4), re-seed the privacy Page, smoke test.
 
