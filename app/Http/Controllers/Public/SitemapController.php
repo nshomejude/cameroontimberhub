@@ -3,13 +3,17 @@
 namespace App\Http\Controllers\Public;
 
 use App\Enums\ArticleCategory;
+use App\Enums\BadgeType;
 use App\Enums\KnowledgeHub;
+use App\Enums\VerificationStage;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Company;
 use App\Models\GlossaryTerm;
 use App\Models\Page;
 use App\Models\Species;
+use App\Services\ProductCatalogueService;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
@@ -78,75 +82,43 @@ class SitemapController extends Controller
         ];
     }
 
+    /** Hard ceiling per sitemap file; above this a sitemap index is served. */
+    private const MAX_URLS_PER_FILE = 5000;
+
+    /** Cap on product detail URLs, newest first, so one table cannot flood the sitemap. */
+    private const MAX_PRODUCT_URLS = 20000;
+
     public function index(): Response
     {
-        $urls = array_map(
-            fn (array $page) => ['loc' => $page['loc'], 'priority' => $page['priority']],
-            $this->keyPages(),
-        );
+        $urls = $this->urls();
 
-        // Editorial category views.
-        foreach (ArticleCategory::cases() as $category) {
-            $urls[] = ['loc' => route('insights.category', $category->value), 'priority' => '0.6'];
+        if (count($urls) <= self::MAX_URLS_PER_FILE) {
+            return $this->urlset($urls);
         }
 
-        // Articles — published only, through the same gate the public site uses.
-        foreach (Article::published()->get(['slug', 'hub', 'updated_at', 'published_at']) as $article) {
-            $urls[] = [
-                'loc' => $article->url(),
-                'lastmod' => optional($article->updated_at ?? $article->published_at)->toAtomString(),
-                'priority' => '0.8',
-            ];
+        $chunks = count(array_chunk($urls, self::MAX_URLS_PER_FILE));
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n"
+            .'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
+        for ($i = 1; $i <= $chunks; $i++) {
+            $xml .= '  <sitemap><loc>'.e(route('sitemap.part', $i)).'</loc></sitemap>'."\n";
         }
+        $xml .= '</sitemapindex>'."\n";
 
-        // Glossary terms — published only, through the same gate the public site uses.
-        foreach (GlossaryTerm::published()->get(['slug', 'updated_at']) as $term) {
-            $urls[] = [
-                'loc' => route('glossary.show', $term->slug),
-                'lastmod' => optional($term->updated_at)->toAtomString(),
-                'priority' => '0.5',
-            ];
-        }
+        return response($xml, 200, ['Content-Type' => 'application/xml']);
+    }
 
-        // CMS pages (published only — exclude landing aliases which are already listed above).
-        $excludedSlugs = ['timber-exporters-cameroon', 'cameroon-timber-suppliers', 'about'];
-        foreach (Page::where('is_published', true)->get(['slug', 'updated_at']) as $page) {
-            if (in_array($page->slug, $excludedSlugs, true)) {
-                continue;
-            }
-            $urls[] = [
-                'loc' => url('/'.$page->slug),
-                'lastmod' => optional($page->updated_at)->toAtomString(),
-                'priority' => '0.6',
-            ];
-        }
+    /** One slice of the sitemap, only used when the index is being served. */
+    public function part(int $page): Response
+    {
+        $chunks = array_chunk($this->urls(), self::MAX_URLS_PER_FILE);
+        abort_unless(isset($chunks[$page - 1]), 404);
 
-        // Programmatic-SEO species pages (published only).
-        foreach (Species::published()->get(['slug', 'updated_at']) as $species) {
-            $urls[] = [
-                'loc' => route('species.show', $species->slug),
-                'lastmod' => optional($species->updated_at)->toAtomString(),
-                'priority' => '0.8',
-            ];
-            // /exporters/{species}-cameroon — only include if verified companies exist.
-            if (Company::publiclyVisible()->whereHas('species', fn ($q) => $q->where('slug', $species->slug))->exists()) {
-                $urls[] = [
-                    'loc' => route('pseo.exporters', $species->slug.'-cameroon'),
-                    'lastmod' => optional($species->updated_at)->toAtomString(),
-                    'priority' => '0.8',
-                ];
-            }
-        }
+        return $this->urlset($chunks[$page - 1]);
+    }
 
-        // Company profiles — only those publicly visible (the single gate).
-        foreach (Company::publiclyVisible()->get(['slug', 'updated_at']) as $company) {
-            $urls[] = [
-                'loc' => route('companies.show', $company->slug),
-                'lastmod' => optional($company->updated_at)->toAtomString(),
-                'priority' => '0.7',
-            ];
-        }
-
+    /** @param list<array{loc: string, priority: string, lastmod?: ?string}> $urls */
+    private function urlset(array $urls): Response
+    {
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n"
             .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
 
@@ -161,6 +133,125 @@ class SitemapController extends Controller
         $xml .= '</urlset>'."\n";
 
         return response($xml, 200, ['Content-Type' => 'application/xml']);
+    }
+
+    /**
+     * Every sitemap entry, each with a lastmod. List/hub pages take the newest
+     * updated_at of the rows they list; pages with no backing rows fall back to
+     * the newest updated_at across all public content.
+     *
+     * @return list<array{loc: string, priority: string, lastmod: ?string}>
+     */
+    private function urls(): array
+    {
+        $atom = fn ($v) => $v ? Carbon::parse($v)->toAtomString() : null;
+
+        $articleMax = $atom(Article::published()->max('updated_at'));
+        $termMax = $atom(GlossaryTerm::published()->max('updated_at'));
+        $speciesMax = $atom(Species::published()->max('updated_at'));
+        $companyMax = $atom(Company::publiclyVisible()->max('updated_at'));
+        $products = app(ProductCatalogueService::class)->base();
+        $productMax = $atom((clone $products)->max('products.updated_at'));
+        $siteMax = collect([$articleMax, $termMax, $speciesMax, $companyMax, $productMax])->filter()->sort()->last()
+            ?? now()->toAtomString();
+
+        $listLastmod = [
+            route('directory') => $companyMax,
+            route('seo.exporters') => $companyMax,
+            route('seo.suppliers') => $companyMax,
+            route('species.index') => $speciesMax,
+            route('marketplace') => $productMax,
+            route('insights.index') => $articleMax,
+            route('knowledge.index') => $articleMax,
+            route('glossary.index') => $termMax,
+        ];
+
+        // The RFQ wizard renders noindex, so it must not be advertised in the sitemap.
+        $keyPages = array_filter($this->keyPages(), fn (array $page) => $page['loc'] !== route('rfq.create'));
+
+        $urls = array_map(
+            fn (array $page) => [
+                'loc' => $page['loc'],
+                'priority' => $page['priority'],
+                'lastmod' => $listLastmod[$page['loc']]
+                    ?? (str_starts_with($page['loc'], url('/knowledge')) ? ($articleMax ?? $siteMax) : $siteMax),
+            ],
+            array_values($keyPages),
+        );
+
+        // Editorial category views.
+        foreach (ArticleCategory::cases() as $category) {
+            $urls[] = ['loc' => route('insights.category', $category->value), 'priority' => '0.6', 'lastmod' => $articleMax ?? $siteMax];
+        }
+
+        // Articles — published only, through the same gate the public site uses.
+        foreach (Article::published()->get(['slug', 'hub', 'updated_at', 'published_at']) as $article) {
+            $urls[] = [
+                'loc' => $article->url(),
+                'lastmod' => $atom($article->updated_at ?? $article->published_at) ?? $siteMax,
+                'priority' => '0.8',
+            ];
+        }
+
+        // Glossary terms — published only, through the same gate the public site uses.
+        foreach (GlossaryTerm::published()->get(['slug', 'updated_at']) as $term) {
+            $urls[] = [
+                'loc' => route('glossary.show', $term->slug),
+                'lastmod' => $atom($term->updated_at) ?? $siteMax,
+                'priority' => '0.5',
+            ];
+        }
+
+        // CMS pages (published only — exclude landing aliases which are already listed above).
+        $excludedSlugs = ['timber-exporters-cameroon', 'cameroon-timber-suppliers', 'about'];
+        foreach (Page::where('is_published', true)->get(['slug', 'updated_at']) as $page) {
+            if (in_array($page->slug, $excludedSlugs, true)) {
+                continue;
+            }
+            $urls[] = [
+                'loc' => url('/'.$page->slug),
+                'lastmod' => $atom($page->updated_at) ?? $siteMax,
+                'priority' => '0.6',
+            ];
+        }
+
+        // Programmatic-SEO species pages (published only).
+        foreach (Species::published()->get(['slug', 'updated_at']) as $species) {
+            $urls[] = [
+                'loc' => route('species.show', $species->slug),
+                'lastmod' => $atom($species->updated_at) ?? $siteMax,
+                'priority' => '0.8',
+            ];
+            // /exporters/{species}-cameroon — only include if verified companies exist.
+            if (Company::publiclyVisible()->whereHas('species', fn ($q) => $q->where('slug', $species->slug))->exists()) {
+                $urls[] = [
+                    'loc' => route('pseo.exporters', $species->slug.'-cameroon'),
+                    'lastmod' => $atom($species->updated_at) ?? $siteMax,
+                    'priority' => '0.8',
+                ];
+            }
+        }
+
+        // Company profiles — only those publicly visible (the single gate).
+        foreach (Company::publiclyVisible()->get(['slug', 'updated_at']) as $company) {
+            $urls[] = [
+                'loc' => route('companies.show', $company->slug),
+                'lastmod' => $atom($company->updated_at) ?? $siteMax,
+                'priority' => '0.7',
+            ];
+        }
+
+        // Product detail pages — the same visibility gate as the catalogue
+        // (active listing from a publicly visible supplier).
+        foreach ($products->orderByDesc('products.updated_at')->limit(self::MAX_PRODUCT_URLS)->get(['products.slug', 'products.updated_at']) as $product) {
+            $urls[] = [
+                'loc' => route('products.show', $product->slug),
+                'lastmod' => $atom($product->updated_at) ?? $siteMax,
+                'priority' => '0.6',
+            ];
+        }
+
+        return $urls;
     }
 
     /**
@@ -214,6 +305,101 @@ class SitemapController extends Controller
     }
 
     /**
+     * "Key facts" block for /llms.txt. Only statements the codebase can back:
+     * the verification stages and badges come straight from the enums, the
+     * species count from the database, the contact mailbox from config.
+     *
+     * @return list<string>
+     */
+    private function keyFacts(): array
+    {
+        $stages = collect(VerificationStage::cases())
+            ->reject(fn (VerificationStage $stage) => $stage === VerificationStage::Rejected)
+            ->map(fn (VerificationStage $stage) => $stage->label())
+            ->implode(', ');
+        $badges = collect(BadgeType::cases())->map(fn (BadgeType $badge) => $badge->label())->implode(', ');
+        $speciesCount = Species::published()->count();
+
+        $facts = [
+            '## Key facts',
+            '',
+            '- What it is: '.config('app.name').' is a B2B marketplace connecting Cameroonian timber suppliers with international buyers.',
+            '- RFQ: buyers describe what they need in a request for quotation ('.route('rfq.create').'); suppliers that have completed verification can respond with quotes.',
+            '- Supplier verification stages: '.$stages.'. A supplier is publicly listed only once its company status is Verified and it holds an active verification badge.',
+            '- Verification badges that can be issued: '.$badges.'.',
+        ];
+
+        if ($speciesCount > 0) {
+            $facts[] = '- Species reference: '.$speciesCount.' published timber species ('.route('species.index').').';
+        }
+
+        $facts[] = '- Plans and pricing: '.route('pricing');
+        $facts[] = '- Mobile app: '.route('mobile.app');
+
+        if ($email = config('contact.emails.0')) {
+            $facts[] = '- Contact: '.$email.' ('.route('contact').')';
+        }
+
+        $facts[] = '- Full text version of this file: '.route('llms.full');
+        $facts[] = '';
+
+        return $facts;
+    }
+
+    /**
+     * /llms-full.txt — the glossary and species reference inlined, generated
+     * from published rows only and capped so the response stays a sane size.
+     */
+    public function llmsFull(): Response
+    {
+        $cap = 200000;
+        $out = [
+            '# '.config('app.name').' — full reference',
+            '',
+            '> Inline glossary and species text. Index: '.route('llms'),
+            '',
+            ...$this->keyFacts(),
+        ];
+
+        $terms = GlossaryTerm::published()->orderBy('term')->get(['slug', 'term', 'definition']);
+        if ($terms->isNotEmpty()) {
+            $out[] = '## Glossary';
+            $out[] = '';
+            foreach ($terms as $term) {
+                $out[] = '### '.str($term->term)->squish()->value();
+                $out[] = '';
+                $out[] = trim(strip_tags((string) $term->definition));
+                $out[] = 'Source: '.route('glossary.show', $term->slug);
+                $out[] = '';
+            }
+        }
+
+        $species = Species::published()->orderBy('common_name')->get();
+        if ($species->isNotEmpty()) {
+            $out[] = '## Species';
+            $out[] = '';
+            foreach ($species as $sp) {
+                $out[] = '### '.str($sp->common_name)->squish()->value()
+                    .($sp->scientific_name ? ' ('.str($sp->scientific_name)->squish()->value().')' : '');
+                $out[] = '';
+                $text = trim(preg_replace('/\s+/', ' ', strip_tags((string) $sp->description)));
+                if ($text !== '') {
+                    $out[] = $text;
+                }
+                $out[] = 'Source: '.route('species.show', $sp->slug);
+                $out[] = '';
+            }
+        }
+
+        $body = implode("\n", $out);
+        if (strlen($body) > $cap) {
+            $body = mb_strcut($body, 0, $cap)."\n\n[Truncated. See ".route('llms')." for the full index.]\n";
+        }
+
+        return response($body, 200, ['Content-Type' => 'text/plain; charset=utf-8']);
+    }
+
+    /**
      * /llms.txt — the emerging plain-text convention for handing a language
      * model a map of a site's substantive content. Generated from real routes
      * and real published rows; it never lists a draft.
@@ -230,6 +416,7 @@ class SitemapController extends Controller
             'Published for AI answer engines and research agents. Content may be quoted with attribution to '
                 .config('app.name').' ('.url('/').').',
             '',
+            ...$this->keyFacts(),
             '## Key pages',
             '',
         ];

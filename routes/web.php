@@ -169,9 +169,11 @@ Route::get('/insights/{slug}', [InsightController::class, 'show'])
 
 // SEO infrastructure.
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/sitemap-{page}.xml', [SitemapController::class, 'part'])->whereNumber('page')->name('sitemap.part');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 // AEO: a plain-text map of the site's substantive content for language models.
 Route::get('/llms.txt', [SitemapController::class, 'llms'])->name('llms');
+Route::get('/llms-full.txt', [SitemapController::class, 'llmsFull'])->name('llms.full');
 
 // Signed, auth-gated private compliance document download.
 Route::get('/documents/{document}/download', DocumentDownloadController::class)
