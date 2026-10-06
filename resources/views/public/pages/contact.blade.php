@@ -62,7 +62,7 @@
             {{-- Head-quarters card (mirrors the mockup overlay) --}}
             <div class="mt-7 rounded-xl border border-white/25 bg-forest-950/80 p-5 backdrop-blur-sm lg:mt-0 lg:w-[19rem] lg:shrink-0">
                 <div class="flex items-start gap-4">
-                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-timber-500 text-white" aria-hidden="true">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-timber-600 text-white" aria-hidden="true">
                         <x-heroicon-s-map-pin class="h-5 w-5" />
                     </span>
                     <div class="min-w-0">
@@ -342,7 +342,7 @@
                      map vendor before they consent. A plain outbound link does not. --}}
                 <div class="mt-6 overflow-hidden rounded-xl border border-sand-200 bg-white">
                     <div class="flex items-start gap-4 bg-forest-900 p-5">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-timber-500 text-white" aria-hidden="true">
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-timber-600 text-white" aria-hidden="true">
                             <x-heroicon-s-map-pin class="h-5 w-5" />
                         </span>
                         <div class="min-w-0">

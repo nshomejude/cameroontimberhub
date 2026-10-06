@@ -157,7 +157,7 @@
          4. CMS PROSE — the editable long-form body kept from the old /about
     =================================================================== --}}
     @if ($blocks)
-        <section class="bg-sand-50" aria-labelledby="story-heading">
+        <section id="how-we-verify" class="scroll-mt-28 bg-sand-50" aria-labelledby="story-heading">
             <div class="mx-auto max-w-[46rem] px-5 py-10 lg:px-8 lg:py-14">
                 <p class="eyebrow">{{ $d['story_eyebrow'] ?? __('messages.about.our_story') }}</p>
                 <h2 id="story-heading" class="mt-2 text-[1.6rem] font-bold tracking-tight text-ink lg:text-[1.75rem]">
@@ -213,7 +213,7 @@
                     <x-heroicon-o-document-text class="h-5 w-5" /> {{ __('messages.about.im_a_buyer') }}
                 </a>
                 <a href="{{ route('register') }}"
-                   class="inline-flex items-center justify-center gap-2.5 rounded-lg bg-timber-500 px-7 py-3.5 text-[1.125rem] font-semibold text-white transition hover:bg-timber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                   class="inline-flex items-center justify-center gap-2.5 rounded-lg bg-timber-600 px-7 py-3.5 text-[1.125rem] font-semibold text-white transition hover:bg-timber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                     <x-heroicon-o-user-plus class="h-5 w-5" /> {{ __('messages.about.im_a_supplier') }}
                 </a>
             </div>

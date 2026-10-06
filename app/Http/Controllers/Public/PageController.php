@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Company;
-use App\Models\CompanyExportMarket;
 use App\Models\Page;
 use App\Models\Product;
 use App\Models\Species;
@@ -53,36 +52,33 @@ class PageController extends Controller
      */
     private function platformStats(): array
     {
+        // Export-market counters were removed: markets are self-declared by
+        // companies and are not an auditable public fact. Counters below that
+        // fall under their display threshold are dropped instead of padded.
         $candidates = [
             [
                 'count' => Company::publiclyVisible()->count(),
-                'label' => 'Verified suppliers',
+                'min' => 3,
+                'label' => __('site.stats.suppliers'),
                 'icon' => 'building-office-2',
             ],
             [
                 'count' => Species::published()->count(),
-                'label' => 'Timber species catalogued',
+                'min' => 5,
+                'label' => __('site.stats.species'),
                 'icon' => 'sparkles',
-            ],
-            [
-                'count' => CompanyExportMarket::query()
-                    ->whereHas('company', fn ($c) => $c->publiclyVisible())
-                    ->distinct()
-                    ->count('country_code'),
-                'label' => 'Export markets reached',
-                'icon' => 'globe-alt',
             ],
             [
                 'count' => Product::active()
                     ->whereHas('company', fn ($c) => $c->publiclyVisible())
                     ->count(),
-                'label' => 'Products listed',
+                'min' => 5,
+                'label' => __('site.stats.products'),
                 'icon' => 'cube',
             ],
         ];
-
         return collect($candidates)
-            ->filter(fn (array $stat) => $stat['count'] > 0)
+            ->filter(fn (array $stat) => $stat['count'] >= max($stat['min'], 1))
             ->map(fn (array $stat) => [
                 'value' => number_format($stat['count']),
                 'label' => $stat['label'],
