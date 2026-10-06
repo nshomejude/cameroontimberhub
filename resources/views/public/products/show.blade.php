@@ -76,7 +76,7 @@
     :breadcrumbs="$breadcrumbs"
     :schema="$schema">
 
-    <div class="bg-white pb-28 lg:pb-0">
+    <div class="bg-white pb-24 lg:pb-0">
 
         {{-- ============================================================
              MOBILE layout (< lg). A genuinely different composition from the
@@ -84,7 +84,7 @@
              card, trust strip and a compact details table. Everything below is
              rendered server-side.
         ============================================================= --}}
-        <div class="lg:hidden">
+        <div class="mx-auto w-full max-w-2xl overflow-x-clip lg:hidden" data-product-mobile>
             @if (session('status'))
                 <p role="status" class="mx-4 mt-4 rounded-lg border border-forest-200 bg-forest-50 px-4 py-3 text-[1.0625rem] font-medium text-forest-800">
                     {{ session('status') }}
@@ -150,8 +150,9 @@
                                  @if ($i > 0) x-show="active === {{ $i }}" x-cloak @else x-show="active === 0" @endif
                                  class="aspect-[4/3] w-full object-cover">
                         @empty
-                            <div class="flex aspect-[4/3] w-full items-center justify-center text-sand-400" aria-hidden="true">
-                                <x-heroicon-o-photo class="h-14 w-14" />
+                            <div class="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 text-sand-500" data-image-placeholder>
+                                <x-heroicon-o-photo class="h-12 w-12" aria-hidden="true" />
+                                <p class="text-[1rem] font-medium">{{ __('messages.marketplace.no_image') }}</p>
                             </div>
                         @endforelse
 

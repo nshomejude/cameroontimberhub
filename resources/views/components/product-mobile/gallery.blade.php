@@ -64,8 +64,9 @@
                      x-show="active === {{ $i }}" @if ($i > 0) x-cloak @endif
                      class="aspect-[4/3] w-full object-cover">
             @empty
-                <div class="flex aspect-[4/3] w-full items-center justify-center text-forest-300" aria-hidden="true">
-                    <x-heroicon-o-photo class="h-14 w-14" />
+                <div class="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-forest-800 to-forest-900 px-6 text-center text-forest-200" data-image-placeholder>
+                    <x-heroicon-o-photo class="h-10 w-10 text-forest-300" aria-hidden="true" />
+                    <p class="text-[1rem] font-medium">{{ __('messages.marketplace.no_image') }}</p>
                 </div>
             @endforelse
 

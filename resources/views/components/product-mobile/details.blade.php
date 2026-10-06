@@ -36,7 +36,7 @@
                     @foreach ($rows as $i => [$label, $value])
                         <tr @class(['bg-sand-100' => $i % 2 === 1])>
                             <th scope="row" class="w-[42%] px-3 py-2.5 align-top font-normal text-ink-soft">{{ $label }}</th>
-                            <td class="px-3 py-2.5 align-top font-medium text-ink">{{ $value }}</td>
+                            <td class="px-3 py-2.5 break-words align-top font-medium text-ink">{{ $value }}</td>
                         </tr>
                     @endforeach
                 </tbody>

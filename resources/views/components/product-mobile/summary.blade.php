@@ -17,11 +17,11 @@
 @endphp
 
 <section class="px-4 pt-5">
-    <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-        <h2 class="min-w-0 flex-1 text-[1.625rem] font-bold leading-tight tracking-tight text-ink">{{ $product->name }}</h2>
+    <div class="flex flex-col items-start gap-2">
+        <h2 class="w-full min-w-0 break-words text-[1.5rem] font-bold sm:text-[1.625rem] leading-tight tracking-tight text-ink">{{ $product->name }}</h2>
 
         @if ($verified)
-            <span class="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-forest-50 px-3 py-1.5 text-[1.0625rem] font-semibold text-forest-800">
+            <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-forest-50 px-3 py-1.5 text-[1rem] font-semibold text-forest-800">
                 <x-heroicon-o-check-badge class="h-4 w-4" />
                 Verified Supplier
             </span>
@@ -40,11 +40,11 @@
     @if ($chips->isNotEmpty())
         <ul class="mt-4 grid grid-cols-2 gap-3" role="list">
             @foreach ($chips as $chip)
-                <li class="flex items-center gap-2.5 rounded-xl border border-sand-200 bg-sand-100 px-3 py-2.5">
-                    <x-dynamic-component :component="'heroicon-o-'.$chip['icon']" class="h-5 w-5 shrink-0 text-forest-700" aria-hidden="true" />
-                    <div class="min-w-0">
+                <li class="flex min-w-0 items-start gap-2.5 rounded-xl border border-sand-200 bg-sand-100 px-3 py-2.5">
+                    <x-dynamic-component :component="'heroicon-o-'.$chip['icon']" class="mt-0.5 h-5 w-5 shrink-0 text-forest-700" aria-hidden="true" />
+                    <div class="min-w-0 flex-1">
                         <p class="text-[0.9375rem] leading-tight text-ink-soft">{{ $chip['label'] }}</p>
-                        <p class="truncate text-[1.125rem] font-semibold leading-snug text-ink">{{ $chip['value'] }}</p>
+                        <p title="{{ $chip['value'] }}" class="mt-0.5 line-clamp-2 break-words text-[1.0625rem] font-semibold leading-snug text-ink">{{ $chip['value'] }}</p>
                     </div>
                 </li>
             @endforeach
