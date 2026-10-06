@@ -87,15 +87,20 @@
     <meta name="google-site-verification" content="cmlfBMygwLWEyKOq8E_j526_BpAdbsaLizMEOV9-m0Y">
     @php
         $metaDescription = $description ?? __('messages.meta.default_description');
-        $metaTitle = $title ? $title . ' — ' . config('app.name') : config('app.name');
-        $metaImage = $image ? (str_starts_with($image, 'http') ? $image : url($image)) : url('/brand/logo-600.png');
+        // 'Page | Brand', never repeating the brand when the page title already carries it.
+        $metaTitle = $title
+            ? (str_contains($title, config('app.name')) ? $title : $title . ' | ' . config('app.name'))
+            : config('app.name');
+        $usesDefaultImage = ! $image;
+        $metaImage = $image ? (str_starts_with($image, 'http') ? $image : url($image)) : url('/brand/og-default-1200x630.png');
+        $metaImageAlt = $usesDefaultImage ? config('app.name') . ' — verified timber, traded with confidence' : $metaTitle;
     @endphp
     <meta name="description" content="{{ $metaDescription }}">
     <link rel="canonical" href="{{ url()->current() }}">
     <title>{{ $metaTitle }}</title>
 
     {{-- Crawl directives. AI answer engines honour these alongside classic bots. --}}
-    @if ($noindex)
+    @if ($noindex || \App\Http\Middleware\NoindexPrivatePages::matches(request()))
         <meta name="robots" content="noindex, follow">
     @else
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -108,11 +113,17 @@
     <meta property="og:description" content="{{ $metaDescription }}">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:image" content="{{ $metaImage }}">
+    @if ($usesDefaultImage)
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+    @endif
+    <meta property="og:image:alt" content="{{ $metaImageAlt }}">
     <meta property="og:locale" content="{{ str_replace('-', '_', app()->getLocale()) }}_CM">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $metaTitle }}">
     <meta name="twitter:description" content="{{ $metaDescription }}">
     <meta name="twitter:image" content="{{ $metaImage }}">
+    <meta name="twitter:image:alt" content="{{ $metaImageAlt }}">
 
     {{-- GEO: the marketplace is Cameroon-based; these are read by local search. --}}
     <meta name="geo.region" content="CM">
@@ -121,10 +132,9 @@
     <meta name="ICBM" content="4.0511, 9.7679">
 
     <meta name="author" content="{{ config('app.name') }}">
-    {{-- Locale is session-driven (not URL-driven) here, so every hreflang
-         alternate points at the same canonical URL. --}}
+    {{-- Locale is session-driven (no /fr URL space exists), so there is no valid
+         per-language alternate to declare: a single self-referencing en + x-default. --}}
     <link rel="alternate" hreflang="en" href="{{ url()->current() }}">
-    <link rel="alternate" hreflang="fr" href="{{ url()->current() }}">
     <link rel="alternate" hreflang="x-default" href="{{ url()->current() }}">
     <link rel="sitemap" type="application/xml" href="{{ url('/sitemap.xml') }}">
 
@@ -136,6 +146,21 @@
     <link rel="apple-touch-icon" href="/brand/icon-256.png">
     <link rel="icon" href="/brand/icon-96.png">
 
+    @php
+        // Organization contact data comes only from config/contact.php (the same
+        // source as the header and /contact). Empty or placeholder values are
+        // omitted rather than emitted.
+        $rawPhone = trim((string) config('contact.phones.0'));
+        $orgPhone = (preg_match_all('/\d/', $rawPhone) >= 7 && ! preg_match('/x{3,}|0{6,}|1234567/i', $rawPhone)) ? $rawPhone : null;
+        $orgAddress = array_filter([
+            '@type' => 'PostalAddress',
+            'addressLocality' => config('contact.address.locality') ?: null,
+            'addressRegion' => config('contact.address.region') ?: null,
+            'postalCode' => config('contact.address.postal_code') ?: null,
+            'addressCountry' => config('contact.address.country') ?: null,
+        ]);
+        $orgAddress = count($orgAddress) > 1 ? $orgAddress : null;
+    @endphp
     @fonts
 
     {{-- AEO: site-wide Organization + WebSite graph so answer engines can
@@ -146,7 +171,7 @@
     <script type="application/ld+json">{!! json_encode([
         '@'.'context' => 'https://schema.org',
         '@graph' => [
-            [
+            array_filter([
                 '@type' => 'Organization',
                 '@id' => url('/#organization'),
                 'name' => config('app.name'),
@@ -154,15 +179,11 @@
                 'logo' => url('/brand/logo-600.png'),
                 'description' => 'B2B marketplace connecting verified Cameroonian timber suppliers with international buyers.',
                 'email' => config('contact.emails.0'),
-                'telephone' => config('contact.phones.0'),
-                'address' => [
-                    '@type' => 'PostalAddress',
-                    'addressCountry' => 'CM',
-                    'addressLocality' => 'Douala',
-                ],
+                'telephone' => $orgPhone,
+                'address' => $orgAddress,
                 'areaServed' => 'Worldwide',
                 'knowsAbout' => ['Timber export', 'Hardwood species', 'Iroko', 'Sapelli', 'Ayous', 'Tali', 'FLEGT compliance', 'Legal origin verification'],
-            ],
+            ], fn ($v) => $v !== null && $v !== '' && $v !== []),
             [
                 '@type' => 'WebSite',
                 '@id' => url('/#website'),
@@ -374,7 +395,7 @@
                  x-transition:enter-start="-translate-x-full" x-transition:enter-end="translate-x-0"
                  class="absolute inset-y-0 left-0 flex w-[85%] max-w-xs flex-col bg-white shadow-xl">
                 <div class="flex items-center justify-between border-b border-sand-200 px-4 py-4">
-                    <img src="/brand/logo-600.png" alt="Cameroon Timber Hub" class="h-9 w-auto">
+                    <img src="/brand/logo-600.png" alt="Cameroon Timber Hub" class="h-9 w-auto" width="600" height="200">
                     <button type="button" @click="mobileMenu = false" class="flex h-9 w-9 items-center justify-center rounded-lg text-ink" aria-label="Close menu">
                         <x-heroicon-o-x-mark class="h-6 w-6" />
                     </button>
@@ -460,7 +481,7 @@
         <div class="mx-auto max-w-[1400px] px-6 py-12">
             <div class="grid gap-10 lg:grid-cols-[1.6fr_repeat(4,1fr)_1.6fr]">
                 <div>
-                    <img src="/brand/logo-600.png" alt="Cameroon Timber Hub" class="h-11 w-auto brightness-0 invert">
+                    <img src="/brand/logo-600.png" alt="Cameroon Timber Hub" class="h-11 w-auto brightness-0 invert" width="600" height="200" loading="lazy">
                     <p class="mt-4 max-w-xs text-[13px] leading-relaxed text-sand-300/80">
                         {{ __('messages.footer.tagline') }}
                     </p>
