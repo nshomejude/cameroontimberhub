@@ -61,7 +61,8 @@ it('returns the real company status and active badges', function () {
         ->assertJsonPath('data.status', 'verified');
 
     expect($response->json('data.badges'))->toHaveCount(1)
-        ->and($response->json('data.badges.0.type'))->toBe('verified_exporter');
+        ->and($response->json('data.badges.0.type'))->toBe('verified_exporter')
+        ->and($response->json('data.badges.0.type_key'))->toBe('verified_exporter');
 });
 
 it('lists required document types the company has not yet had approved as missing_documents', function () {
@@ -75,7 +76,8 @@ it('lists required document types the company has not yet had approved as missin
 
     expect(collect($response->json('data.missing_documents'))->pluck('key')->all())
         ->toContain('business_registration')
-        ->and($response->json('data.next_step'))->toContain('Business Registration');
+        ->and($response->json('data.next_step'))->toContain('Business Registration')
+        ->and($response->json('data.next_step_key'))->toBe('upload_missing_documents');
 
     // Once approved, it drops off the missing list.
     CompanyDocument::factory()->create([
@@ -90,13 +92,14 @@ it('lists required document types the company has not yet had approved as missin
         ->not->toContain('business_registration');
 });
 
-it('gives a clean next_step for an already-verified company with no missing documents', function () {
+it('returns no next_step and an empty missing_documents list for a verified company', function () {
     [$user] = verificationApiSupplier(['status' => CompanyStatus::Verified]);
 
     $this->actingAs($user, 'sanctum')->getJson('/api/v1/company/verification')
         ->assertOk()
         ->assertJsonPath('data.missing_documents', [])
-        ->assertJsonPath('data.next_step', 'No action needed — your company is verified.');
+        ->assertJsonPath('data.next_step', null)
+        ->assertJsonPath('data.next_step_key', null);
 });
 
 it('rejects submission with the real missing requirements when the profile is incomplete', function () {
@@ -151,4 +154,14 @@ it('does not duplicate an already-open verification request on a second submit',
     $this->actingAs($user, 'sanctum')->postJson('/api/v1/company/verification/submit')->assertCreated();
 
     expect($company->verificationRequests()->count())->toBe(1);
+});
+
+it('suppresses missing_documents even when required types exist for a verified company', function () {
+    [$user] = verificationApiSupplier(['status' => CompanyStatus::Verified]);
+    DocumentType::factory()->create(['key' => 'business_registration', 'name' => 'Business Registration', 'is_required' => true]);
+
+    $this->withToken($user->createToken('t')->plainTextToken)->getJson('/api/v1/company/verification')
+        ->assertOk()
+        ->assertJsonPath('data.missing_documents', [])
+        ->assertJsonPath('data.next_step', null);
 });

@@ -104,13 +104,17 @@ class CompanyVerificationController extends Controller
             ->values()
             ->map(fn ($badge) => [
                 'type' => $badge->badge_type->value,
+                'type_key' => $badge->badge_type->value,
                 'label' => $badge->badge_type->label(),
                 'issued_at' => $badge->issued_at?->toIso8601String(),
                 'valid_until' => $badge->valid_until?->toDateString(),
             ])
             ->all();
 
-        $missingDocuments = $this->missingDocuments($company);
+        // A verified company has nothing left to do: no next step and no missing documents (always [], never omitted).
+        $verified = $company->status->value === 'verified';
+        $missingDocuments = $verified ? [] : $this->missingDocuments($company);
+        [$nextStep, $nextStepKey] = $verified ? [null, null] : $this->nextStep($company, $missingDocuments);
 
         return response()->json([
             'data' => [
@@ -118,7 +122,8 @@ class CompanyVerificationController extends Controller
                 'status_label' => $company->status->label(),
                 'badges' => $badges,
                 'missing_documents' => $missingDocuments,
-                'next_step' => $this->nextStep($company, $missingDocuments),
+                'next_step' => $nextStep,
+                'next_step_key' => $nextStepKey,
             ],
         ]);
     }
@@ -144,11 +149,16 @@ class CompanyVerificationController extends Controller
             ->all();
     }
 
-    /** @param list<array{key: string, label: string}> $missingDocuments */
-    private function nextStep(Company $company, array $missingDocuments): string
+    /**
+     * Human text plus a stable key the app translates itself.
+     *
+     * @param  list<array{key: string, label: string}>  $missingDocuments
+     * @return array{0: string, 1: string}
+     */
+    private function nextStep(Company $company, array $missingDocuments): array
     {
         if ($missingDocuments !== []) {
-            return 'Upload the missing required documents: '.implode(', ', array_column($missingDocuments, 'label')).'.';
+            return [__('Upload the missing required documents: :list.', ['list' => implode(', ', array_column($missingDocuments, 'label'))]), 'upload_missing_documents'];
         }
 
         $openRequest = $company->verificationRequests->firstWhere(
@@ -156,14 +166,13 @@ class CompanyVerificationController extends Controller
         );
 
         if ($openRequest !== null) {
-            return 'Your verification request is under review.';
+            return [__('Your verification request is under review.'), 'verification_under_review'];
         }
 
         return match ($company->status->value) {
-            'verified' => 'No action needed — your company is verified.',
-            'rejected' => 'Your last verification request was rejected. Submit a new one once the issues are addressed.',
-            'suspended' => 'Your company is suspended. Contact support to resolve this.',
-            default => 'Submit a verification request once your documents are ready.',
+            'rejected' => [__('Your last verification request was rejected. Submit a new one once the issues are addressed.'), 'verification_rejected_resubmit'],
+            'suspended' => [__('Your company is suspended. Contact support to resolve this.'), 'company_suspended_contact_support'],
+            default => [__('Submit a verification request once your documents are ready.'), 'submit_verification_request'],
         };
     }
 }
