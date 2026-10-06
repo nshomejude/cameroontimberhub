@@ -39,6 +39,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, Notifiable, TwoFactorAuthenticatable;
+    use \App\Models\Concerns\HasUserBlocks;
 
     /** Branded SECURITY-layout reset email (web and API share the broker). */
     public function sendPasswordResetNotification($token): void
