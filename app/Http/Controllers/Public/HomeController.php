@@ -126,39 +126,40 @@ class HomeController extends Controller
     }
 
     /**
-     * Visible FAQ copy. Rendered on the page *and* emitted as FAQPage JSON-LD —
+     * Visible FAQ copy. Rendered on the page *and* emitted as FAQPage JSON-LD,
      * answer engines heavily discount structured answers with no on-page match.
+     * Strings live in lang/{locale}/faq.php; every claim there is sourced from
+     * the repo (see the header comment in lang/en/faq.php).
      *
-     * @return list<array{q: string, a: string}>
+     * @return list<array{q: string, a: string, link: array{label: string, url: string}|null}>
      */
     private function faqs(): array
     {
-        return [
-            [
-                'q' => 'How do I verify that a Cameroon timber supplier is legitimate?',
-                'a' => 'Every supplier on Cameroon Timber Hub carries a "Verified Supplier" badge only after we check their trade registry (RCCM) entry, tax identification, and SIGIF II operator ID and permit numbers against public records. Open any company profile to see the badge reference code, the issuing date and the verification expiry, and ask the supplier for matching export documentation before you pay a deposit.',
-            ],
-            [
-                'q' => 'What is FLEGT and does Cameroon timber need it?',
-                'a' => 'FLEGT (Forest Law Enforcement, Governance and Trade) was the EU framework built around Voluntary Partnership Agreements (VPAs) for proving timber was harvested legally. Cameroon\'s VPA with the EU is no longer in force — it terminated at the end of November 2025 and Cameroon Timber Hub does not issue FLEGT licences or represent it as a current licensing framework. Legality is instead evidenced through the national SIGIF II traceability system plus permit and transport documents, which CTH helps buyers and suppliers verify. Buyers importing into the EU must also satisfy the EU Deforestation Regulation, so ask your supplier for geolocation data on the harvest plot.',
-            ],
-            [
-                'q' => 'What are typical minimum order quantities for Cameroon hardwood?',
-                'a' => 'Sawn timber and logs are usually quoted per cubic metre with a minimum of 20 m³ — roughly one 20ft container. Veneer is quoted per square metre from about 500 m², and plywood or mouldings are quoted per piece from around 100 to 200 pieces. Each product page on the marketplace shows the supplier\'s own MOQ, and many suppliers will consolidate several species into one container.',
-            ],
-            [
-                'q' => 'How long does export from Cameroon take?',
-                'a' => 'Allow two to four weeks for production and kiln drying, one to two weeks for documentation and customs clearance, and then roughly 18 to 25 days of sailing time from Douala or Kribi to Northern Europe, 30 to 40 days to Asia and 25 to 35 days to North America. Air-dried and stock items ship faster than made-to-order kiln-dried parcels.',
-            ],
-            [
-                'q' => 'Which timber species does Cameroon export most?',
-                'a' => 'The highest-volume Cameroon export species are Ayous (Obeche), Sapele, Iroko, Tali, Azobé, Padouk, Doussie and Wenge. Ayous dominates by volume for joinery and core stock, while Iroko, Tali and Azobé are the durable choices for decking, marine and heavy construction work.',
-            ],
-            [
-                'q' => 'How does an RFQ work on Cameroon Timber Hub?',
-                'a' => 'Post one request for quotation describing the species, product type, dimensions, grade, volume and destination port. We route it to every verified supplier that matches, and you receive competing quotations to compare side by side — no per-supplier enquiries and no obligation to buy.',
-            ],
+        $item = fn (string $key, array $replace = [], ?string $url = null): array => [
+            'q' => __("faq.$key.q"),
+            'a' => __("faq.$key.a", $replace),
+            'link' => $url === null ? null : ['label' => __("faq.$key.link"), 'url' => $url],
         ];
+
+        $faqs = [
+            $item('platform'),
+            $item('buy', [], route('rfq.create')),
+            $item('species', ['count' => number_format(Species::published()->count())], route('species.index')),
+            $item('verification', [], route('about')),
+            $item('supplier', [], route('sme.programme')),
+            $item('cost', [], route('pricing')),
+            $item('contact', [
+                'phone' => (string) (config('contact.phones')[0] ?? ''),
+                'whatsapp' => (string) config('contact.whatsapp'),
+                'email' => (string) (config('contact.emails')[0] ?? ''),
+            ], route('contact')),
+        ];
+
+        if (filled(config('mobile.apk_url'))) {
+            $faqs[] = $item('app', [], route('mobile.app'));
+        }
+
+        return $faqs;
     }
 
     /**

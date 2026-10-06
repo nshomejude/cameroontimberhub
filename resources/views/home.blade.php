@@ -670,6 +670,9 @@
                             <x-heroicon-o-chevron-down class="mt-0.5 h-5 w-5 shrink-0 text-forest-700 transition group-open:rotate-180" />
                         </summary>
                         <p class="mt-3 text-[1.0625rem] leading-relaxed text-ink-soft">{{ $faq['a'] }}</p>
+                        @if ($faq['link'])
+                            <a href="{{ $faq['link']['url'] }}" class="mt-3 inline-block text-[1.0625rem] font-semibold text-forest-700 hover:underline">{{ $faq['link']['label'] }}</a>
+                        @endif
                     </details>
                 @endforeach
             </div>

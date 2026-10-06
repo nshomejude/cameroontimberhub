@@ -83,63 +83,21 @@ class PricingController extends Controller
      */
     private function segments(): array
     {
-        return [
-            'buy' => [
-                'id' => 'buy',
-                'label' => 'Buy timber',
-                'eyebrow' => 'Domestic buyers',
-                'intro' => 'For individuals, contractors, and procurement teams sourcing timber inside Cameroon. Prices in XAF.',
-                'plans' => [], // rendered live from $buyerPlans in the view
-            ],
-            'sell' => [
-                'id' => 'sell',
-                'label' => 'Sell timber locally',
-                'eyebrow' => 'Domestic suppliers',
-                'intro' => 'For sawmills, processors, and timber merchants listing and quoting inside Cameroon. Prices in XAF.',
-                'plans' => [], // rendered live from $supplierPlans in the view
-            ],
-            'deal' => [
-                'id' => 'deal',
-                'label' => 'Deal timber',
-                'eyebrow' => 'Dealers & yard operators',
-                'intro' => 'For resellers and operators managing stocked timber yards. Prices in XAF.',
-                'plans' => [], // rendered live from $dealerPlans in the view
-            ],
-            'export' => [
-                'id' => 'export',
-                'label' => 'Export timber',
-                'eyebrow' => 'Exporters & industrial suppliers',
-                'intro' => 'For licensed export-oriented processors and suppliers reaching international buyers. Prices in USD.',
-                'plans' => [], // rendered live from $exporterPlans in the view
-            ],
-            'buy-international' => [
-                'id' => 'buy-international',
-                'label' => 'Buy internationally',
-                'eyebrow' => 'International buyers',
-                'intro' => 'For importers, distributors, manufacturers, and wholesalers sourcing from Cameroon. Prices in USD.',
-                'plans' => [], // rendered live from $buyInternationalPlans in the view
-            ],
-            'verify-comply' => [
-                'id' => 'verify-comply',
-                'label' => 'Verify & comply',
-                'eyebrow' => 'Verification, compliance & traceability',
-                'intro' => 'Evidence-based verification and workspace tools for compliance and provenance. Verification fees purchase a review process — approval is not guaranteed and depends on the evidence provided.',
-                'plans' => [], // rendered live from $verifyComplyPlans in the view
-            ],
-            'analyze' => [
-                'id' => 'analyze',
-                'label' => 'Analyze the market',
-                'eyebrow' => 'Market intelligence & data',
-                'intro' => 'Price intelligence, species and trade trend data for professionals and institutions. Prices in USD.',
-                'plans' => [], // rendered live from $analyzePlans in the view
-            ],
-            'learn' => [
-                'id' => 'learn',
-                'label' => 'Learn',
-                'eyebrow' => 'Education',
-                'intro' => 'Core knowledge stays free — species education, legal resources, and guides are open to everyone. Paid courses go deeper.',
-                'plans' => [], // rendered live from $learnPlans in the view
-            ],
-        ];
+        // Labels, eyebrows and intros are translated in lang/{locale}/site.php
+        // (site.pricing_segments.*); the plans themselves render live in the view.
+        $ids = ['buy', 'sell', 'deal', 'export', 'buy-international', 'verify-comply', 'analyze', 'learn'];
+
+        $segments = [];
+        foreach ($ids as $id) {
+            $segments[$id] = [
+                'id' => $id,
+                'label' => __("site.pricing_segments.$id.label"),
+                'eyebrow' => __("site.pricing_segments.$id.eyebrow"),
+                'intro' => __("site.pricing_segments.$id.intro"),
+                'plans' => [], // rendered live from the per-segment plan collections in the view
+            ];
+        }
+
+        return $segments;
     }
 }
