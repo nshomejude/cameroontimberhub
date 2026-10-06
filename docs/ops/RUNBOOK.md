@@ -145,3 +145,38 @@ Items that cannot ship without an owner/legal decision (see `docs/GAP_PLAN.md` a
 | PEFC API access | someone must apply at pefc.org |
 | Live GPS tracking (Traccar infra + devices) | owner + logistics partner |
 | Price-index data product publication | CEMAC competition-law review + published methodology |
+
+---
+
+## 8. Uptime alerting and PHP version guard
+
+### Uptime check (`ops/uptime-check.sh`)
+
+Polls `/up` and `/health/deep` (10s timeout each). After 2 consecutive failures it sends ONE alert (email and/or webhook); when the site recovers it sends ONE `RECOVERED` message. State is kept in `/var/tmp/cth-uptime.state`.
+
+1. Create the env file (root-owned, mode 600 or 400, the script refuses anything else):
+
+   ```bash
+   sudo mkdir -p /etc/cth
+   sudo tee /etc/cth/uptime.env >/dev/null <<'EOF'
+   UPTIME_ALERT_EMAIL=ops@example.com
+   UPTIME_ALERT_WEBHOOK=https://hooks.example.com/xxxx   # optional
+   EOF
+   sudo chmod 600 /etc/cth/uptime.env
+   ```
+
+2. Cron (every minute), e.g. `/etc/cron.d/cth-uptime`:
+
+   ```
+   * * * * * root /var/www/cameroontimberhub/ops/uptime-check.sh >>/var/log/cth-uptime.log 2>&1
+   ```
+
+   Needs `curl` plus `mail` or `sendmail` on the server. If `/etc/cth/uptime.env` is missing the script prints a notice and exits 0 (inert).
+
+3. Tests: `bash ops/tests/uptime-check.test.sh`.
+
+**Limitation:** a script on the same server cannot report that the server itself is down (or that cron/mail is dead). Still set up an external monitor (UptimeRobot, BetterStack, etc.) on `https://www.cameroontimberhub.com/up` with email/SMS alerting. Treat this script as a secondary signal.
+
+### PHP version guard
+
+Production runs PHP 8.3; `composer.json` pins `config.platform.php` to `8.3.0` so Composer never locks packages needing newer PHP. Guards: `tests/Unit/PlatformPinTest.php` (fails locally if `composer.lock` needs more than the pin) and CI runs the suite on PHP 8.3 and 8.4 plus `composer check-platform-reqs --no-dev` on 8.3. Mark the 8.3 job as required in branch protection. Raise the pin only after production PHP is upgraded.
