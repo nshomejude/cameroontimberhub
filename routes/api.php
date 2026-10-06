@@ -253,6 +253,10 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
     /* --------------------------------------------- any authenticated user */
 
     Route::middleware(['auth:sanctum'])->group(function (): void {
+        // >>> safety: content reports (own file)
+        require __DIR__.'/api_safety_reports.php';
+        // <<< safety: content reports
+
         // Support tickets ("live chat with support") â€” any authenticated user,
         // own tickets only (others' 404). Staff inbox is gated in-controller
         // by the `support.manage` permission (403 otherwise).

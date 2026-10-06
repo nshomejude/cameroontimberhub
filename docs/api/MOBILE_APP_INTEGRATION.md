@@ -1228,6 +1228,29 @@ All three only from `pending`; they return `{message, data:<document>}`.
   gated by `DEMO_LOGINS_ENABLED` (Pennant `DemoLoginsEnabled`): when off,
   personas returns `200 {data: []}` and login `403`.
 
+### Reporting content
+
+Any authenticated user can report a message, listing, company, user or
+conversation to staff. Required for apps with user-generated content.
+
+- `GET /reports/reasons` -> `200 {data: [{key, label}]}`. Render this as the
+  picker; `label` follows `Accept-Language` (en/fr). Keys: `spam`,
+  `harassment`, `fraud`, `illegal`, `inappropriate`, `other`.
+- `POST /reports` body `{type, id, reason, note?}` where `type` is one of
+  `message|product|company|user|conversation` and `note` is optional text, max
+  1000 chars (HTML tags are stripped).
+  - `201 {data: {id, status: "open"}}` new report.
+  - `200` same shape: you already have an OPEN report on that target (no
+    duplicate is created; after staff dismiss it you may report again).
+  - `404 report_target_not_found`: it does not exist or you cannot see it
+    (messages/conversations: you must be a participant; listings and
+    companies: publicly visible; users: you share a conversation or they
+    belong to a public company).
+  - `422 cannot_report_self`: your own message, listing, company or account.
+  - `422 validation_failed` (bad `type`/`reason`/`note`, with `details`).
+  - `429`: limit of 10 reports per hour and 30 per day per account.
+  - The outcome of a report is never sent back to the reporter.
+
 ---
 
 ## 3a. Endpoint map by group (from `routes/api.php`, 2026-10-06)

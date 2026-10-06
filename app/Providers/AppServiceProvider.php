@@ -224,6 +224,13 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour(300)->by('msg-send-hour:'.($request->user()?->getAuthIdentifier() ?? $request->ip())),
         ]);
 
+        // Reporting content: per-account, so a bad actor cannot bury the staff
+        // queue. Both windows apply (10/hour and 30/day).
+        RateLimiter::for('report-hour', fn (Request $request) => Limit::perHour(10)
+            ->by('report-hour:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+        RateLimiter::for('report-day', fn (Request $request) => Limit::perDay(30)
+            ->by('report-day:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
         // Opening threads is rarer than posting in one, and each new thread
         // notifies a supplier, so it gets a much smaller budget.
         RateLimiter::for('message-start', fn (Request $request) => Limit::perHour(30)
