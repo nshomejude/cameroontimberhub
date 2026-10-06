@@ -50,8 +50,6 @@ return [
     'home' => [
         'hero_eyebrow' => 'Il marketplace B2B del legname camerunense',
         'hero_title' => 'Connettiti. Approvvigionati. Vendi legname in tutto il mondo.',
-        'hero_subtitle' => 'Cameroon Timber Hub è il marketplace B2B affidabile che collega fornitori di legname verificati ad acquirenti internazionali. Scopri i prodotti, richiedi preventivi, negozia gli ordini e commercia con fiducia.',
-        'hero_subtitle_mobile' => 'Il marketplace B2B affidabile che collega i fornitori di legname camerunensi verificati agli acquirenti internazionali.',
         'cta_find' => 'Trova esportatori',
         'cta_quote' => 'Richiedi un preventivo',
         'pillars_title' => 'Costruito sulla fiducia',
@@ -110,11 +108,7 @@ return [
         'view_company' => "Vedi l'azienda",
 
         'join_as_supplier_heading' => 'Iscriviti come fornitore',
-        'join_as_supplier_body' => 'Fai crescere la tua attività e raggiungi acquirenti internazionali sulla nostra piattaforma affidabile.',
         'join_now' => 'Iscriviti ora',
-        'perk_verified_trusted' => 'Verificato e affidabile',
-        'perk_global_exposure' => 'Visibilità internazionale',
-        'perk_more_business' => 'Più opportunità di business',
 
         'how_it_works_heading' => 'Come funziona il commercio B2B',
         'step_1_title' => '1. Scopri',
@@ -126,42 +120,17 @@ return [
         'step_4_title' => '4. Negozia',
         'step_4_body' => 'Discuti e negozia le condizioni con i fornitori',
         'step_5_title' => '5. Ordina',
-        'step_5_body' => "Conferma l'ordine ed effettua il pagamento",
         'step_6_title' => '6. Esporta',
-        'step_6_body' => 'Gestiamo la documentazione e la consegna',
 
         'why_choose_heading' => 'Perché gli acquirenti scelgono Cameroon Timber Hub',
-        'reason_verified_title' => 'Verificato e affidabile',
-        'reason_verified_body' => 'Tutti i fornitori sono verificati per la loro legittimità',
-        'reason_quality_title' => 'Garanzia di qualità',
-        'reason_quality_body' => 'Controllo qualità e classificazione rigorosi',
-        'reason_secure_title' => 'Transazioni sicure',
-        'reason_secure_body' => 'Pagamenti sicuri e protezione dei dati',
-        'reason_export_title' => "Supporto all'esportazione",
-        'reason_export_body' => 'Assistenza con documentazione e logistica',
-        'reason_global_title' => 'Rete globale',
-        'reason_global_body' => 'Connettiti con fornitori in tutto il mondo',
-        'reason_pricing_title' => 'Prezzi competitivi',
-        'reason_pricing_body' => 'Il miglior rapporto qualità-prezzo per la tua attività',
 
-        'trust_verified_suppliers' => 'Fornitori verificati',
         'trust_bulk_wholesale' => "Commercio all'ingrosso",
         'trust_rfq_quotations' => 'Richieste e preventivi',
-        'trust_secure_transactions' => 'Transazioni sicure',
-        'trust_export_documentation' => "Documentazione d'esportazione",
-        'trust_global_network' => 'Rete globale',
-        'trust_mobile_verified' => "Fornitori\nverificati",
-        'trust_mobile_quality' => "Garanzia\ndi qualità",
-        'trust_mobile_secure' => "Transazioni\nsicure",
-        'trust_mobile_global' => "Rete\nglobale",
-        'trust_mobile_export' => "Supporto\nesportazione",
 
         'faq_heading' => 'Approvvigionamento di legname camerunense — Domande frequenti',
         'faq_subtitle' => 'Legalità, quantità minime d\'ordine, tempi di consegna e funzionamento dei preventivi sul marketplace.',
 
         'closing_heading' => "Approvvigiona legname camerunense\ncon fiducia",
-        'closing_body_mobile' => 'Unisciti a una rete in crescita di fornitori e acquirenti verificati che si affidano a Cameroon Timber Hub.',
-        'closing_body_desktop' => 'Unisciti a una rete in crescita di fornitori e acquirenti verificati che si affidano a Cameroon Timber Hub per le loro esigenze di legname.',
         'join_as_a_supplier' => 'Iscriviti come fornitore',
     ],
 
@@ -212,15 +181,10 @@ return [
     'register' => [
         'title' => 'Crea un account',
         'meta_description' => 'Unisciti a Cameroon Timber Hub come acquirente o fornitore di legname.',
-        'promo_heading' => "Unisciti al marketplace del legname più affidabile d'Africa",
         'promo_body' => 'Crea il tuo account e connettiti con fornitori e acquirenti di legname verificati in tutto il mondo.',
         'privacy_note' => 'I tuoi dati sono protetti durante la trasmissione e le tue richieste restano private.',
-        'benefit_1_title' => 'Rete verificata e affidabile',
         'benefit_1_text' => "I documenti dei fornitori vengono esaminati prima della registrazione di un'azienda.",
-        'benefit_2_title' => 'Accesso al mercato internazionale',
         'benefit_2_text' => 'Raggiungi acquirenti internazionali e fai crescere la tua attività nel legname.',
-        'benefit_3_title' => 'Transazioni sicure',
-        'benefit_3_text' => 'Commercia tramite una piattaforma sicura e trasparente.',
         'benefit_4_title' => 'Fai crescere la tua attività',
         'benefit_4_text' => 'Strumenti e analisi per aiutarti a crescere e avere successo.',
         'create_your_account' => 'Crea il tuo account',
@@ -287,7 +251,6 @@ return [
         'feature_api' => 'Accesso API',
         'list_your_company' => 'Registra la tua azienda',
         'get_in_touch' => 'Contattaci',
-        'disclaimer' => "I prezzi indicati sono i prezzi di lancio proposti da Cameroon Timber Hub e non costituiscono dichiarazioni relative a oneri di legge, imposte governative, spese di certificazione, commissioni dei fornitori di servizi di pagamento, tariffe di spedizione o tariffe di fornitori terzi, salvo espressa indicazione contraria. Le commissioni di verifica finanziano un processo di revisione — l'approvazione dipende dalle prove fornite, non solo dal pagamento. I documenti sono esaminati da Cameroon Timber Hub sulla base delle informazioni fornite dalle aziende; gli acquirenti devono effettuare la propria due diligence prima di qualsiasi transazione.",
     ],
 
     'billing' => [
@@ -420,11 +383,8 @@ return [
     ],
 
     'utility' => [
-        'verified_suppliers' => 'Fornitori verificati',
         'secure_transactions' => 'Transazioni B2B sicure',
         'quality_assurance' => 'Garanzia di qualità',
-        'export_documentation' => "Documentazione d'esportazione",
-        'global_buyer_network' => 'Rete globale di acquirenti',
     ],
 
     'common' => [

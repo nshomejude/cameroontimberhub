@@ -50,8 +50,6 @@ return [
     'home' => [
         'hero_eyebrow' => 'El mercado B2B de la madera camerunesa',
         'hero_title' => 'Conecte. Abastézcase. Venda madera en todo el mundo.',
-        'hero_subtitle' => 'Cameroon Timber Hub es el mercado B2B de confianza que conecta a proveedores de madera verificados con compradores internacionales. Descubra productos, solicite cotizaciones, negocie sus pedidos y comercie con confianza.',
-        'hero_subtitle_mobile' => 'El mercado B2B de confianza que conecta a proveedores de madera camerunesa verificados con compradores internacionales.',
         'cta_find' => 'Buscar exportadores',
         'cta_quote' => 'Solicitar cotización',
         'pillars_title' => 'Fundado en la confianza',
@@ -110,11 +108,7 @@ return [
         'view_company' => 'Ver la empresa',
 
         'join_as_supplier_heading' => 'Unirse como proveedor',
-        'join_as_supplier_body' => 'Haga crecer su negocio y llegue a compradores internacionales en nuestra plataforma de confianza.',
         'join_now' => 'Unirse',
-        'perk_verified_trusted' => 'Verificado y confiable',
-        'perk_global_exposure' => 'Visibilidad internacional',
-        'perk_more_business' => 'Más oportunidades de negocio',
 
         'how_it_works_heading' => 'Cómo funciona el comercio B2B',
         'step_1_title' => '1. Descubrir',
@@ -126,42 +120,17 @@ return [
         'step_4_title' => '4. Negociar',
         'step_4_body' => 'Converse y negocie las condiciones con los proveedores',
         'step_5_title' => '5. Ordenar',
-        'step_5_body' => 'Confirme el pedido y realice el pago',
         'step_6_title' => '6. Exportar',
-        'step_6_body' => 'Nos encargamos de la documentación y la entrega',
 
         'why_choose_heading' => 'Por qué los compradores eligen Cameroon Timber Hub',
-        'reason_verified_title' => 'Verificado y confiable',
-        'reason_verified_body' => 'Todos los proveedores son verificados en cuanto a su legitimidad',
-        'reason_quality_title' => 'Garantía de calidad',
-        'reason_quality_body' => 'Control de calidad y clasificación rigurosos',
-        'reason_secure_title' => 'Transacciones seguras',
-        'reason_secure_body' => 'Pagos seguros y protección de datos',
-        'reason_export_title' => 'Soporte a la exportación',
-        'reason_export_body' => 'Asistencia con documentación y logística',
-        'reason_global_title' => 'Red mundial',
-        'reason_global_body' => 'Conéctese con proveedores de todo el mundo',
-        'reason_pricing_title' => 'Precios competitivos',
-        'reason_pricing_body' => 'La mejor relación calidad-precio para su negocio',
 
-        'trust_verified_suppliers' => 'Proveedores verificados',
         'trust_bulk_wholesale' => 'Comercio al por mayor',
         'trust_rfq_quotations' => 'Solicitudes y cotizaciones',
-        'trust_secure_transactions' => 'Transacciones seguras',
-        'trust_export_documentation' => 'Documentación de exportación',
-        'trust_global_network' => 'Red mundial',
-        'trust_mobile_verified' => "Proveedores\nverificados",
-        'trust_mobile_quality' => "Garantía\nde calidad",
-        'trust_mobile_secure' => "Transacciones\nseguras",
-        'trust_mobile_global' => "Red\nmundial",
-        'trust_mobile_export' => "Soporte\nde exportación",
 
         'faq_heading' => 'Abastecerse de madera camerunesa — Preguntas frecuentes',
         'faq_subtitle' => 'Legalidad, cantidades mínimas de pedido, plazos y funcionamiento de las cotizaciones en el mercado.',
 
         'closing_heading' => "Abastézcase de madera camerunesa\ncon confianza",
-        'closing_body_mobile' => 'Únase a una red creciente de proveedores y compradores verificados que confían en Cameroon Timber Hub.',
-        'closing_body_desktop' => 'Únase a una red creciente de proveedores y compradores verificados que confían en Cameroon Timber Hub para sus necesidades de madera.',
         'join_as_a_supplier' => 'Unirse como proveedor',
     ],
 
@@ -212,15 +181,10 @@ return [
     'register' => [
         'title' => 'Crear una cuenta',
         'meta_description' => 'Únase a Cameroon Timber Hub como comprador o proveedor de madera.',
-        'promo_heading' => 'Únase al mercado de madera más confiable de África',
         'promo_body' => 'Cree su cuenta y conéctese con proveedores y compradores de madera verificados en todo el mundo.',
         'privacy_note' => 'Sus datos están protegidos en tránsito y sus solicitudes permanecen privadas.',
-        'benefit_1_title' => 'Red verificada y confiable',
         'benefit_1_text' => 'Los documentos de los proveedores se revisan antes de registrar una empresa.',
-        'benefit_2_title' => 'Acceso al mercado internacional',
         'benefit_2_text' => 'Llegue a compradores internacionales y haga crecer su negocio maderero.',
-        'benefit_3_title' => 'Transacciones seguras',
-        'benefit_3_text' => 'Comercie a través de una plataforma segura y transparente.',
         'benefit_4_title' => 'Haga crecer su negocio',
         'benefit_4_text' => 'Herramientas y análisis para ayudarlo a crecer y tener éxito.',
         'create_your_account' => 'Cree su cuenta',
@@ -287,7 +251,6 @@ return [
         'feature_api' => 'Acceso a la API',
         'list_your_company' => 'Registrar su empresa',
         'get_in_touch' => 'Contáctenos',
-        'disclaimer' => 'Los precios mostrados son los precios de lanzamiento propuestos por Cameroon Timber Hub y no constituyen declaraciones de tasas estatutarias, impuestos gubernamentales, tarifas de certificación, comisiones de proveedores de pago, tarifas de flete o tarifas de terceros, salvo indicación expresa. Las tarifas de verificación financian un proceso de revisión — la aprobación depende de las pruebas presentadas, no únicamente del pago. Los documentos son revisados por Cameroon Timber Hub sobre la base de la información proporcionada por las empresas; los compradores deben realizar su propia verificación antes de cualquier transacción.',
     ],
 
     'billing' => [
@@ -422,11 +385,8 @@ return [
     ],
 
     'utility' => [
-        'verified_suppliers' => 'Proveedores verificados',
         'secure_transactions' => 'Transacciones B2B seguras',
         'quality_assurance' => 'Garantía de calidad',
-        'export_documentation' => 'Documentación de exportación',
-        'global_buyer_network' => 'Red mundial de compradores',
     ],
 
     'common' => [
