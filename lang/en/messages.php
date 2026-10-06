@@ -216,6 +216,7 @@ return [
         'newsletter_subscribe' => 'Subscribe',
         'install_app' => 'Install Timber Hub for an app-like experience.',
         'install' => 'Install',
+        'install_ios_hint' => 'Tap Share, then Add to Home Screen.',
     ],
 
     'register' => [
