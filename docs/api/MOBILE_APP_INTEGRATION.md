@@ -370,6 +370,7 @@ Auth column: 🌐 public · 🔑 buyer token.
 | GET | `/species/{slug}` | 🌐 | One species, full detail. |
 | GET | `/suppliers` | 🌐 | Verified supplier directory. Query: `q`, `types[]`, `species_in[]`, `region`, `sort`. Paginated. |
 | GET | `/suppliers/{slug}` | 🌐 | One supplier profile (`SupplierDetailResource`). |
+| GET | `/companies/{slug}/certifications` | 🌐 | Public certifications of a publicly visible supplier (404 otherwise). `{data: [{id, type: fsc\|pefc\|cites\|flegt\|legality\|iso\|other, type_label, issuer, certificate_number, valid_from, valid_until, status: valid\|expiring\|expired, verify_url, file_url}]}`. Only **approved** company documents of certification-like types (admin-only excluded); expired ones are included, flagged `expired`; `expiring` = within 30 days. `issuer`/`certificate_number` are null unless stored in the document's structured fields. `revoked`/`suspended` are reserved: the platform has no such state yet. A combined FSC/PEFC type is returned as `other` / "FSC / PEFC" (never guessed). `verify_url` is the public company page; `file_url` is always `null` (files are private). |
 | GET | `/search` | 🌐 | Cross-entity search. Query: `q` (required). Returns grouped product / species / supplier hits. |
 | GET | `/search/suggest` | 🌐 | Instant (type-ahead) search — see below. Query: `q`, `types`, `limit`. |
 
