@@ -828,4 +828,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
                     ->whereNumber('product')->name('products.image');
             });
         });
+
+    // Carbon project API (company + public) lives in its own file.
+    require __DIR__.'/api_carbon.php';
 });

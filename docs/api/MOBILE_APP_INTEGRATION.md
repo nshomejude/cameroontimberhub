@@ -1385,3 +1385,29 @@ async function api(path: string, init: RequestInit = {}, token?: string) {
 ### Carrier picker — `GET /api/v1/supplier/carriers?q=`
 
 Lists logistics companies a supplier can choose as a shipment carrier (verified first, then pending; suspended/rejected/archived excluded; the caller's own company excluded). `q` matches legal name, trade name or city. Response: `{data:[{id, name, city, region, verified}], meta:{current_page,last_page,total}}`, 20 per page. Pass the chosen `id` as `carrier_company_id` with `mode: assign|request` to `POST supplier/orders/{reference}/shipments` or `PATCH supplier/shipments/{id}`.
+
+
+### Carbon projects
+
+API counterpart of the exporter panel's Carbon Projects resource and the public carbon pages. Routes live in `routes/api_carbon.php`.
+
+**Company side** (`auth:sanctum` + supplier membership; caller's first company must be a `carbon_developer` organisation, or the user holds the `carbon_developer` role; otherwise `403 forbidden`). Another company's project is `404`.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `company/carbon-projects` | own projects, 15/page, newest first |
+| POST | `company/carbon-projects` | creates in registry `draft`; `403 carbon_disabled` when `timber.signup.carbon_enabled` is off |
+| GET / PATCH / DELETE | `company/carbon-projects/{id}` | numeric id, company scoped. PATCH is partial |
+| POST | `company/carbon-projects/{id}/submit` | registry transition to `submitted`; `422 invalid_registry_transition` otherwise |
+
+Like the web resource, only **creation** is gated by the carbon flag; existing projects stay listable, editable, deletable and submittable when it is off. The Filament resource applies no registry-status lock to edit/delete, so neither does the API.
+
+Fields: `name` (required, max 200), `project_type` (required: `reforestation|afforestation|avoided_deforestation|agroforestry`), `status` (required, listing visibility: `draft|active|archived`), `region` (max 150), `area_hectares` (>= 0), `estimated_credits_per_year` (>= 0), `description`, `boundary` (GeoJSON Polygon as object or JSON string, validated by `GeoJsonPolygon`). Response: `{id, public_id, name, project_type, status, region, area_hectares, estimated_credits_per_year, description, boundary, registry_status:{value,label}, can_submit, verification_url, created_at, updated_at}`. The verification token and `company_id` are never returned.
+
+Registry transition table (`CarbonRegistryStatus`): draft -> submitted; submitted -> under_review, rejected; under_review -> registered, rejected, submitted; registered -> active, suspended; active -> suspended; suspended -> active; rejected -> submitted. The app can only trigger `submit` (draft, rejected and under_review may submit); every other move is staff-side.
+
+**Public** (no auth; not gated by the carbon flag, same as the web pages, which stay reachable when the flag is off):
+
+- `GET carbon-projects` : `active` listings of publicly visible carbon-developer companies, 12/page, optional `project_type[]` filter. Items carry `public_id`, no numeric id.
+- `GET carbon-projects/{publicId}` : same visibility rules, looked up by `public_id` (e.g. `CTH-CARB-00012`); numeric ids 404. `developer: {slug, name, region}`.
+- `GET carbon/verify/{publicId}` : only `registered`/`active` projects resolve (others 404). Returns `{public_id, name, project_type, region, area_hectares, registry_status, boundary, developer:{name, verified, slug|null}, verification_url}`. Throttled by `carbon-verify` (10/min per IP).
