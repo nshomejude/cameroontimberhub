@@ -98,6 +98,12 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     }
 
     /** Registered Expo push tokens for this user's mobile devices. */
+    /** Absolute URL of the profile photo on the public disk, or null. */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->avatar_path) : null;
+    }
+
     public function deviceTokens(): HasMany
     {
         return $this->hasMany(DeviceToken::class);

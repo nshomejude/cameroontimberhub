@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use App\Http\Controllers\Api\V1\Agent\AgentProductController;
 use App\Http\Controllers\Api\V1\Agent\AgentReferenceController;
@@ -65,7 +65,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Buyer JSON API — v1
+| Buyer JSON API â€” v1
 |--------------------------------------------------------------------------
 |
 | The transport layer for the React Native buyer app. Every write goes
@@ -81,16 +81,16 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Per-API-key rate limiting (API-First plan Task 0.4), additive on top of
-// the existing per-endpoint `throttle:api-*` limiters above/below — this
+// the existing per-endpoint `throttle:api-*` limiters above/below â€” this
 // one is keyed by the Sanctum token id (or IP when unauthenticated), not
 // by endpoint, so it bounds a single key's total v1 traffic. See
 // App\Providers\AppServiceProvider::registerRateLimiters().
 //
 // RecordApiKeyUsage (API-as-a-product usage metering) rides alongside it,
-// additively — it never blocks or fails the request (see its own
+// additively â€” it never blocks or fails the request (see its own
 // doc block), it just increments today's usage row for the token.
 // --------------------------------------------------------------------------
-// Deprecation signalling (GAPS.md gap 5 — mechanism now available)
+// Deprecation signalling (GAPS.md gap 5 â€” mechanism now available)
 // --------------------------------------------------------------------------
 // `/api/v1` is additive-only; NOTHING is deprecated today. When the first v1
 // endpoint (or all of v1) must be sunset, declare the `deprecated` middleware
@@ -100,20 +100,20 @@ use Illuminate\Support\Facades\Route;
 //   deprecated:<deprecation-date>,<sunset-date>,<successor-url>,<note>
 // all optional, parsed defensively. See docs/api/CONVENTIONS.md.
 //
-// EXAMPLE — a single endpoint superseded by a v2 equivalent (commented out):
+// EXAMPLE â€” a single endpoint superseded by a v2 equivalent (commented out):
 //
 //   Route::get('products/{slug}', [ProductController::class, 'show'])
 //       ->middleware('deprecated:2027-01-01,2027-07-01,https://www.cameroontimberhub.com/api/v2/products/{slug},Use /api/v2/products/{slug}')
 //       ->name('products.show');
 //
-// EXAMPLE — the whole v1 group after v2 ships (commented out):
+// EXAMPLE â€” the whole v1 group after v2 ships (commented out):
 //
 //   Route::prefix('v1')->name('api.v1.')
 //       ->middleware(['throttle:api-key', \App\Http\Middleware\RecordApiKeyUsage::class,
 //           'deprecated:2027-01-01,2027-07-01,https://www.cameroontimberhub.com/api/v2'])
 //       ->group(function (): void { /* ... */ });
 
-// AssignRequestId (GAPS.md §6) is prepended so the correlation id is set
+// AssignRequestId (GAPS.md Â§6) is prepended so the correlation id is set
 // before throttle:api-key runs and is available to the standardized error
 // envelope for every v1 response (including a 429 from the limiter below).
 // It is also on the `web` group (see bootstrap/app.php) for admin-action
@@ -130,7 +130,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
             ->middleware('throttle:api-login')->name('login');
 
         // One-click demo logins (mobile mirror of the web `/demo-login`
-        // flow) — see DemoLoginController's docblock. Public on purpose
+        // flow) â€” see DemoLoginController's docblock. Public on purpose
         // (that's the point), gated by the same DemoLoginsEnabled Pennant
         // flag and a dedicated throttle, same as the web route.
         Route::get('demo-personas', [DemoLoginController::class, 'personas'])
@@ -139,13 +139,13 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
         Route::post('demo-login/{persona}', [DemoLoginController::class, 'login'])
             ->middleware('throttle:demo-login')->name('demo-login');
 
-        // Blueprint §39 mobile 2FA: second half of a login AuthController
-        // paused for a confirmed 2FA account. Public (no bearer token yet —
+        // Blueprint Â§39 mobile 2FA: second half of a login AuthController
+        // paused for a confirmed 2FA account. Public (no bearer token yet â€”
         // that's the point), but rate-limited hard against brute force.
         Route::post('two-factor/challenge', [TwoFactorController::class, 'challenge'])
             ->middleware('throttle:api-2fa-challenge')->name('two-factor.challenge');
 
-        // Forgot/reset password — JSON counterpart of the web session+redirect
+        // Forgot/reset password â€” JSON counterpart of the web session+redirect
         // flow (PasswordResetLinkController / NewPasswordController), public
         // by necessity (the caller has no token yet). `api-forgot-password`
         // mirrors `api-register`'s per-IP shape so this can't become an
@@ -160,10 +160,14 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
             Route::post('logout', [AuthController::class, 'logout'])->name('logout');
             Route::get('me', [AuthController::class, 'me'])->name('me');
             Route::patch('me', [AuthController::class, 'updateMe'])->name('me.update');
-            // Personal-data export (own data only) — see ExportAccountData.
+            // Personal-data export (own data only) â€” see ExportAccountData.
             Route::get('me/export', \App\Http\Controllers\Api\V1\AccountExportController::class)
                 ->middleware('throttle:5,1')->name('me.export');
-            // In-app account deletion (App Store / Play requirement) — see
+            Route::post('me/avatar', [AuthController::class, 'updateAvatar'])
+                ->middleware('throttle:api-upload')->name('me.avatar.update');
+            Route::delete('me/avatar', [AuthController::class, 'destroyAvatar'])
+                ->middleware('throttle:api-upload')->name('me.avatar.destroy');
+            // In-app account deletion (App Store / Play requirement) â€” see
             // AccountDeletionController / Actions\Account\DeleteAccount.
             Route::delete('me', [\App\Http\Controllers\Api\V1\AccountDeletionController::class, 'destroy'])
                 ->middleware('throttle:5,1')->name('me.destroy');
@@ -199,10 +203,10 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
         ->name('search.suggest');
     Route::get('search', SearchController::class)->name('search');
 
-    // Nearest sellers for buyers (public) — see NearbyController.
+    // Nearest sellers for buyers (public) â€” see NearbyController.
     Route::get('nearby', NearbyController::class)->name('nearby');
 
-    // Local market (Buy Cameroon Wood) — public read-only wrapper around
+    // Local market (Buy Cameroon Wood) â€” public read-only wrapper around
     // DomesticMarketplaceService. A listing IS a Product row; there is no
     // separate local-listing or local-order model, see LocalMarketController.
     Route::prefix('local')->name('local.')->group(function (): void {
@@ -211,7 +215,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
         Route::get('yards/{slug}', [LocalMarketController::class, 'yard'])->name('yards.show');
     });
 
-    // Transformation Network — public read-only directory + capability
+    // Transformation Network â€” public read-only directory + capability
     // match, wrapping Public\TransformationNetworkController's queries.
     // There is no request/accept/decline/quote/job pipeline here.
     Route::prefix('transformation')->name('transformation.')->group(function (): void {
@@ -221,10 +225,10 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
     });
 
     // Mobile home-screen feed (Announcements). Public, no auth, always
-    // `{"data": [...]}` — see AnnouncementController.
+    // `{"data": [...]}` â€” see AnnouncementController.
     Route::get('announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
 
-    // Traceability / certificates (this task) — public, no auth, read-only
+    // Traceability / certificates (this task) â€” public, no auth, read-only
     // JSON counterpart of the web Timber Passport and certificate-verify
     // pages. See TraceabilityController/CertificateController docblocks.
     Route::get('lots/{lot_number}/passport', [TraceabilityController::class, 'passport'])->name('lots.passport');
@@ -241,7 +245,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
     /* --------------------------------------------- any authenticated user */
 
     Route::middleware(['auth:sanctum'])->group(function (): void {
-        // Support tickets ("live chat with support") — any authenticated user,
+        // Support tickets ("live chat with support") â€” any authenticated user,
         // own tickets only (others' 404). Staff inbox is gated in-controller
         // by the `support.manage` permission (403 otherwise).
         Route::prefix('support/tickets')->name('support.tickets.')->group(function (): void {
@@ -261,28 +265,28 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
         });
 
         // Home-screen feed, open to all three populations (RBAC foundation
-        // — buyer/supplier/staff). DashboardController resolves the caller's
+        // â€” buyer/supplier/staff). DashboardController resolves the caller's
         // role the same way UserResource::resolveRole() does and switches
         // shape: a buyer gets the full BuyerDashboard-backed payload; a
         // supplier or staff member gets an honest empty-but-valid payload
-        // (200, not 403) until their own dashboards are built — see the
+        // (200, not 403) until their own dashboards are built â€” see the
         // controller's docblock.
         Route::get('dashboard', DashboardController::class)->name('dashboard');
 
         // Plain buyer<->supplier messaging (read/post-a-plain-message + inbox +
-        // mark-read only — see ConversationController's docblock for what is
+        // mark-read only â€” see ConversationController's docblock for what is
         // deliberately NOT exposed here yet). Open to ANY authenticated
         // participant, not just buyers: Conversation::scopeForParticipant()
         // resolves membership from the participant row itself (a supplier's
         // company membership counts, minted lazily on first access via
         // MessagingService::participantFor()), so a role gate here would be
-        // wrong, not just incomplete — a conversation has a buyer side and a
+        // wrong, not just incomplete â€” a conversation has a buyer side and a
         // supplier side, and both must be able to hold up their end from the
         // app. Authorization is still enforced per-conversation (404, not
         // 403, for a non-participant's id) via MessagingService::find().
         Route::get('conversations', [ConversationController::class, 'index'])->name('conversations.index');
 
-        // Start (or reuse) a thread with a supplier company — API counterpart
+        // Start (or reuse) a thread with a supplier company â€” API counterpart
         // of the web `messages.start` route, same `message-start` budget.
         // Buyer-only: MessagingService::start() always seats the caller as
         // the BUYER side. See ConversationController::store().
@@ -294,7 +298,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
         Route::get('conversations/{id}/messages', [ConversationController::class, 'messages'])->name('conversations.messages');
 
         // Same write-throttle budget as the other decision endpoints (quotes
-        // accept/decline, dispute reply) — see the buyer group below for the
+        // accept/decline, dispute reply) â€” see the buyer group below for the
         // shared `api-decision` limiter.
         Route::post('conversations/{id}/messages', [ConversationController::class, 'postMessage'])
             ->middleware('throttle:api-decision')->name('conversations.messages.store');
@@ -311,7 +315,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
          *
          * The mobile-app counterpart of the web `chat.*` route group
          * (routes/web.php, "In-thread commerce"). Same any-participant
-         * conversation group as above — the buyer/supplier split is a
+         * conversation group as above â€” the buyer/supplier split is a
          * property of the thread, decided entirely by ChatCommerceService /
          * OrderLifecycleService / ReorderService, never by middleware here.
          * Every write reuses the SAME throttle bucket the web route for the
@@ -351,20 +355,20 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
                 ->middleware('throttle:order-review')->name('review');
         });
 
-        // Uploads get their own tighter bucket — same reasoning as the web
+        // Uploads get their own tighter bucket â€” same reasoning as the web
         // route: they cost disk, not just rows.
         Route::post('conversations/{id}/orders/{order}/documents', [ChatOrderController::class, 'attachDocuments'])
             ->middleware('throttle:order-upload')->name('conversations.orders.documents');
 
         // Streams through the SAME participation rule as the web download
         // controller (buyer OR a member of the supplying company), reached
-        // via the conversation instead of a signed web link — see
+        // via the conversation instead of a signed web link â€” see
         // ChatOrderController::downloadDocument()'s docblock.
         Route::get('conversations/{id}/orders/{order}/documents/{document}/download', [ChatOrderController::class, 'downloadDocument'])
             ->name('conversations.orders.documents.download');
 
         // Supplier prices a reorder request, keyed by the reorder RFQ rather
-        // than an order — mirrors `chat.reorder.quote` on the web.
+        // than an order â€” mirrors `chat.reorder.quote` on the web.
         Route::post('conversations/{id}/reorders/{rfq}/quote', [ChatOrderController::class, 'reorderQuote'])
             ->middleware('throttle:chat-decision')->name('conversations.reorders.quote');
 
@@ -382,7 +386,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
             Route::post('{id}/read', [NotificationController::class, 'read'])->name('read');
         });
 
-        // Favorites — a user bookmarking a Product or a Company. Own
+        // Favorites â€” a user bookmarking a Product or a Company. Own
         // `favorites` prefix, any-authenticated-user like `notifications`
         // above. GET/POST/DELETE all share this one prefix per the mobile
         // contract (POST/DELETE take the same `{type, id}` body).
@@ -392,7 +396,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
             Route::delete('/', [FavoriteController::class, 'destroy'])->name('destroy');
         });
 
-        // Follow — a user following a Company or another User. Own
+        // Follow â€” a user following a Company or another User. Own
         // `follow`/`following`/`followers` names alongside `feed`, per the
         // mobile contract.
         Route::post('follow', [FollowController::class, 'store'])->name('follow.store');
@@ -401,17 +405,17 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
         Route::get('followers', [FollowController::class, 'followers'])->name('followers.index');
 
         // Supply-chain partners, read-only, derived from completed orders
-        // (no invitation flow exists — POST is deliberately not routed).
+        // (no invitation flow exists â€” POST is deliberately not routed).
         Route::get('supply-chain/relationships', [\App\Http\Controllers\Api\V1\SupplyChainRelationshipController::class, 'index'])
             ->name('supply-chain.relationships.index');
 
-        // "Things I follow" — see FeedController's docblock for exactly
+        // "Things I follow" â€” see FeedController's docblock for exactly
         // what real event sources back this today (published products from
-        // followed companies only; Announcements excluded — no
+        // followed companies only; Announcements excluded â€” no
         // company/publisher link exists on that model).
         Route::get('feed', [FeedController::class, 'index'])->name('feed.index');
 
-        // Referral programme (mobile "Refer & earn") — the signed-in user's
+        // Referral programme (mobile "Refer & earn") â€” the signed-in user's
         // code/stats, the people they referred, and their commissions.
         Route::prefix('referrals')->name('referrals.')->group(function (): void {
             Route::get('me', [ReferralController::class, 'me'])->name('me');
@@ -419,7 +423,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
             Route::get('/', [ReferralController::class, 'index'])->name('index');
         });
 
-        // Expo push-token registration for the mobile app — own prefix,
+        // Expo push-token registration for the mobile app â€” own prefix,
         // right after `notifications` for the same reason that group sits
         // where it does (any-authenticated-user, not buyer/supplier-scoped).
         Route::prefix('devices')->name('devices.')->group(function (): void {
@@ -427,7 +431,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
             Route::delete('{token}', [DeviceTokenController::class, 'destroy'])->name('destroy');
         });
 
-        // Transformation Requests — the request/accept/decline/quote/job
+        // Transformation Requests â€” the request/accept/decline/quote/job
         // pipeline against the (read-only) Transformation Network directory
         // above. Any authenticated company (buyer/supplier/retailer/...) can
         // send a request; only a verified processor/manufacturer can be the
@@ -480,15 +484,15 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
         Route::post('quotes/{reference}/decline', [QuoteController::class, 'decline'])
             ->middleware('throttle:api-decision')->name('quotes.decline');
 
-        // Orders + Trade Assurance (API-First plan Phase 1 §4): parity with
+        // Orders + Trade Assurance (API-First plan Phase 1 Â§4): parity with
         // /account/orders and /account/orders/{order}/trade-assurance. Both
         // read through the same domain code the web uses (ListBuyerOrdersQuery
-        // via QueryBus, TradeAssuranceMilestone::confirmByBuyer()) — no second
+        // via QueryBus, TradeAssuranceMilestone::confirmByBuyer()) â€” no second
         // write/read path.
         Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('orders/{reference}', [OrderController::class, 'show'])->name('orders.show');
 
-        // Shipment/checkpoint tracking (Logistics follow-up to Phase 1 §4):
+        // Shipment/checkpoint tracking (Logistics follow-up to Phase 1 Â§4):
         // GetOrderShipmentTrackingQuery via QueryBus, scoped through the same
         // BuyerApiScope::order() boundary as show()/trade-assurance above.
         Route::get('orders/{reference}/shipments', [OrderController::class, 'shipmentTracking'])
@@ -502,7 +506,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
         Route::post('orders/{orderReference}/trade-assurance/milestones/{milestoneId}/confirm', [TradeAssuranceController::class, 'confirmMilestone'])
             ->middleware('throttle:api-decision')->name('orders.trade-assurance.confirm');
 
-        // Dispute Resolution (blueprint §64): API counterpart of the web
+        // Dispute Resolution (blueprint Â§64): API counterpart of the web
         // `orders/{order}/disputes` group. See Api\V1\DisputeController's
         // docblock for what is/isn't covered in this first pass (evidence
         // file upload and appeal are deferred).
@@ -551,7 +555,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
             ->middleware('throttle:api-decision')->name('orders.reorder.store');
 
         // Order review (buyer-initiated only): the buyer's own review of the
-        // supplier on a completed order, via CompanyReviewService — the same
+        // supplier on a completed order, via CompanyReviewService â€” the same
         // one-per-order rule and `isReviewable()` eligibility the web form
         // already enforces. Same buyer-owns-the-order boundary as every route
         // above, via BuyerApiScope::order(). See CompanyReviewController's
@@ -587,7 +591,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
         Route::get('company/documents/{document}/download', [CompanyDocumentController::class, 'download'])
             ->name('company.documents.download');
 
-        // The caller's own company's verification status (this task) — API
+        // The caller's own company's verification status (this task) â€” API
         // counterpart of the exporter panel's VerificationStatusWidget.
         Route::get('company/verification', CompanyVerificationController::class)
             ->name('company.verification');
@@ -595,7 +599,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
         Route::post('company/verification/submit', [CompanyVerificationController::class, 'submit'])
             ->middleware('throttle:api-rfq')->name('company.verification.submit');
 
-        // The caller's own company profile (this task) — API counterpart of
+        // The caller's own company profile (this task) â€” API counterpart of
         // the exporter panel's "Edit company" form. Siblings of
         // `company/verification` above, same middleware.
         Route::get('company', [CompanyProfileController::class, 'show'])
@@ -606,7 +610,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
             ->whereIn('field', ['logo', 'cover'])
             ->middleware('throttle:api-upload')->name('company.images.upload');
 
-        // The caller's own company onboarding checklist (this task) — API
+        // The caller's own company onboarding checklist (this task) â€” API
         // counterpart of the exporter panel's OnboardingChecklist page.
         Route::get('company/onboarding', [CompanyOnboardingController::class, 'index'])
             ->name('company.onboarding');
@@ -616,7 +620,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
             ->name('company.subscription');
 
         // RFQ inbox (this task): RFQs routed to the caller's company. Lives
-        // under a `supplier/` sub-prefix — NOT bare `rfqs`/`orders` — so it
+        // under a `supplier/` sub-prefix â€” NOT bare `rfqs`/`orders` â€” so it
         // never collides with the buyer group's identically-named routes at
         // `v1/rfqs`/`v1/orders` above (both groups share the `v1` prefix;
         // Laravel resolves routes by URI+method first and would silently
@@ -640,7 +644,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
                 ->middleware('throttle:api-decision')->name('rfqs.quote.store');
 
             // The supplier's own submitted quotes across all RFQs (this
-            // task) — distinct from the buyer-scoped
+            // task) â€” distinct from the buyer-scoped
             // GET /rfqs/{reference}/quotes above.
             Route::get('quotes', [SupplierQuoteController::class, 'index'])->name('quotes.index');
             Route::get('quotes/{reference}', [SupplierQuoteController::class, 'show'])->name('quotes.show');
@@ -652,7 +656,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
             Route::get('orders', [SupplierOrderController::class, 'index'])->name('orders.index');
             Route::get('orders/{reference}', [SupplierOrderController::class, 'show'])->name('orders.show');
 
-            // Documents + shipments for the supplier's own order — same
+            // Documents + shipments for the supplier's own order â€” same
             // resources as the buyer's `orders/{orderReference}/documents`
             // and `orders/{reference}/shipments`, scoped to the supplying
             // company (another company's reference 404s).
@@ -703,7 +707,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
             // Product management (this task): full CRUD + submit-for-publish
             // over the caller's own company's catalogue listings, API
             // counterpart of `Filament\Exporter\Resources\Products\ProductResource`
-            // — see SupplierProductController's docblock. `options` must be
+            // â€” see SupplierProductController's docblock. `options` must be
             // registered before `{product}` so it is never swallowed by the
             // wildcard show route.
             Route::get('products/options', [SupplierProductController::class, 'options'])->name('products.options');
@@ -721,7 +725,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
             // Product photo upload (this task): mirrors the ONE real image
             // field the web form has (`primary_image_path`), plus
             // delete/reorder over the existing primary image and
-            // product_images rows — see SupplierProductImageController.
+            // product_images rows â€” see SupplierProductImageController.
             Route::post('products/{product}/images', [SupplierProductImageController::class, 'store'])
                 ->middleware('throttle:api-upload')->name('products.images.store');
             // `order` before `{image}` so the static segment wins.
@@ -734,7 +738,7 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
             // exporter panel's Vehicles/Drivers resources. Sits under
             // `api.supplier` like the rest of this group (company membership
             // is the auth boundary), but every action additionally goes
-            // through FleetApiScope::ensureEligible() — a company that isn't
+            // through FleetApiScope::ensureEligible() â€” a company that isn't
             // OrganisationType::Logistics (and no logistics_partner member)
             // gets a 403 here, mirroring the web resource's
             // canViewAny/canCreate/canEdit/canDelete gate exactly. See

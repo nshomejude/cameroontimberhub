@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -155,11 +156,13 @@ class DeleteAccount
 
             $columns = Schema::getColumnListing('users');
             $originalId = $user->getKey();
+            $avatarPath = $user->avatar_path;
 
             $user->forceFill(array_intersect_key([
                 'name' => self::DELETED_NAME,
                 'email' => "deleted-{$originalId}@deleted.invalid",
                 'phone' => null,
+                'avatar_path' => null,
                 'password' => Str::random(64),
                 'remember_token' => null,
                 'two_factor_secret' => null,
@@ -169,6 +172,10 @@ class DeleteAccount
                 'last_login_user_agent' => null,
                 'known_login_ips' => null,
             ], array_flip($columns)))->save();
+
+            if ($avatarPath) {
+                Storage::disk('public')->delete($avatarPath);
+            }
 
             activity()
                 ->performedOn($user)
