@@ -5,128 +5,134 @@ https://support.google.com/googleplay/android-developer/answer/9859455
 (give ALL details for functional access; max 5 instruction sets; reviewers must not
 need to create accounts; credentials must not expire).
 
-**What to paste into Play Console:** ONLY section 2 (the five instruction sets) and the
-'Any other instructions' block, plus the overview in section 1. Sections 'BLOCKER', 3 and 4
-are internal notes for the owner and the app team: do NOT paste them. The pasted text covers
-only these demo sign-ins: Buyer, Supplier, Logistics, Processor (transformer), Carbon
-developer, plus Carbon buyer and Non-trading in the extra instructions.
+**Decision (owner, 2026-10-06):** reviewers sign in with a NORMAL email and password on the
+app's regular Sign In screen. The demo buttons are not used for review and stay hidden in the
+release app. No app rebuild is needed.
 
-## BLOCKER (owner / app team: resolve BEFORE submitting)
-
-The demo-login entry EXISTS in the app source but is **hidden in release builds**.
-`mobile app/src/components/AuthScreens.tsx` line 157:
-
-    const DEMO_LOGIN_ENABLED = __DEV__ || process.env.EXPO_PUBLIC_ENABLE_DEMO_LOGIN === 'true';
-
-`mobile app/eas.json` profile `build.production.env` sets only `EXPO_PUBLIC_API_BASE_URL`;
-`EXPO_PUBLIC_ENABLE_DEMO_LOGIN` is not set anywhere (also `docs/HANDOVER.md` line 63:
-"release builds have none"). So the current production AAB
-(`playstore/timberhub-4.4.0-playstore.aab`) almost certainly shows NO demo buttons, and
-the instructions below would fail review. Fix: add `"EXPO_PUBLIC_ENABLE_DEMO_LOGIN": "true"`
-to the `production` env in eas.json and ship a new build for review (consider reverting after
-approval). Until then, paste nothing below.
+**What to paste into Play Console:** ONLY section 1 (overview), section 2 (the five instruction
+sets) and the 'Any other instructions' block. Fill the `<password>` placeholders with the
+passwords YOU choose in section 3. Sections 3 to 6 are internal notes for the owner and the
+app team: do NOT paste them. Never put passwords in this file or anywhere in the repository.
 
 ## 1. Overview (for the form header / first instruction field)
 
 - Cameroon Timber Hub is a B2B marketplace for Cameroon timber (buyers, suppliers, logistics, processors, carbon projects).
-- Reviewers need NO credentials: use the built-in "Try a demo account" buttons on the Sign In screen.
-- Demo accounts are real seeded accounts on the live production backend, reset automatically, so the data is representative.
-- No password, OTP, 2FA or email verification is required for demo accounts; no account creation is needed.
+- Sign in with the email and password given in each instruction set below, on the normal Sign In screen.
+- The accounts are real, pre-filled accounts on the live production backend and are reset automatically, so the data is representative.
+- No one-time code, two-factor step or email verification is needed for these accounts, and no account creation is required.
 
 ## 2. Instruction sets (paste each; name <= 50 chars)
 
-Visible labels (source: mobile app `src/i18n`):
-- Welcome button: `relA.alreadyHaveAccount` = "I already have an account" (opens Sign In)
-- Sign In screen header: `common.welcomeBack` = "Welcome back"; demo section heading `auth.tryADemoAccount` = "TRY A DEMO ACCOUNT"
-- Demo buttons: accessibility label `core.signInAsDemo` = "Sign in as demo {label}"; visible text = persona label from server
-  (`config/demo.php`): "Demo Buyer", "Demo Supplier", "Demo Logistics", "Demo Processor", "Demo Carbon Developer",
-  "Demo Carbon Buyer", "Demo Non-Trading"
-- Failure banner: `auth.demoSignInFailed` = "Demo sign-in failed"; busy text `auth.signingIn` = "Signing in…"
+Visible labels (source: mobile app `src/i18n`, to be confirmed on the build):
+- Welcome screen button: "I already have an account" (opens Sign In)
+- Sign In screen header: "Welcome back"
+- The Sign In screen asks for an email and a password; use the Sign in button.
 
 ### Set 1
-Name: `Buyer demo`
+Name: `Buyer`
 
-    No credentials needed.
     1. Open the app. On the welcome screen tap "I already have an account".
-    2. On the Sign In screen scroll down to "TRY A DEMO ACCOUNT".
-    3. Tap "Demo Buyer" (Requests, quotes and orders). You are signed in with no password.
-    4. You land on the buyer home screen. Browse products / the marketplace.
-    5. Open an order and the conversations (messages) area to see seeded requests, quotes and orders.
-    6. Optional: open a product and start a request for quotation (RFQ).
-    Note: wait about one minute before signing in as another demo account.
+    2. Email: demo.buyer@cameroontimberhub.com
+       Password: <password>
+       Tap Sign in.
+    3. You land on the buyer home screen. Browse products and the marketplace.
+    4. Open Orders and the Messages area to see seeded requests, quotes and orders.
+    5. Optional: open a product and start a request for quotation (RFQ).
 
 ### Set 2
-Name: `Supplier demo`
+Name: `Supplier`
 
-    No credentials needed.
     1. Open the app. Tap "I already have an account".
-    2. Scroll to "TRY A DEMO ACCOUNT" and tap "Demo Supplier" (A verified exporter's panel).
-    3. You land on the supplier dashboard (verified exporter company).
-    4. Open Products, Orders, Quotes, the RFQ board, Documents and Gallery from the menu/workspace.
-    5. Seeded leads, fleet and a routed RFQ are present.
-    Note: wait about one minute before signing in as another demo account.
+    2. Email: demo.supplier@cameroontimberhub.com
+       Password: <password>
+       Tap Sign in.
+    3. You land on the supplier dashboard (a verified exporter company).
+    4. Open Products, Orders, Quotes, the RFQ board, Documents and Gallery from the menu.
+    5. Seeded leads, fleet and requests are present.
 
 ### Set 3
-Name: `Logistics demo`
+Name: `Logistics`
 
-    No credentials needed.
     1. Open the app. Tap "I already have an account".
-    2. Scroll to "TRY A DEMO ACCOUNT" and tap "Demo Logistics" (A fleet operator's vehicles and drivers).
-    3. Open Shipments (carrier-side jobs), Fleet (vehicles and drivers) and the pending booking.
+    2. Email: demo.logistics@cameroontimberhub.com
+       Password: <password>
+       Tap Sign in.
+    3. Open Shipments (carrier jobs), Fleet (vehicles and drivers) and the pending booking.
 
 ### Set 4
-Name: `Processor demo`
+Name: `Processor (transformer)`
 
-    No credentials needed.
     1. Open the app. Tap "I already have an account".
-    2. Scroll to "TRY A DEMO ACCOUNT" and tap "Demo Processor" (A sawmill with capacity and a real transformation).
+    2. Email: demo.processor@cameroontimberhub.com
+       Password: <password>
+       Tap Sign in.
     3. Open Transformation requests to see the seeded request and the sawmill capacity.
 
 ### Set 5
-Name: `Carbon developer demo`
+Name: `Carbon developer`
 
-    No credentials needed.
     1. Open the app. Tap "I already have an account".
-    2. Scroll to "TRY A DEMO ACCOUNT" and tap "Demo Carbon Developer" (A carbon project developer with a registered project).
+    2. Email: demo.carbon_developer@cameroontimberhub.com
+       Password: <password>
+       Tap Sign in.
     3. Open Carbon projects to see the registered project.
 
 ### "Any other instructions" field
 
-    Sign-in is optional for browsing but the app's account features need it. No credentials are required:
-    the Sign In screen shows "TRY A DEMO ACCOUNT" buttons that sign in instantly (no password, OTP, 2FA or
-    email verification). Two more demo accounts are available on the same list: "Demo Carbon Buyer" and
-    "Demo Non-Trading". The persona is chosen on that demo screen, not via credentials.
-    Demo accounts are real seeded accounts on our production backend and reset automatically.
-    The app needs an internet connection. Permission prompts (location, notifications, camera/photos)
-    can be denied without losing access to any reviewed feature. No account creation is required;
-    email confirmation applies only to new real accounts, never to demo accounts.
-    Account deletion: Settings > "Delete account" exists (web page also at /delete-account); demo
-    accounts cannot be deleted (a server-side guard is being added). If you see "Demo sign-in failed"
-    (rate limit), wait one minute and retry.
+    Every account above signs in with the email and password shown, on the normal Sign In screen.
+    No one-time code, two-factor step or email verification is needed, and no account creation
+    is required. The accounts are real pre-filled accounts on our production backend and reset
+    automatically. The app needs an internet connection. Permission prompts (location,
+    notifications, camera/photos) can be denied without losing access to any reviewed feature.
+    Account deletion exists in Settings > "Delete account" (also at
+    https://www.cameroontimberhub.com/delete-account); these review accounts are protected and
+    cannot be deleted or have their email or password changed.
 
-## 3. Pre-submission checklist (owner: app team, on a FRESH install of the exact production build)
+## 3. Owner: how to set the reviewer passwords (internal; never paste)
 
-- [ ] Fresh install; Welcome > "I already have an account" > Sign In shows "TRY A DEMO ACCOUNT" with 7 buttons (BLOCKER above resolved).
-- [ ] Persona list loads (GET /auth/demo-personas non-empty) on mobile data and wifi; no network errors.
-- [ ] Each persona used in Sets 1-5 lands on a populated dashboard/home (no empty state or error).
-- [ ] Carbon Buyer and Non-Trading also sign in.
-- [ ] Nobody is asked for a password, OTP, 2FA or email verification.
+The demo accounts already exist and are populated. You choose the passwords; they never go
+through me, this repository or any log. After the next deploy, run on the server (SSH):
+
+    cd /home/timberhub/htdocs/www.cameroontimberhub.com && sudo -u timberhub php8.3 artisan play:set-reviewer-passwords buyer supplier
+
+It asks for each password at a hidden prompt (minimum 12 characters, asked twice), sets it,
+marks the email verified and makes sure two-factor is off. Add `logistics processor
+carbon_developer` to the command to set those too (you can use `--same-password` for one shared
+password). Then paste the same emails and passwords into the five instruction sets above.
+The passwords survive demo resets, re-seeding and demo logins. Use long random passwords and
+store them in your password manager, not in a file.
+
+Accounts used (emails are not secret):
+
+| Set | Email | Company |
+|---|---|---|
+| Buyer | demo.buyer@cameroontimberhub.com | none |
+| Supplier | demo.supplier@cameroontimberhub.com | Sangha Forest |
+| Logistics | demo.logistics@cameroontimberhub.com | Bantu Freight |
+| Processor | demo.processor@cameroontimberhub.com | Sanaga Sawmill |
+| Carbon developer | demo.carbon_developer@cameroontimberhub.com | Dja Forest Carbon |
+
+## 4. Pre-submission checklist (owner / app team, on a FRESH install of the exact production build)
+
+- [ ] The command in section 3 has been run on production (the sets use passwords you chose).
+- [ ] Fresh install; Welcome > "I already have an account" > Sign In accepts each email and password; no code, 2FA or email verification step appears.
+- [ ] Each account lands on a populated dashboard/home (no empty state or error).
 - [ ] Denying location, notification and camera permissions still allows full navigation.
-- [ ] Settings > "Delete account" is reachable; confirm the demo-account guard behaviour once shipped.
-- [ ] Step labels above match the build (the screens named in Sets 2-5 such as Quotes, Documents,
-      Gallery, Fleet, Transformation requests, Carbon projects were NOT verified against the app menus; adjust names to the real labels).
+- [ ] Settings > "Delete account" is reachable; deleting a review account is refused (protection deployed).
+- [ ] Step labels above match the build: the screens named in Sets 2-5 (Quotes, Documents, Gallery, Fleet, Transformation requests, Carbon projects) were NOT verified against the app menus; adjust names to the real labels.
+- [ ] Do not change the passwords during the review window.
 
-Known risks:
-- Demo-login rate limit (`AppServiceProvider` `RateLimiter::for('demo-login')`): **6 per minute AND 30 per hour, per IP**.
-  Reviewers on one IP signing into several personas quickly can hit HTTP 429 (shown as "Demo sign-in failed").
-  Instructions tell them to wait a minute between personas. If reviewers report it, raise the limit or whitelist.
-- `DEMO_LOGINS_ENABLED` must stay `true` on production for the whole review window (false = empty persona list, no buttons, 403).
-- The persona whitelist in `config/demo.php` is fixed to the seven personas above; do not add any other persona for review.
-- Demo data reset: confirm the scheduled reset keeps all 7 personas populated.
+## 5. Known risks
 
-## 4. Do not
+- The normal login is rate limited and repeated wrong passwords lock the sign-in briefly. Give reviewers the exact passwords and warn them to wait a minute after failed attempts.
+- Do not rotate the passwords or disable the accounts while the review is open: a failed review sign-in is a rejection reason.
+- These are shared, public-facing accounts: reviewer edits are cleared by the automatic reset on each sign-in and daily at 04:10; the protections block deletion, email change, password change and enabling two-factor.
+- If you later publish a new app version for another review, re-check that the passwords still work.
 
-- Do NOT enter real user credentials, the owner's password, or any staff account in the form.
-- Do NOT use accounts that need OTP/2FA/email verification, or that expire.
+## 6. Do not
+
+- Do NOT put passwords in this file, the repository, chat or email: only in Play Console and your password manager.
+- Do NOT use real customer accounts, the owner's account, or any staff account in the form.
+- Do NOT use accounts that need a one-time code, two-factor step or email verification, or that expire.
 - Do NOT ask reviewers to register an account.
-- Do NOT describe any staff or back-office sign-in in the pasted text: it is not part of the app review.
+- Do NOT describe any back-office sign-in in the pasted text: it is not part of the app review.
