@@ -9,86 +9,80 @@ need to create accounts; credentials must not expire).
 app's regular Sign In screen. The demo buttons are not used for review and stay hidden in the
 release app. No app rebuild is needed.
 
-**What to paste into Play Console:** ONLY section 1 (overview), section 2 (the five instruction
-sets) and the 'Any other instructions' block. Fill the `<password>` placeholders with the
-passwords YOU choose in section 3. Sections 3 to 6 are internal notes for the owner and the
-app team: do NOT paste them. Never put passwords in this file or anywhere in the repository.
+**Play Console limit: every instruction text must be 500 characters or fewer.** Each text below
+was counted: Set 1 = 368, Set 2 = 378, Set 3 = 311, Set 4 = 307, Set 5 = 278, "Any other
+instructions" = 424 characters. Keep them as they are; if you add anything, recount.
 
-## 1. Overview (for the form header / first instruction field)
+**What to paste:** ONLY section 1. Use one Play Console instruction set per block: copy the
+Name, put the email in the Username field, put the password YOU chose (section 2) in the
+Password field, and paste the Instructions text. Sections 2 to 5 are internal notes for the
+owner and the app team: do NOT paste them. Never put passwords in this file or anywhere in the
+repository.
 
-- Cameroon Timber Hub is a B2B marketplace for Cameroon timber (buyers, suppliers, logistics, processors, carbon projects).
-- Sign in with the email and password given in each instruction set below, on the normal Sign In screen.
-- The accounts are real, pre-filled accounts on the live production backend and are reset automatically, so the data is representative.
-- No one-time code, two-factor step or email verification is needed for these accounts, and no account creation is required.
-
-## 2. Instruction sets (paste each; name <= 50 chars)
-
-Visible labels (source: mobile app `src/i18n`, to be confirmed on the build):
-- Welcome screen button: "I already have an account" (opens Sign In)
-- Sign In screen header: "Welcome back"
-- The Sign In screen asks for an email and a password; use the Sign in button.
+## 1. Instruction sets (paste each)
 
 ### Set 1
 Name: `Buyer`
+Username: `demo.buyer@cameroontimberhub.com`
+Password: (the password you chose)
+Instructions (368 characters):
 
-    1. Open the app. On the welcome screen tap "I already have an account".
-    2. Email: demo.buyer@cameroontimberhub.com
-       Password: <password>
-       Tap Sign in.
-    3. You land on the buyer home screen. Browse products and the marketplace.
-    4. Open Orders and the Messages area to see seeded requests, quotes and orders.
-    5. Optional: open a product and start a request for quotation (RFQ).
+    1. Open the app and tap "I already have an account".
+    2. Enter the email and password above, then tap Sign in.
+    3. You land on the buyer home. Browse the marketplace and open a product.
+    4. Open Orders and Messages to see seeded requests, quotes and orders.
+    No code, 2FA or email verification is needed. Permission prompts (location, notifications, camera) can be denied.
 
 ### Set 2
 Name: `Supplier`
+Username: `demo.supplier@cameroontimberhub.com`
+Password: (the password you chose)
+Instructions (378 characters):
 
-    1. Open the app. Tap "I already have an account".
-    2. Email: demo.supplier@cameroontimberhub.com
-       Password: <password>
-       Tap Sign in.
+    1. Open the app and tap "I already have an account".
+    2. Enter the email and password above, then tap Sign in.
     3. You land on the supplier dashboard (a verified exporter company).
     4. Open Products, Orders, Quotes, the RFQ board, Documents and Gallery from the menu.
-    5. Seeded leads, fleet and requests are present.
+    No code, 2FA or email verification is needed. Permission prompts (location, notifications, camera) can be denied.
 
 ### Set 3
 Name: `Logistics`
+Username: `demo.logistics@cameroontimberhub.com`
+Password: (the password you chose)
+Instructions (311 characters):
 
-    1. Open the app. Tap "I already have an account".
-    2. Email: demo.logistics@cameroontimberhub.com
-       Password: <password>
-       Tap Sign in.
+    1. Open the app and tap "I already have an account".
+    2. Enter the email and password above, then tap Sign in.
     3. Open Shipments (carrier jobs), Fleet (vehicles and drivers) and the pending booking.
+    No code, 2FA or email verification is needed. Permission prompts (location, notifications, camera) can be denied.
 
 ### Set 4
 Name: `Processor (transformer)`
+Username: `demo.processor@cameroontimberhub.com`
+Password: (the password you chose)
+Instructions (307 characters):
 
-    1. Open the app. Tap "I already have an account".
-    2. Email: demo.processor@cameroontimberhub.com
-       Password: <password>
-       Tap Sign in.
+    1. Open the app and tap "I already have an account".
+    2. Enter the email and password above, then tap Sign in.
     3. Open Transformation requests to see the seeded request and the sawmill capacity.
+    No code, 2FA or email verification is needed. Permission prompts (location, notifications, camera) can be denied.
 
 ### Set 5
 Name: `Carbon developer`
+Username: `demo.carbon_developer@cameroontimberhub.com`
+Password: (the password you chose)
+Instructions (278 characters):
 
-    1. Open the app. Tap "I already have an account".
-    2. Email: demo.carbon_developer@cameroontimberhub.com
-       Password: <password>
-       Tap Sign in.
+    1. Open the app and tap "I already have an account".
+    2. Enter the email and password above, then tap Sign in.
     3. Open Carbon projects to see the registered project.
+    No code, 2FA or email verification is needed. Permission prompts (location, notifications, camera) can be denied.
 
-### "Any other instructions" field
+### "Any other instructions" field (424 characters)
 
-    Every account above signs in with the email and password shown, on the normal Sign In screen.
-    No one-time code, two-factor step or email verification is needed, and no account creation
-    is required. The accounts are real pre-filled accounts on our production backend and reset
-    automatically. The app needs an internet connection. Permission prompts (location,
-    notifications, camera/photos) can be denied without losing access to any reviewed feature.
-    Account deletion exists in Settings > "Delete account" (also at
-    https://www.cameroontimberhub.com/delete-account); these review accounts are protected and
-    cannot be deleted or have their email or password changed.
+    All accounts sign in with the email and password shown on the normal Sign In screen. No one-time code, two-factor step, email verification or account creation is needed. They are real pre-filled accounts on our live backend and reset automatically. The app needs internet. Account deletion exists in Settings > Delete account (also at cameroontimberhub.com/delete-account); these review accounts are protected from deletion.
 
-## 3. Owner: how to set the reviewer passwords (internal; never paste)
+## 2. Owner: how to set the reviewer passwords (internal; never paste)
 
 The demo accounts already exist and are populated. You choose the passwords; they never go
 through me, this repository or any log. After the next deploy, run on the server (SSH):
@@ -98,7 +92,7 @@ through me, this repository or any log. After the next deploy, run on the server
 It asks for each password at a hidden prompt (minimum 12 characters, asked twice), sets it,
 marks the email verified and makes sure two-factor is off. Add `logistics processor
 carbon_developer` to the command to set those too (you can use `--same-password` for one shared
-password). Then paste the same emails and passwords into the five instruction sets above.
+password). Then enter the same emails and passwords in the Play Console fields above.
 The passwords survive demo resets, re-seeding and demo logins. Use long random passwords and
 store them in your password manager, not in a file.
 
@@ -112,24 +106,24 @@ Accounts used (emails are not secret):
 | Processor | demo.processor@cameroontimberhub.com | Sanaga Sawmill |
 | Carbon developer | demo.carbon_developer@cameroontimberhub.com | Dja Forest Carbon |
 
-## 4. Pre-submission checklist (owner / app team, on a FRESH install of the exact production build)
+## 3. Pre-submission checklist (owner / app team, on a FRESH install of the exact production build)
 
-- [ ] The command in section 3 has been run on production (the sets use passwords you chose).
+- [ ] The command in section 2 has been run on production (the sets use passwords you chose).
 - [ ] Fresh install; Welcome > "I already have an account" > Sign In accepts each email and password; no code, 2FA or email verification step appears.
 - [ ] Each account lands on a populated dashboard/home (no empty state or error).
 - [ ] Denying location, notification and camera permissions still allows full navigation.
 - [ ] Settings > "Delete account" is reachable; deleting a review account is refused (protection deployed).
-- [ ] Step labels above match the build: the screens named in Sets 2-5 (Quotes, Documents, Gallery, Fleet, Transformation requests, Carbon projects) were NOT verified against the app menus; adjust names to the real labels.
+- [ ] Step labels above match the build: the screens named in Sets 2-5 (Quotes, Documents, Gallery, Fleet, Transformation requests, Carbon projects) were NOT verified against the app menus; adjust names to the real labels, keeping each text under 500 characters.
 - [ ] Do not change the passwords during the review window.
 
-## 5. Known risks
+## 4. Known risks
 
-- The normal login is rate limited and repeated wrong passwords lock the sign-in briefly. Give reviewers the exact passwords and warn them to wait a minute after failed attempts.
+- The normal login is rate limited and repeated wrong passwords lock the sign-in briefly. Give reviewers the exact passwords.
 - Do not rotate the passwords or disable the accounts while the review is open: a failed review sign-in is a rejection reason.
 - These are shared, public-facing accounts: reviewer edits are cleared by the automatic reset on each sign-in and daily at 04:10; the protections block deletion, email change, password change and enabling two-factor.
 - If you later publish a new app version for another review, re-check that the passwords still work.
 
-## 6. Do not
+## 5. Do not
 
 - Do NOT put passwords in this file, the repository, chat or email: only in Play Console and your password manager.
 - Do NOT use real customer accounts, the owner's account, or any staff account in the form.
