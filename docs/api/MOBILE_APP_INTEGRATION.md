@@ -1037,6 +1037,8 @@ The per-resource sections above go deep on the original surface. This map lists 
 
 **Certificates and passports** are read-only and public so a buyer can verify a lot or certificate by number or QR; supplier-side issuance is web/admin only.
 
+**Passport / product origin privacy (contract change).** Field names are unchanged, but precision is. For anonymous callers, `GET /lots/{lot_number}/passport` returns `origin_latitude`/`origin_longitude` rounded to 1 decimal (~11 km) and `origin_boundary: null`; two new fields describe the boundary without exposing it: `origin_boundary_recorded` (bool) and `origin_boundary_point_count` (int|null). `GET /products/{slug}` `traceability.harvest_location.latitude/longitude` is likewise always 1-decimal. Exact coordinates and the GeoJSON polygon are returned on the passport only when the request carries a Sanctum bearer token belonging to a member of the lot's owning company or to staff holding `compliance.export`. Origin writes are validated server-side (latitude -90..90, longitude -180..180, CM points inside Cameroon's bounding box, boundary rings closed/in range/non-self-intersecting, point inside or within ~100 m of the polygon) and rejected with a 422 `ValidationException`.
+
 ---
 
 ## 4. A full transaction flow

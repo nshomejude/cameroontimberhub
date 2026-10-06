@@ -105,8 +105,9 @@ class ProductResource extends JsonResource
                 'barcode_value' => $lot->lot_number,
             ])->values(),
             'harvest_location' => [
-                'latitude' => $first->origin_latitude !== null ? (float) $first->origin_latitude : null,
-                'longitude' => $first->origin_longitude !== null ? (float) $first->origin_longitude : null,
+                // Public surface: coarse (1 decimal) only; exact point/polygon stay owner/staff-only.
+                'latitude' => $first->origin_latitude !== null ? round((float) $first->origin_latitude, 1) : null,
+                'longitude' => $first->origin_longitude !== null ? round((float) $first->origin_longitude, 1) : null,
                 'region' => $first->origin_region,
             ],
         ];

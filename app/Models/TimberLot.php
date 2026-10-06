@@ -55,7 +55,7 @@ class TimberLot extends Model
                 }
 
                 if ($value !== null && ! GeoJsonPolygon::isValid($value)) {
-                    throw new \InvalidArgumentException('origin_boundary must be a valid GeoJSON Polygon.');
+                    throw new \InvalidArgumentException(implode(' ', GeoJsonPolygon::geometryErrors(is_array($value) ? $value : [])));
                 }
 
                 return $value === null ? null : json_encode($value);
@@ -68,8 +68,60 @@ class TimberLot extends Model
         return 'lot_number';
     }
 
+    /** Approximate bounding box of Cameroon: [minLat, maxLat, minLng, maxLng]. */
+    public const CAMEROON_BBOX = [1.65, 13.1, 8.45, 16.2];
+
+    /**
+     * Validate origin point/boundary consistency; throws a ValidationException
+     * with specific per-field messages.
+     */
+    public function validateOrigin(): void
+    {
+        $errors = [];
+        $lat = $this->origin_latitude !== null ? (float) $this->origin_latitude : null;
+        $lng = $this->origin_longitude !== null ? (float) $this->origin_longitude : null;
+
+        if (($lat === null) !== ($lng === null)) {
+            $errors['origin_latitude'][] = 'Origin latitude and longitude must be provided together.';
+        }
+
+        if ($lat !== null && ($lat < -90 || $lat > 90)) {
+            $errors['origin_latitude'][] = 'Origin latitude must be between -90 and 90.';
+        }
+        if ($lng !== null && ($lng < -180 || $lng > 180)) {
+            $errors['origin_longitude'][] = 'Origin longitude must be between -180 and 180.';
+        }
+
+        if ($errors === [] && $lat !== null && $lng !== null && strtoupper((string) $this->origin_country) === 'CM') {
+            [$minLat, $maxLat, $minLng, $maxLng] = self::CAMEROON_BBOX;
+            if ($lat < $minLat || $lat > $maxLat || $lng < $minLng || $lng > $maxLng) {
+                $errors['origin_latitude'][] = 'Origin point is outside Cameroon (latitude '.$minLat.'..'.$maxLat.', longitude '.$minLng.'..'.$maxLng.').';
+            }
+        }
+
+        $boundary = $this->origin_boundary;
+        if (is_array($boundary)) {
+            foreach (GeoJsonPolygon::geometryErrors($boundary) as $message) {
+                $errors['origin_boundary'][] = $message;
+            }
+            if ($errors === [] && $lat !== null && $lng !== null && ! GeoJsonPolygon::containsPoint($boundary, $lng, $lat)) {
+                $errors['origin_boundary'][] = 'Origin point must lie inside (or within about 100 m of) the origin boundary polygon.';
+            }
+        }
+
+        if ($errors !== []) {
+            throw \Illuminate\Validation\ValidationException::withMessages($errors);
+        }
+    }
+
     protected static function booted(): void
     {
+        static::saving(function (TimberLot $lot) {
+            if (! $lot->exists || $lot->isDirty(['origin_latitude', 'origin_longitude', 'origin_country', 'origin_boundary'])) {
+                $lot->validateOrigin();
+            }
+        });
+
         static::creating(function (TimberLot $lot) {
             if (! $lot->lot_number) {
                 $lot->lot_number = self::generateLotNumber();

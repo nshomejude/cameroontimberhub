@@ -20,7 +20,7 @@ use Illuminate\Http\Request;
  */
 class TraceabilityController extends Controller
 {
-    public function passport(string $lotNumber): JsonResponse
+    public function passport(Request $request, string $lotNumber): JsonResponse
     {
         $lot = TimberLot::query()
             ->where('lot_number', $lotNumber)
@@ -36,6 +36,9 @@ class TraceabilityController extends Controller
         $events = $this->events($lot);
         $transformations = $this->transformations($lot);
 
+        $exact = $this->canSeeExactOrigin($request, $lot);
+        $boundary = $lot->origin_boundary;
+
         return response()->json([
             'data' => [
                 'lot_number' => $lot->lot_number,
@@ -49,9 +52,14 @@ class TraceabilityController extends Controller
                 'volume_m3' => $lot->volume_m3 !== null ? (float) $lot->volume_m3 : null,
                 'origin_country' => $lot->origin_country,
                 'origin_region' => $lot->origin_region,
-                'origin_latitude' => $lot->origin_latitude !== null ? (float) $lot->origin_latitude : null,
-                'origin_longitude' => $lot->origin_longitude !== null ? (float) $lot->origin_longitude : null,
-                'origin_boundary' => $lot->origin_boundary,
+                // Privacy: anonymous callers get 1-decimal (~11 km) coordinates and
+                // no polygon, matching the web passport. Owner members and staff
+                // with compliance.export (Sanctum bearer) get the exact values.
+                'origin_latitude' => $lot->origin_latitude !== null ? ($exact ? (float) $lot->origin_latitude : round((float) $lot->origin_latitude, 1)) : null,
+                'origin_longitude' => $lot->origin_longitude !== null ? ($exact ? (float) $lot->origin_longitude : round((float) $lot->origin_longitude, 1)) : null,
+                'origin_boundary' => $exact ? $boundary : null,
+                'origin_boundary_recorded' => $boundary !== null,
+                'origin_boundary_point_count' => $boundary !== null ? \App\Support\GeoJsonPolygon::pointCount($boundary) : null,
                 'harvest_period_start' => $lot->harvest_period_start?->toDateString(),
                 'harvest_period_end' => $lot->harvest_period_end?->toDateString(),
                 'processing_site' => $lot->processing_site,
@@ -76,6 +84,18 @@ class TraceabilityController extends Controller
                 'barcode_value' => $lot->lot_number,
             ],
         ]);
+    }
+
+    private function canSeeExactOrigin(Request $request, TimberLot $lot): bool
+    {
+        $user = $request->user('sanctum');
+
+        if (! $user) {
+            return false;
+        }
+
+        return $user->can('compliance.export')
+            || $user->companies()->whereKey($lot->company_id)->exists();
     }
 
     /**
