@@ -110,7 +110,7 @@ class SupplierDashboard
         return [
             [
                 'key' => 'open_rfqs',
-                'label' => __('messages.account.stat_active_requests'),
+                'label' => __('messages.supplier_dashboard.stat_rfqs_received'),
                 'value' => $openRfqs,
                 'hint' => null,
                 'delta' => null,
@@ -118,7 +118,7 @@ class SupplierDashboard
             ],
             [
                 'key' => 'quotes_awaiting',
-                'label' => __('messages.account.stat_quotes_to_review'),
+                'label' => __('messages.supplier_dashboard.stat_quotes_awaiting_buyer'),
                 'value' => $quotesAwaiting,
                 'hint' => null,
                 'delta' => null,
@@ -126,7 +126,7 @@ class SupplierDashboard
             ],
             [
                 'key' => 'active_orders',
-                'label' => __('messages.account.stat_active_orders'),
+                'label' => __('messages.supplier_dashboard.stat_active_orders'),
                 'value' => $activeOrders,
                 'hint' => null,
                 'delta' => null,
@@ -355,14 +355,66 @@ class SupplierDashboard
             return [];
         }
 
-        return match ($company->type) {
+        return $this->normaliseTypeStats(match ($company->type) {
             OrganisationType::Processor => $this->processorTypeStats($company),
             OrganisationType::Manufacturer => $this->manufacturerTypeStats($company),
             OrganisationType::Artisan => $this->artisanTypeStats($company),
             OrganisationType::Retailer => $this->retailerTypeStats($company),
             OrganisationType::CarbonDeveloper => $this->carbonDeveloperTypeStats($company),
+            OrganisationType::Logistics => $this->logisticsTypeStats($company),
             default => [],
-        };
+        });
+    }
+
+    /**
+     * Location moved out of `type_stats` (it is not a metric). Always present
+     * on the dashboard payload; both fields null when there is no company.
+     *
+     * @return array{region: ?string, city: ?string}
+     */
+    public function location(User $user): array
+    {
+        $company = $this->company($user);
+
+        return ['region' => $company?->region ?: null, 'city' => $company?->city ?: null];
+    }
+
+    /** @return list<array{key: string, label: string, value: int, kind: string, icon: string}> */
+    private function logisticsTypeStats(Company $company): array
+    {
+        $assigned = \App\Models\Shipment::query()->where('carrier_company_id', $company->id)->count();
+
+        return [
+            ['key' => 'shipments_assigned', 'label' => __('messages.supplier_dashboard.shipments_assigned'), 'value' => $assigned, 'icon' => 'truck'],
+        ];
+    }
+
+    /**
+     * Normalise to the stable v2 shape {key, label, value, kind, icon}: kind is
+     * derived from the value type unless given, and duplicate keys are dropped.
+     *
+     * @param  list<array<string, mixed>>  $stats
+     * @return list<array{key: string, label: string, value: mixed, kind: string, icon: string}>
+     */
+    private function normaliseTypeStats(array $stats): array
+    {
+        $seen = [];
+        $out = [];
+
+        foreach ($stats as $stat) {
+            if (isset($seen[$stat['key']])) {
+                continue;
+            }
+            $seen[$stat['key']] = true;
+            $stat['kind'] = $stat['kind'] ?? match (true) {
+                is_bool($stat['value']) => 'bool',
+                is_int($stat['value']), is_float($stat['value']) => 'count',
+                default => 'text',
+            };
+            $out[] = $stat;
+        }
+
+        return $out;
     }
 
     /** @return list<array{key: string, label: string, value: int|float, icon: string}> */
@@ -410,9 +462,7 @@ class SupplierDashboard
 
         return [
             ['key' => 'active_products', 'label' => __('messages.supplier_dashboard.active_products'), 'value' => $activeProducts, 'icon' => 'cube'],
-            ['key' => 'region', 'label' => __('messages.supplier_dashboard.region'), 'value' => $company->region ?? '', 'icon' => 'map-pin'],
-            ['key' => 'city', 'label' => __('messages.supplier_dashboard.city'), 'value' => $company->city ?? '', 'icon' => 'map-pin'],
-            ['key' => 'local_market_visible', 'label' => __('messages.supplier_dashboard.local_market_visible'), 'value' => $visibleOnLocalMarket ? 1 : 0, 'icon' => 'eye'],
+            ['key' => 'local_market_visible', 'label' => __('messages.supplier_dashboard.local_market_visible'), 'value' => $visibleOnLocalMarket, 'kind' => 'bool', 'icon' => 'eye'],
         ];
     }
 

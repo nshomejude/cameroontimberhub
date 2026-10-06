@@ -1395,6 +1395,10 @@ return [
     ],
 
     'supplier_dashboard' => [
+        'stat_rfqs_received' => 'RFQs awaiting your quote',
+        'stat_quotes_awaiting_buyer' => 'Quotes awaiting buyer decision',
+        'stat_active_orders' => 'Active orders',
+        'shipments_assigned' => 'Shipments assigned',
         'active_products' => 'Active products',
         'profile_completion' => 'Profile completion',
         'missing_basic_profile' => 'Basic profile completed',

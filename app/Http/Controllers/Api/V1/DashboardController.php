@@ -143,7 +143,10 @@ class DashboardController extends Controller
                 'recent_quotes' => QuoteResource::collection($this->supplierDashboard->recentQuotes($user))->resolve(),
                 'products_by_status' => $this->supplierDashboard->productsByStatus($user),
                 'profile_completeness' => $this->supplierDashboard->profileCompleteness($user),
+                // v2: stable {key,label,value,kind,icon}; region/city moved to `location`.
+                'type_stats_version' => 2,
                 'type_stats' => $this->supplierDashboard->typeSpecificStats($user),
+                'location' => $this->supplierDashboard->location($user),
                 'local_market_visibility' => $this->supplierDashboard->localMarketVisibility($user),
                 'activity' => $this->supplierDashboard->activity($user),
             ],

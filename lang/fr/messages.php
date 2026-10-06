@@ -1401,6 +1401,10 @@ return [
     ],
 
     'supplier_dashboard' => [
+        'stat_rfqs_received' => 'Demandes de devis à traiter',
+        'stat_quotes_awaiting_buyer' => 'Devis en attente de décision de l\'acheteur',
+        'stat_active_orders' => 'Commandes actives',
+        'shipments_assigned' => 'Expéditions assignées',
         'active_products' => 'Produits actifs',
         'profile_completion' => 'Complétude du profil',
         'missing_basic_profile' => 'Profil de base complété',
