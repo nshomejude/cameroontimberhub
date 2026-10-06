@@ -4,6 +4,7 @@ namespace App\Support\Mail;
 
 use App\Models\User;
 use App\Notifications\Auth\PasswordChangedNotification;
+use App\Notifications\Auth\QueuedVerifyEmail;
 use App\Notifications\Auth\ResetPasswordNotification;
 use App\Notifications\WelcomeNotification;
 use Illuminate\Mail\Markdown;
@@ -48,6 +49,7 @@ class MailPreviewRegistry
             'welcome-buyer' => fn () => (new WelcomeNotification('buyer'))->toMail($user),
             'welcome-supplier' => fn () => (new WelcomeNotification('supplier'))->toMail($user),
             'reset-password' => fn () => (new ResetPasswordNotification('fake-token'))->toMail($user),
+            'verify-email' => fn () => (new QueuedVerifyEmail)->toMail($user->forceFill(['id' => 1])),
             'password-changed' => fn () => (new PasswordChangedNotification('6 Oct 2026, 09:30 UTC'))->toMail($user),
             'sample-notice' => fn () => (new MailMessage)
                 ->subject('Sample notice')

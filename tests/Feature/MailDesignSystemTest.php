@@ -37,7 +37,7 @@ it('renders brand header, footer and escapes injected markup', function (string 
 
 it('includes notification settings except on security mail', function (string $name) {
     $out = MailPreviewRegistry::render($name);
-    $security = in_array($name, ['reset-password', 'password-changed'], true);
+    $security = in_array($name, ['reset-password', 'password-changed', 'verify-email'], true);
 
     foreach (['html', 'text'] as $kind) {
         $security
