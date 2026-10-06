@@ -229,32 +229,32 @@
 <body class="min-h-screen bg-white text-ink antialiased">
 
     {{-- ---------------- Utility bar (desktop) ---------------- --}}
-    <div class="hidden bg-bark-800 text-white lg:block">
-        <div class="mx-auto flex h-9 max-w-[1400px] items-center gap-6 px-6 text-[11px]">
-            <ul class="flex items-center gap-5">
-                @foreach ([__('messages.utility.verified_suppliers'), __('messages.utility.export_documentation'), __('messages.utility.global_buyer_network')] as $item)
-                    <li class="flex items-center gap-1.5">
+    <div class="hidden overflow-hidden whitespace-nowrap bg-bark-800 text-white lg:block" data-utility-bar>
+        <div class="mx-auto flex h-9 max-w-[1400px] items-center gap-6 overflow-hidden px-6 text-[11px]">
+            <ul class="flex min-w-0 items-center gap-5 overflow-hidden">
+                @foreach ([__('messages.utility.verified_suppliers'), __('messages.utility.export_documentation'), __('messages.utility.global_buyer_network')] as $i => $item)
+                    <li @class(['flex shrink-0 items-center gap-1.5 whitespace-nowrap', 'hidden xl:flex' => $i === 1, 'hidden 2xl:flex' => $i === 2])>
                         <x-heroicon-s-check-badge class="h-3.5 w-3.5 text-forest-300" />
                         <span>{{ $item }}</span>
                     </li>
                 @endforeach
             </ul>
-            <div class="ml-auto flex items-center gap-5">
+            <div class="ml-auto flex shrink-0 items-center gap-5 whitespace-nowrap">
                 @if ($headerPhone = config('contact.phones.0'))
-                    <a href="tel:{{ preg_replace('/[^0-9+]/', '', $headerPhone) }}" class="flex items-center gap-1.5 transition hover:text-forest-200">
+                    <a href="tel:{{ preg_replace('/[^0-9+]/', '', $headerPhone) }}" class="flex shrink-0 items-center whitespace-nowrap gap-1.5 transition hover:text-forest-200">
                         <x-heroicon-s-phone class="h-3.5 w-3.5 text-forest-300" />
                         {{ $headerPhone }}
                     </a>
                 @endif
                 @php($waDigits = preg_replace('/\D/', '', (string) config('contact.whatsapp')))
                 @if ($waDigits !== '')
-                    <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 transition hover:text-forest-200">
+                    <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener noreferrer" class="flex shrink-0 items-center gap-1.5 whitespace-nowrap transition hover:text-forest-200">
                         <x-heroicon-s-chat-bubble-left-ellipsis class="h-3.5 w-3.5 text-forest-300" />
                         {{ __('site.header.whatsapp') }}
                     </a>
                 @endif
                 @if ($headerEmail = config('contact.emails.0'))
-                    <a href="mailto:{{ $headerEmail }}" class="flex items-center gap-1.5 transition hover:text-forest-200">
+                    <a href="mailto:{{ $headerEmail }}" class="hidden shrink-0 items-center whitespace-nowrap xl:flex gap-1.5 transition hover:text-forest-200">
                         <x-heroicon-s-envelope class="h-3.5 w-3.5 text-forest-300" />
                         {{ $headerEmail }}
                     </a>
@@ -267,18 +267,18 @@
     {{-- ---------------- Header ---------------- --}}
     <header x-data="{ mobileMenu: false, mobileSearch: false, resources: false, domesticMarket: false }"
             class="sticky top-0 z-40 border-b border-sand-200 bg-white">
-        <div class="mx-auto flex h-16 max-w-[1400px] items-center gap-2 px-4 sm:gap-4 lg:h-[72px] lg:px-6">
+        <div class="mx-auto flex h-16 max-w-[1400px] items-center gap-2 px-4 sm:gap-4 xl:h-[72px] xl:px-6">
 
             {{-- Mobile: back on deep screens, hamburger elsewhere --}}
             @if ($showBack)
                 <a href="javascript:history.back()" data-native-ignore
-                   class="-ml-1 flex h-10 w-10 items-center justify-center rounded-lg text-ink lg:hidden"
+                   class="-ml-1 flex h-10 w-10 items-center justify-center rounded-lg text-ink xl:hidden"
                    aria-label="Go back">
                     <x-heroicon-m-chevron-left class="h-7 w-7" />
                 </a>
             @else
                 <button type="button" @click="mobileMenu = true"
-                        class="-ml-1 flex h-10 w-10 items-center justify-center rounded-lg text-ink lg:hidden"
+                        class="-ml-1 flex h-10 w-10 items-center justify-center rounded-lg text-ink xl:hidden"
                         aria-label="Open menu">
                     <x-heroicon-o-bars-3 class="h-7 w-7" />
                 </button>
@@ -286,27 +286,27 @@
 
             <a href="{{ route('home') }}" class="flex shrink-0 items-center">
                 <img src="/brand/logo-600.png" alt="Cameroon Timber Hub"
-                     class="h-9 w-auto sm:h-10 lg:h-12" width="600" height="200">
+                     class="h-9 w-auto sm:h-10 xl:h-12" width="600" height="200">
             </a>
 
             {{-- Instant search (wide screens); lg-only gets an icon link to /search. --}}
-            <x-search-suggest id="header-search" class="ml-4 hidden w-56 xl:block 2xl:w-72" />
+            <x-search-suggest id="header-search" class="ml-4 hidden w-72 2xl:block" />
 
             {{-- Desktop nav --}}
-            <nav class="ml-auto hidden items-center gap-7 lg:flex">
-                <a href="{{ url('/search') }}" class="text-ink hover:text-forest-700 xl:hidden" aria-label="{{ __('messages.nav.search') }}">
+            <nav class="ml-auto hidden items-center gap-5 whitespace-nowrap xl:flex 2xl:gap-7">
+                <a href="{{ url('/search') }}" class="shrink-0 text-ink hover:text-forest-700 2xl:hidden" aria-label="{{ __('messages.nav.search') }}">
                     <x-heroicon-o-magnifying-glass class="h-5 w-5" />
                 </a>
                 @foreach ($nav as $item)
                     <a href="{{ $item['url'] }}" @class([
-                        'relative py-2 text-sm font-medium transition',
+                        'relative whitespace-nowrap py-2 text-sm font-medium transition',
                         'text-forest-700 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-forest-700' => $item['active'],
                         'text-ink hover:text-forest-700' => ! $item['active'],
                     ])>{{ $item['label'] }}</a>
                 @endforeach
 
-                <div class="relative" @mouseenter="resources = true" @mouseleave="resources = false">
-                    <button type="button" class="flex items-center gap-1 py-2 text-sm font-medium text-ink transition hover:text-forest-700">
+                <div class="relative shrink-0" @mouseenter="resources = true" @mouseleave="resources = false">
+                    <button type="button" class="flex items-center gap-1 whitespace-nowrap py-2 text-sm font-medium text-ink transition hover:text-forest-700">
                         {{ __('messages.nav.resources') }} <x-heroicon-m-chevron-down class="h-4 w-4" />
                     </button>
                     <div x-show="resources" x-cloak x-transition.opacity
@@ -314,11 +314,16 @@
                         @foreach ($resources as $r)
                             <a href="{{ $r['url'] }}" class="block px-4 py-2 text-sm text-ink transition hover:bg-sand-100 hover:text-forest-700">{{ $r['label'] }}</a>
                         @endforeach
+                        <div class="mt-1 border-t border-sand-200 pt-1 2xl:hidden">
+                            <a href="{{ route('about') }}" class="block whitespace-nowrap px-4 py-2 text-sm text-ink transition hover:bg-sand-100 hover:text-forest-700">{{ __('messages.nav.about_us') }}</a>
+                            <a href="{{ route('contact') }}" class="block whitespace-nowrap px-4 py-2 text-sm text-ink transition hover:bg-sand-100 hover:text-forest-700">{{ __('messages.nav.contact') }}</a>
+                            <a href="{{ route('mobile.app') }}" class="block whitespace-nowrap px-4 py-2 text-sm text-ink transition hover:bg-sand-100 hover:text-forest-700">{{ __('messages.nav.mobile_app') }}</a>
+                        </div>
                     </div>
                 </div>
 
-                <div class="relative" @mouseenter="domesticMarket = true" @mouseleave="domesticMarket = false">
-                    <button type="button" class="flex items-center gap-1 py-2 text-sm font-medium text-ink transition hover:text-forest-700">
+                <div class="relative shrink-0" @mouseenter="domesticMarket = true" @mouseleave="domesticMarket = false">
+                    <button type="button" class="flex items-center gap-1 whitespace-nowrap py-2 text-sm font-medium text-ink transition hover:text-forest-700">
                         {{ __('messages.nav.domestic_market') }} <x-heroicon-m-chevron-down class="h-4 w-4" />
                     </button>
                     <div x-show="domesticMarket" x-cloak x-transition.opacity
@@ -330,42 +335,44 @@
                 </div>
 
                 <a href="{{ route('about') }}" @class([
-                    'py-2 text-sm font-medium transition',
+                    'hidden whitespace-nowrap py-2 text-sm font-medium transition 2xl:inline',
                     'text-forest-700' => request()->routeIs('about'),
                     'text-ink hover:text-forest-700' => ! request()->routeIs('about'),
                 ])>{{ __('messages.nav.about_us') }}</a>
                 <a href="{{ route('contact') }}" @class([
-                    'py-2 text-sm font-medium transition',
+                    'hidden whitespace-nowrap py-2 text-sm font-medium transition 2xl:inline',
                     'text-forest-700' => request()->routeIs('contact'),
                     'text-ink hover:text-forest-700' => ! request()->routeIs('contact'),
                 ])>{{ __('messages.nav.contact') }}</a>
                 <a href="{{ route('mobile.app') }}" @class([
-                    'py-2 text-sm font-medium transition',
+                    'hidden whitespace-nowrap py-2 text-sm font-medium transition 2xl:inline',
                     'text-forest-700' => request()->routeIs('mobile.app'),
                     'text-ink hover:text-forest-700' => ! request()->routeIs('mobile.app'),
                 ])>{{ __('messages.nav.mobile_app') }}</a>
+                <a href="{{ route('sme.programme') }}" data-nav-sme
+                   class="shrink-0 whitespace-nowrap rounded-full bg-forest-700 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-forest-600">{{ __('messages.home.join_as_a_supplier') }}</a>
             </nav>
 
             {{-- Desktop auth actions --}}
-            <div class="ml-6 hidden items-center gap-3 lg:flex">
+            <div class="ml-4 hidden shrink-0 items-center gap-2 whitespace-nowrap xl:flex 2xl:ml-6 2xl:gap-3">
                 @auth
                     <a href="{{ route('account.index') }}"
-                       class="rounded-lg border border-forest-700 px-5 py-2 text-sm font-semibold text-forest-700 transition hover:bg-forest-50">{{ __('messages.nav.account') }}</a>
+                       class="rounded-lg border border-forest-700 whitespace-nowrap px-4 py-2 text-sm font-semibold 2xl:px-5 text-forest-700 transition hover:bg-forest-50">{{ __('messages.nav.account') }}</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit"
-                                class="rounded-lg bg-forest-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-forest-600">{{ __('messages.nav.log_out') }}</button>
+                                class="rounded-lg bg-forest-700 whitespace-nowrap px-4 py-2 text-sm font-semibold 2xl:px-5 text-white transition hover:bg-forest-600">{{ __('messages.nav.log_out') }}</button>
                     </form>
                 @else
                     <a href="{{ route('login') }}"
-                       class="rounded-lg border border-forest-700 px-5 py-2 text-sm font-semibold text-forest-700 transition hover:bg-forest-50">{{ __('messages.nav.log_in') }}</a>
+                       class="rounded-lg border border-forest-700 whitespace-nowrap px-4 py-2 text-sm font-semibold 2xl:px-5 text-forest-700 transition hover:bg-forest-50">{{ __('messages.nav.log_in') }}</a>
                     <a href="{{ route('register') }}"
-                       class="rounded-lg bg-forest-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-forest-600">{{ __('messages.nav.join_now') }}</a>
+                       class="rounded-lg bg-forest-700 whitespace-nowrap px-4 py-2 text-sm font-semibold 2xl:px-5 text-white transition hover:bg-forest-600">{{ __('messages.nav.join_now') }}</a>
                 @endauth
             </div>
 
             {{-- Mobile actions --}}
-            <div class="ml-auto flex items-center gap-1 lg:hidden">
+            <div class="ml-auto flex items-center gap-1 xl:hidden">
                 <x-lang-toggle variant="header" :labels="$localeLabels" :more="false" class="mr-1" />
                 <button type="button" @click="mobileSearch = ! mobileSearch; $nextTick(() => mobileSearch && document.getElementById('mobile-header-search').focus())"
                         class="flex h-10 w-10 items-center justify-center rounded-lg text-ink" aria-label="{{ __('messages.nav.search') }}"
@@ -379,12 +386,12 @@
         </div>
 
         {{-- Mobile instant search panel --}}
-        <div id="mobile-search-panel" x-show="mobileSearch" x-cloak class="border-t border-sand-200 px-4 py-2 lg:hidden">
+        <div id="mobile-search-panel" x-show="mobileSearch" x-cloak class="border-t border-sand-200 px-4 py-2 xl:hidden">
             <x-search-suggest id="mobile-header-search" class="w-full" />
         </div>
 
         {{-- Mobile slide-in menu --}}
-        <div x-show="mobileMenu" x-cloak class="fixed inset-0 z-50 lg:hidden">
+        <div x-show="mobileMenu" x-cloak class="fixed inset-0 z-50 xl:hidden">
             <div class="absolute inset-0 bg-black/40" @click="mobileMenu = false"></div>
             <div x-show="mobileMenu" x-transition:enter="transition ease-out duration-200"
                  x-transition:enter-start="-translate-x-full" x-transition:enter-end="translate-x-0"
@@ -406,6 +413,7 @@
                     <a href="{{ route('about') }}" class="block rounded-lg px-3 py-3 text-[15px] font-medium text-ink">{{ __('messages.nav.about_us') }}</a>
                     <a href="{{ route('contact') }}" class="block rounded-lg px-3 py-3 text-[15px] font-medium text-ink">{{ __('messages.nav.contact') }}</a>
                     <a href="{{ route('mobile.app') }}" class="block rounded-lg px-3 py-3 text-[15px] font-medium text-ink">{{ __('messages.nav.mobile_app') }}</a>
+                    <a href="{{ route('sme.programme') }}" data-drawer-sme class="mx-3 mb-1 mt-3 block rounded-lg bg-forest-700 px-4 py-2.5 text-center text-sm font-semibold text-white">{{ __('messages.home.join_as_a_supplier') }}</a>
                     <p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-ink-soft">{{ __('messages.nav.resources') }}</p>
                     @foreach ($resources as $r)
                         <a href="{{ $r['url'] }}" class="block rounded-lg px-3 py-2.5 text-[15px] text-ink">{{ $r['label'] }}</a>
@@ -495,7 +503,7 @@
     {{-- ---------------- Footer ---------------- --}}
     <footer class="bg-bark-700 text-sand-200">
         <div class="mx-auto max-w-[1400px] px-6 py-12">
-            <div class="grid gap-10 lg:grid-cols-[1.6fr_repeat(4,1fr)_1.6fr]">
+            <div class="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))_minmax(0,1.6fr)]">
                 <div>
                     <img src="/brand/logo-600.png" alt="Cameroon Timber Hub" class="h-11 w-auto brightness-0 invert" width="600" height="200" loading="lazy">
                     <p class="mt-4 max-w-xs text-[13px] leading-relaxed text-sand-300/80">
