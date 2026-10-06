@@ -126,27 +126,44 @@ class SupplierProductResource extends JsonResource
     }
 
     /**
-     * @return list<array{id: int|string, url: string, alt: string, is_primary: bool}>
+     * Every photo, in position order, each with an absolute url. A legacy
+     * `primary_image_path` with no gallery row yet is listed first with the
+     * alias id "primary" (the API accepts that alias).
+     *
+     * @return list<array{id: int|string, url: string, is_primary: bool, position: int, alt: string}>
      */
     private function manageableImages(): array
     {
         /** @var Product $product */
         $product = $this->resource;
         $out = [];
-
-        $primary = $product->publicImage($product->primary_image_path);
-        if ($primary !== null) {
-            $out[] = ['id' => 'primary', 'url' => $primary, 'alt' => (string) $product->name, 'is_primary' => true];
-        }
+        $primaryPath = $product->primary_image_path;
+        $primaryListed = false;
 
         foreach ($product->images as $image) {
-            $url = $product->publicImage($image->path);
-            if ($url !== null) {
-                $out[] = ['id' => $image->getKey(), 'url' => $url, 'alt' => (string) $image->alt, 'is_primary' => false];
+            $url = $this->absolute($product->publicImage($image->path));
+            if ($url === null) {
+                continue;
             }
+            $isPrimary = filled($primaryPath) && $image->path === $primaryPath;
+            $primaryListed = $primaryListed || $isPrimary;
+            $out[] = ['id' => $image->getKey(), 'url' => $url, 'is_primary' => $isPrimary, 'position' => (int) $image->sort_order, 'alt' => (string) $image->alt];
+        }
+
+        if (! $primaryListed && ($url = $this->absolute($product->publicImage($primaryPath))) !== null) {
+            array_unshift($out, ['id' => 'primary', 'url' => $url, 'is_primary' => true, 'position' => 0, 'alt' => (string) $product->name]);
         }
 
         return $out;
+    }
+
+    private function absolute(?string $url): ?string
+    {
+        if ($url === null || str_starts_with($url, 'http')) {
+            return $url;
+        }
+
+        return url($url);
     }
 
     /**

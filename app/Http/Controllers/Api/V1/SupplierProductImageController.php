@@ -5,48 +5,27 @@ namespace App\Http\Controllers\Api\V1;
 use App\Exceptions\Api\ApiException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\SupplierProductResource;
+use App\Models\Product;
+use App\Models\ProductImage;
 use App\Services\SupplierApiScope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Product photo upload over token auth.
+ * Product photo gallery over token auth.
  *
- * IMPORTANT scope note, from reading the actual Filament form: the web
- * product form (`ProductForm::configure()`) has exactly ONE image field —
- * `FileUpload::make('primary_image_path')->image()->imageEditor()
- * ->disk('public')->directory('products')` — and there is no `->maxSize()`
- * or `->acceptedFileTypes()` call on it. `Product::images()` (the
- * `ProductImage` HasMany) and the `product_images` table exist in the schema
- * and are rendered on the public detail page (`Product::galleryImages()`),
- * but there is NO Filament RelationManager, form field, or any other write
- * path anywhere in the app that lets a supplier create, delete or reorder a
- * `ProductImage` row — `grep -rl ProductImage app resources routes database`
- * turns up only the model, `Product.php`'s read-only `galleryImages()`, and
- * a factory used solely by tests/seeders. A gallery-management API (add
- * image #2, delete image #3, drag to reorder) would be inventing a feature
- * that does not exist on the web, which the task instructions for this
- * change explicitly say not to do.
+ * Every photo is a `product_images` row; `products.primary_image_path` is
+ * kept equal to the primary row's path so the web code (and the public
+ * resources) keep working. Uploads ADD a photo (the first one becomes
+ * primary) and are capped by the company plan (`Company::maxGalleryImages()`,
+ * the `max_gallery` plan feature) with `422 gallery_limit_reached`.
  *
- * So `store` mirrors the ONE real capability: uploading/replacing the single
- * `primary_image_path`. The released mobile app also calls
- * `DELETE .../images/{image}` and `PATCH .../images/order`, so those exist
- * too, but only over what is already there: `{image}` is `primary` (clears
- * `primary_image_path`) or the id of one of THIS product's `product_images`
- * rows (as listed in SupplierProductResource `images[]`); `order` rewrites
- * `product_images.sort_order` (the primary image is always first and is
- * ignored in the list). Removing the primary image of an active product is
- * allowed — it simply has no photo until a new one is uploaded.
- *
- * The `image` validation rule (real image files only) mirrors the form's
- * `->image()` call. Since the component itself sets no size cap, a defensive
- * 10 MB ceiling is applied here — the same number this codebase already uses
- * for `CompanyDocumentController`'s uploads (`StoreCompanyDocumentRequest`) —
- * rather than leaving multipart uploads completely unbounded from the API.
- * Both surfaces now share a 5 MB cap and jpg/png/webp types (the web form
- * gained `->maxSize(5120)->acceptedFileTypes(...)`), and replacing an image
- * deletes the previous file from the public disk.
+ * `{image}` is a numeric id of one of THIS product's rows; the legacy alias
+ * `primary` still resolves to the current primary row for older app builds.
+ * Validation mirrors the web form: real images, jpg/png/webp, max 5 MB; the
+ * file is stored under an unguessable name on the public disk.
  */
 class SupplierProductImageController extends Controller
 {
@@ -59,22 +38,37 @@ class SupplierProductImageController extends Controller
 
         $request->validate([
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'alt' => ['nullable', 'string', 'max:255'],
+            'is_primary' => ['nullable', 'boolean'],
         ]);
 
-        $previous = $record->primary_image_path;
-        $path = $request->file('image')->store('products', 'public');
+        DB::transaction(function () use ($request, $record) {
+            // Serialise concurrent uploads so the plan limit cannot be raced.
+            Product::query()->whereKey($record->id)->lockForUpdate()->first();
+            $record->refresh();
+            $record->materializePrimaryImage();
 
-        $record->update(['primary_image_path' => $path]);
+            $limit = $record->company->maxGalleryImages();
+            if ($record->images()->count() >= $limit) {
+                throw new ApiException(422, 'gallery_limit_reached', "Your plan allows up to {$limit} photos per product. Remove a photo or upgrade your plan to add more.");
+            }
 
-        // Replacing the primary image must not orphan the old file.
-        if (filled($previous) && $previous !== $path && ! str_starts_with($previous, 'http')) {
-            Storage::disk('public')->delete($previous);
-        }
+            $path = $request->file('image')->store('products', 'public');
+            $max = $record->images()->reorder()->max('sort_order');
 
-        return response()->json([
-            'message' => 'Image uploaded.',
-            'data' => new SupplierProductResource($record->fresh()->load('species')),
-        ], 201);
+            $image = $record->images()->create([
+                'path' => $path,
+                'alt' => $request->input('alt'),
+                'sort_order' => $max === null ? 1 : max(1, (int) $max + 1),
+                'is_primary' => false,
+            ]);
+
+            if (blank($record->primary_image_path) || $request->boolean('is_primary')) {
+                $record->setPrimaryImage($image);
+            }
+        });
+
+        return $this->respond($record, 'Image uploaded.', 201);
     }
 
     public function destroy(Request $request, int|string $product, string $image): JsonResponse
@@ -82,28 +76,40 @@ class SupplierProductImageController extends Controller
         $record = $this->scope->product($request->user(), $product);
         SupplierProductController::assertCanManage($request, $record);
 
-        if ($image === 'primary') {
-            $path = $record->primary_image_path;
-            if (blank($path)) {
-                throw new ApiException(404, 'not_found', 'This product has no primary image.');
-            }
-
-            $record->update(['primary_image_path' => null]);
-            $this->deleteFile($path);
-        } else {
-            $row = ctype_digit($image) ? $record->images()->whereKey((int) $image)->first() : null;
-            if ($row === null) {
-                throw new ApiException(404, 'not_found', 'Image not found.');
-            }
-
+        $path = null;
+        DB::transaction(function () use ($record, $image, &$path) {
+            Product::query()->whereKey($record->id)->lockForUpdate()->first();
+            $record->refresh();
+            $row = $this->resolve($record, $image);
+            $wasPrimary = $row->is_primary || $row->path === $record->primary_image_path;
+            $path = $row->path;
             $row->delete();
-            $this->deleteFile($row->path);
+
+            if ($wasPrimary) {
+                $record->setPrimaryImage($record->images()->reorder()->orderBy('sort_order')->orderBy('id')->first());
+            }
+        });
+
+        // Only remove the file when nothing still points at it.
+        if (! ProductImage::query()->where('path', $path)->exists() && $record->fresh()->primary_image_path !== $path) {
+            $this->deleteFile($path);
         }
 
-        return response()->json([
-            'message' => 'Image removed.',
-            'data' => new SupplierProductResource($record->fresh()->load('species')),
-        ]);
+        return $this->respond($record, 'Image removed.');
+    }
+
+    public function primary(Request $request, int|string $product, string $image): JsonResponse
+    {
+        $record = $this->scope->product($request->user(), $product);
+        SupplierProductController::assertCanManage($request, $record);
+
+        DB::transaction(function () use ($record, $image) {
+            Product::query()->whereKey($record->id)->lockForUpdate()->first();
+            $record->refresh();
+            $record->setPrimaryImage($this->resolve($record, $image));
+        });
+
+        return $this->respond($record, 'Primary image updated.');
     }
 
     public function reorder(Request $request, int|string $product): JsonResponse
@@ -113,21 +119,54 @@ class SupplierProductImageController extends Controller
 
         $data = $request->validate(['ids' => ['required', 'array', 'max:100'], 'ids.*' => ['required']]);
 
-        $ids = collect($data['ids'])->map(fn ($id) => (string) $id)->reject(fn ($id) => $id === 'primary')->values();
-        $owned = $record->images()->pluck('id')->map(fn ($id) => (string) $id);
+        DB::transaction(function () use ($record, $data) {
+            Product::query()->whereKey($record->id)->lockForUpdate()->first();
+            $record->refresh();
+            $record->materializePrimaryImage();
 
-        if ($ids->diff($owned)->isNotEmpty()) {
-            throw new ApiException(422, 'validation_failed', 'Unknown image id.', ['ids' => ['One or more ids are not images of this product.']]);
+            $rows = $record->images()->reorder()->orderBy('sort_order')->orderBy('id')->get();
+            $primaryId = $rows->first(fn ($r) => $r->path === $record->primary_image_path)?->id;
+            $owned = $rows->pluck('id')->map(fn ($id) => (string) $id);
+
+            $ids = collect($data['ids'])
+                ->map(fn ($id) => (string) ($id === 'primary' ? $primaryId : $id))
+                ->filter(fn ($id) => $id !== '')
+                ->unique()
+                ->values();
+
+            if ($ids->diff($owned)->isNotEmpty()) {
+                throw new ApiException(422, 'validation_failed', 'Unknown image id.', ['ids' => ['One or more ids are not images of this product.']]);
+            }
+
+            // Listed ids first, in the given order; unlisted keep their order after.
+            $ordered = $ids->merge($owned->diff($ids))->values();
+            foreach ($ordered as $position => $id) {
+                ProductImage::query()->whereKey((int) $id)->update(['sort_order' => $position + 1]);
+            }
+        });
+
+        return $this->respond($record, 'Images reordered.');
+    }
+
+    private function resolve(Product $record, string $image): ProductImage
+    {
+        $record->materializePrimaryImage();
+
+        if ($image === 'primary') {
+            $row = $record->images()->reorder()->where('path', (string) $record->primary_image_path)->orderBy('id')->first();
+        } else {
+            $row = ctype_digit($image) ? $record->images()->whereKey((int) $image)->first() : null;
         }
 
-        foreach ($ids as $position => $id) {
-            $record->images()->whereKey((int) $id)->update(['sort_order' => $position + 1]);
-        }
+        return $row ?? throw new ApiException(404, 'not_found', 'Image not found.');
+    }
 
+    private function respond(Product $record, string $message, int $status = 200): JsonResponse
+    {
         return response()->json([
-            'message' => 'Images reordered.',
-            'data' => new SupplierProductResource($record->fresh()->load('species')),
-        ]);
+            'message' => $message,
+            'data' => new SupplierProductResource($record->fresh()->load(['species', 'images'])),
+        ], $status);
     }
 
     private function deleteFile(?string $path): void

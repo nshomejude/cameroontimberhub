@@ -139,6 +139,51 @@ class Product extends Model
         return $this->hasMany(ProductImage::class)->orderBy('sort_order');
     }
 
+    /**
+     * Make sure the legacy `primary_image_path` column has a matching gallery
+     * row (web-form uploads write only the column). Idempotent.
+     */
+    public function materializePrimaryImage(): void
+    {
+        $path = $this->primary_image_path;
+
+        if (blank($path)) {
+            return;
+        }
+
+        $row = ProductImage::query()->where('product_id', $this->id)->where('path', $path)->orderBy('id')->first();
+
+        if ($row === null) {
+            $min = ProductImage::query()->where('product_id', $this->id)->min('sort_order');
+            ProductImage::query()->create([
+                'product_id' => $this->id,
+                'path' => $path,
+                'alt' => $this->name,
+                'sort_order' => $min === null ? 0 : min(0, (int) $min - 1),
+                'is_primary' => true,
+            ]);
+        } elseif (! $row->is_primary) {
+            $row->update(['is_primary' => true]);
+        }
+
+        $this->unsetRelation('images');
+    }
+
+    /** Point the primary flag and `primary_image_path` at $image (or clear both). */
+    public function setPrimaryImage(?ProductImage $image): void
+    {
+        ProductImage::query()->where('product_id', $this->id)->where('is_primary', true)
+            ->when($image, fn ($q) => $q->where('id', '!=', $image->id))
+            ->update(['is_primary' => false]);
+
+        if ($image !== null && ! $image->is_primary) {
+            $image->update(['is_primary' => true]);
+        }
+
+        $this->forceFill(['primary_image_path' => $image?->path])->save();
+        $this->unsetRelation('images');
+    }
+
     /** TimberLot rows tracing this listing (TimberLot::product() belongsTo) — the traceability API's source, never queried per-row (see ProductResource::traceability()). */
     public function lots(): HasMany
     {

@@ -299,7 +299,7 @@ it('rejects creating straight into active from Filament without the quality mini
 
 /* ---------------------------------------------------- 9. images */
 
-it('rejects oversized images and deletes the replaced primary image', function () {
+it('rejects oversized images and keeps earlier photos when another is uploaded', function () {
     Storage::fake('public');
     $company = Company::factory()->publiclyVisible()->create();
     $user = publishingMember($company);
@@ -312,15 +312,17 @@ it('rejects oversized images and deletes the replaced primary image', function (
     $this->actingAs($user, 'sanctum')
         ->postJson("/api/v1/supplier/products/{$product->id}/images", ['image' => UploadedFile::fake()->image('a.jpg')])
         ->assertCreated();
-    $first = $product->fresh()->primary_image_path;
-    Storage::disk('public')->assertExists($first);
+    $uploaded = $product->images()->reorder()->orderByDesc('id')->first()->path;
+    Storage::disk('public')->assertExists($uploaded);
 
+    // A second upload adds a photo; it neither replaces nor deletes the first.
+    $primary = $product->fresh()->primary_image_path;
     $this->actingAs($user, 'sanctum')
         ->postJson("/api/v1/supplier/products/{$product->id}/images", ['image' => UploadedFile::fake()->image('b.jpg')])
         ->assertCreated();
 
-    Storage::disk('public')->assertMissing($first);
-    Storage::disk('public')->assertExists($product->fresh()->primary_image_path);
+    Storage::disk('public')->assertExists($uploaded);
+    expect($product->fresh()->primary_image_path)->toBe($primary);
 });
 
 /* ---------------------------------------------------- 10. archived */

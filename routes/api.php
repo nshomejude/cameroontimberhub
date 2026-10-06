@@ -734,7 +734,11 @@ Route::prefix('v1')->name('api.v1.')->middleware([AssignRequestId::class, 'throt
                 ->middleware('throttle:api-upload')->name('products.images.store');
             // `order` before `{image}` so the static segment wins.
             Route::patch('products/{product}/images/order', [SupplierProductImageController::class, 'reorder'])
+                ->middleware('throttle:api-decision')->name('products.images.order');
+            Route::patch('products/{product}/images/reorder', [SupplierProductImageController::class, 'reorder'])
                 ->middleware('throttle:api-decision')->name('products.images.reorder');
+            Route::post('products/{product}/images/{image}/primary', [SupplierProductImageController::class, 'primary'])
+                ->middleware('throttle:api-decision')->name('products.images.primary');
             Route::delete('products/{product}/images/{image}', [SupplierProductImageController::class, 'destroy'])
                 ->middleware('throttle:api-decision')->name('products.images.destroy');
 

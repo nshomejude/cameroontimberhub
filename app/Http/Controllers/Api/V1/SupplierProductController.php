@@ -60,7 +60,7 @@ class SupplierProductController extends Controller
 
         $products = $this->scope->products($request->user())
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
-            ->with(['species', 'company'])
+            ->with(['species', 'company', 'images'])
             ->paginate(15);
 
         return SupplierProductResource::collection($products);

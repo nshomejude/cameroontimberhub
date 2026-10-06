@@ -13,6 +13,11 @@ class ProductImage extends Model
 
     protected $guarded = ['id'];
 
+    protected function casts(): array
+    {
+        return ['is_primary' => 'boolean'];
+    }
+
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);

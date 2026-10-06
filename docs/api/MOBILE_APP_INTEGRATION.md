@@ -995,14 +995,30 @@ do the same through `App\Actions\Account\DeleteAccount`.
   notifications (`dispute_opened`, `dispute_reply`) now carry `dispute_id`
   next to `reference` (the order reference) so the app can open
   `/orders/{reference}/disputes/{dispute_id}` directly.
-- **Product images**: `SupplierProductResource.images[]` =
-  `[{id, url, alt, is_primary}]` — the primary image has `id: "primary"`,
-  gallery (`product_images`) rows their numeric id.
-  `DELETE /supplier/products/{product}/images/{id}` removes one (file deleted
-  too; `404` for an id not on this product). `PATCH
-  /supplier/products/{product}/images/order` body `{ids: [...]}` sets
-  gallery `sort_order` (`"primary"` is ignored — it is always first; `422` for
-  foreign ids). Removing the primary image of an active product is allowed.
+- **Product images (multi-photo gallery)**: every photo is a gallery row;
+  `SupplierProductResource.images[]` =
+  `[{id, url (absolute), is_primary, position, alt}]` in position order
+  (`primary_image_url` / `gallery` are unchanged; `primary_image_path` always
+  equals the primary photo). Endpoints (all supplier-scoped, other company's
+  product or image -> `404`):
+  - `POST /supplier/products/{product}/images` (multipart `image`, optional
+    `alt`, optional `is_primary=1`; jpg/png/webp, max 5 MB) **adds** a photo;
+    the first photo becomes primary, later uploads never replace it. When the
+    plan's `max_gallery` is reached (default 3 on Free) the call returns
+    `422 {"error": {"code": "gallery_limit_reached", ...}}` — show an upgrade
+    prompt. Validation errors use `422 validation_failed` with
+    `error.details.image`.
+  - `DELETE /supplier/products/{product}/images/{id}` removes one (file
+    deleted too). Deleting the primary promotes the next photo (or clears the
+    primary when none is left). The legacy id `primary` still works.
+  - `POST /supplier/products/{product}/images/{id}/primary` makes that photo
+    primary.
+  - `PATCH /supplier/products/{product}/images/reorder` (alias `.../order`)
+    body `{ids: [...]}` sets positions in the given order (`"primary"` is
+    accepted as an alias; unlisted photos follow; `422` for foreign ids).
+  All return the updated product in `data`. Legacy products with only
+  `primary_image_path` appear as a single image (id `primary` until the first
+  gallery write materialises its row).
 - **`POST /conversations`** also accepts `company_slug` (alias of `company`)
   and `product_slug` (must belong to that company), and `body` is optional —
   without it the thread is started/reused and no message is posted.
