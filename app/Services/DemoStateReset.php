@@ -9,6 +9,7 @@ use App\Models\NotificationPreference;
 use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Puts the one-click demo accounts back into their pristine state so reviewers
@@ -33,6 +34,17 @@ class DemoStateReset
         )));
     }
 
+    private function personaName(User $user): ?string
+    {
+        foreach ((array) config('demo.personas', []) as $persona) {
+            if (is_array($persona) && ($persona['email'] ?? null) === $user->email) {
+                return $persona['name'] ?? null;
+            }
+        }
+
+        return null;
+    }
+
     /** Reset every demo persona user; returns how many users were reset. */
     public function resetAll(): int
     {
@@ -54,9 +66,29 @@ class DemoStateReset
         }
 
         DB::transaction(function () use ($user): void {
-            if ($user->locale !== self::LOCALE) {
-                User::query()->whereKey($user->getKey())->update(['locale' => self::LOCALE]);
-                $user->locale = self::LOCALE;
+            // Restore the persona's display name and wipe free-form profile
+            // fields, so one reviewer's edits never persist for the next.
+            $profile = [
+                'locale' => self::LOCALE,
+                'job_title' => null,
+                'country' => null,
+                'timezone' => null,
+                'bio' => null,
+                'avatar_path' => null,
+            ];
+            $name = $this->personaName($user);
+            if ($name !== null) {
+                $profile['name'] = $name;
+            }
+            $profile = array_intersect_key($profile, array_flip(Schema::getColumnListing('users')));
+
+            $dirty = array_filter($profile, fn ($v, $k) => $user->getAttribute($k) !== $v, ARRAY_FILTER_USE_BOTH);
+            if ($dirty !== []) {
+                User::query()->whereKey($user->getKey())->update($dirty);
+                foreach ($dirty as $k => $v) {
+                    $user->setAttribute($k, $v);
+                }
+                $user->syncOriginal();
             }
 
             NotificationPreference::query()->where('user_id', $user->getKey())->update([

@@ -37,6 +37,7 @@ class EventServiceProvider extends ServiceProvider
         // Blueprint §25 login-anomaly detection (detection/alerting only).
         Login::class => [
             DetectLoginAnomaly::class,
+            \App\Listeners\ResetDemoStateOnLogin::class,
         ],
 
         RfqRoutedToCompany::class => [
