@@ -470,7 +470,7 @@
 
     {{-- Floating WhatsApp button (mobile only; rendered only when a number is configured).
          Sits above the bottom tab bar and lifts above the install chip when that is shown. --}}
-    @if (! empty($waDigits))
+    @if (! empty($waDigits) && ! request()->routeIs('products.show'))
         <div x-data="{ lifted: false }" @pwa-installable.window="lifted = true"
              class="fixed right-3 z-30 lg:hidden"
              :style="'bottom: calc(' + (lifted ? '9rem' : '5.25rem') + ' + env(safe-area-inset-bottom))'"
