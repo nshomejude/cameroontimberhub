@@ -396,7 +396,7 @@
         </div>
 
         {{-- Desktop: two-column band — species panel + dark RFQ card --}}
-        <div class="mx-auto hidden max-w-[80rem] grid-cols-[1fr_25rem] gap-5 px-8 py-8 lg:grid">
+        <div class="mx-auto hidden max-w-[80rem] grid-cols-[minmax(0,1fr)_25rem] gap-5 px-8 py-8 lg:grid">
             <div class="rounded-2xl bg-sand-100 p-6 ring-1 ring-sand-300/60">
                 <div class="flex items-start justify-between gap-6">
                     <h2 class="text-[1.375rem] font-bold text-ink">{{ __('messages.home.popular_species_heading') }}</h2>
@@ -408,12 +408,12 @@
 
                 <ul class="mt-6 grid grid-cols-7 gap-3">
                     @foreach($species->take(7) as $sp)
-                        <li class="text-center">
+                        <li class="min-w-0 text-center">
                             <a href="{{ route('species.show', $sp->slug) }}" class="group block">
                                 <img src="{{ $speciesImg($sp->slug) }}" alt="{{ $sp->common_name }} timber grain"
                                      width="276" height="276" loading="lazy"
                                      class="mx-auto h-[4.5rem] w-[4.5rem] rounded-full object-cover ring-1 ring-black/5 transition group-hover:ring-forest-400">
-                                <span class="mt-3 block text-[1.0625rem] font-medium text-ink">{{ $sp->common_name }}</span>
+                                <span class="mt-3 block break-words text-[1.0625rem] font-medium text-ink">{{ $sp->common_name }}</span>
                             </a>
                         </li>
                     @endforeach

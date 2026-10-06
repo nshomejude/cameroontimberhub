@@ -106,7 +106,9 @@
 @layer base {
     * { -webkit-tap-highlight-color: transparent; }
     html { -webkit-text-size-adjust: 100%; }
-    body { overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
+    /* overflow-x: clip (not hidden) is a backstop against stray horizontal scroll
+       and, unlike hidden, does not break position: sticky on the header. */
+    body { overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; overflow-x: clip; }
     [x-cloak] { display: none !important; }
 }
 
