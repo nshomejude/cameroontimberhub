@@ -58,14 +58,10 @@ it('gives the demo supplier an rfq_routed notification referencing the real rout
     expect($rfqExists)->toBeTrue();
 });
 
-it('either seeds a fitting notification for the logistics persona or documents there is none', function () {
+it('gives the logistics persona a shipment booking-request notification', function () {
     $logistics = demoPersona('logistics');
 
-    // No notification class currently models a company/fleet document event
-    // (DocumentUploadedNotification requires a real Order, which the
-    // logistics persona's company is never a party to), so nothing is
-    // forced here — see DemoLoginSeeder::seedLogisticsNotifications().
-    expect($logistics->notifications()->count())->toBe(0);
+    expect($logistics->notifications()->where('type', \App\Notifications\ShipmentAssignedNotification::class)->count())->toBe(1);
 });
 
 it('does not duplicate notifications when the seeder runs twice', function () {

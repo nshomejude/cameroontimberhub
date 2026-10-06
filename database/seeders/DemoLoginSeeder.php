@@ -38,6 +38,11 @@ use App\Models\TimberLot;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VerificationBadge;
+use App\Models\TransformationRequest;
+use App\Notifications\CompanyVerifiedNotification;
+use App\Notifications\ShipmentAssignedNotification;
+use App\Notifications\TransformationRequestCreatedNotification;
+use App\Notifications\WelcomeNotification;
 use App\Notifications\MessageReceivedNotification;
 use App\Notifications\OrderStatusChangedNotification;
 use App\Notifications\PaymentConfirmedNotification;
@@ -110,6 +115,9 @@ class DemoLoginSeeder extends Seeder
     /** `non_trading`: a non-trading organisation (training provider, the closest valid OrganisationType). */
     private const NON_TRADING_COMPANY = 'Cameroon Timber Academy';
 
+    /** Literal marker identifying the single demo transformation request (idempotency key). */
+    private const DEMO_TRANSFORMATION_NOTE = 'Demo request: kiln-dry 30 m3 of sawn Iroko to 12% moisture.';
+
     public function run(): void
     {
         $this->ensurePrerequisites();
@@ -137,8 +145,10 @@ class DemoLoginSeeder extends Seeder
         $this->wireOrgPersona($this->persona('non_trading'), self::NON_TRADING_COMPANY, 'Cameroon Timber Academy', OrganisationType::TrainingProvider, 'Yaoundé', 'Centre', 'info@timberacademy.example', 'Cameroon Timber Academy trains sawmill and forestry workers and does not trade timber.');
 
         $this->seedNotifications($buyer, $supplier, $logistics);
+        $this->seedOtherPersonaNotifications();
 
         $this->seedBuyerShipment($buyer);
+        $this->seedBuyerFavorites($buyer);
 
         // Map pins for the "nearest sellers" screen (fills NULLs only).
         \App\Support\Geo\SeedCompanyCoordinates::apply();
@@ -174,6 +184,21 @@ class DemoLoginSeeder extends Seeder
     }
 
     /* ---------------------------------------------------------------- buyer */
+
+    /** Bookmarks a few real products and the flagship supplier so the favorites screen is populated. */
+    private function seedBuyerFavorites(User $buyer): void
+    {
+        $products = Product::query()->where('status', ProductStatus::Active)->orderBy('id')->limit(3)->get();
+        $company = Company::query()->where('legal_name', self::SUPPLIER_COMPANY)->first();
+
+        foreach ($products->concat($company ? [$company] : []) as $target) {
+            \App\Models\Favorite::query()->firstOrCreate([
+                'user_id' => $buyer->getKey(),
+                'favoritable_type' => $target::class,
+                'favoritable_id' => $target->getKey(),
+            ]);
+        }
+    }
 
     /**
      * The buyer stays a plain account: no company membership, no staff role.
@@ -274,6 +299,8 @@ class DemoLoginSeeder extends Seeder
                 $orderCompanyId => ['role' => 'owner', 'is_primary' => false],
             ]);
         }
+
+        $this->seedSupplierConversation($supplier, $company);
 
         $leads = app(LeadFlowService::class);
         $companyIds = $supplier->companies()->pluck('companies.id');
@@ -822,6 +849,9 @@ class DemoLoginSeeder extends Seeder
             ['quantity' => 150, 'unit' => 'm3', 'period' => 'month'],
         );
 
+        $this->seedProcessorRequest($company);
+        $this->seedProcessorConversation($processor, $company);
+
         if (! LotTransformation::query()->where('processor_company_id', $company->getKey())->exists()) {
             $speciesId = Species::query()->value('id');
 
@@ -842,6 +872,120 @@ class DemoLoginSeeder extends Seeder
                 processedAt: now()->subDays(4),
                 notes: 'Demo sawing run: logs into Select & Better sawn timber.',
             );
+        }
+    }
+
+    /**
+     * One Pending transformation request from the flagship supplier company
+     * to the demo processor, so the processor's inbox is never empty.
+     */
+    private function seedProcessorRequest(Company $processorCompany): void
+    {
+        $requester = Company::query()->where('legal_name', self::SUPPLIER_COMPANY)->first();
+
+        if ($requester === null || TransformationRequest::query()->where('notes', self::DEMO_TRANSFORMATION_NOTE)->exists()) {
+            return;
+        }
+
+        $request = TransformationRequest::create([
+            'requester_company_id' => $requester->getKey(),
+            'provider_company_id' => $processorCompany->getKey(),
+            'requested_by_user_id' => $requester->users()->value('users.id'),
+            'service' => 'drying',
+            'species_id' => Species::query()->where('slug', 'iroko')->value('id'),
+            'volume_m3' => 30,
+            'input_description' => 'Green sawn Iroko, 50 mm thick.',
+            'target_spec' => '12% moisture content, kiln dried.',
+            'deadline' => now()->addDays(21)->toDateString(),
+            'notes' => self::DEMO_TRANSFORMATION_NOTE,
+            'status' => \App\Enums\TransformationRequestStatus::Pending->value,
+            'timeline' => [],
+        ]);
+
+        $request->appendTimeline(\App\Enums\TransformationRequestStatus::Pending);
+        $request->save();
+    }
+
+    /** A supplier <-> processor thread so the processor's inbox opens populated. */
+    private function seedProcessorConversation(User $processor, Company $processorCompany): void
+    {
+        $requesterCompany = Company::query()->where('legal_name', self::SUPPLIER_COMPANY)->first();
+        $requesterUser = $requesterCompany?->users()->first();
+
+        if ($requesterCompany === null || $requesterUser === null) {
+            return;
+        }
+
+        $conversation = Conversation::query()->firstOrCreate(
+            ['user_id' => $requesterUser->getKey(), 'company_id' => $processorCompany->getKey(), 'subject' => 'Kiln drying capacity for 30 m3 Iroko'],
+            ['topic' => 'general', 'status' => 'open', 'last_message_at' => now()->subHours(10)],
+        );
+
+        ConversationParticipant::query()->firstOrCreate(
+            ['conversation_id' => $conversation->getKey(), 'user_id' => $requesterUser->getKey()],
+            ['role' => ConversationParticipant::ROLE_BUYER],
+        );
+
+        ConversationParticipant::query()->firstOrCreate(
+            ['conversation_id' => $conversation->getKey(), 'user_id' => $processor->getKey()],
+            ['role' => ConversationParticipant::ROLE_SUPPLIER, 'company_id' => $processorCompany->getKey()],
+        );
+
+        if ($conversation->messages()->doesntExist()) {
+            $conversation->messages()->create([
+                'sender_user_id' => $requesterUser->getKey(),
+                'type' => 'text',
+                'body' => 'Hello, can you kiln-dry 30 m3 of sawn Iroko to 12% moisture within three weeks?',
+            ]);
+            $conversation->messages()->create([
+                'sender_user_id' => $processor->getKey(),
+                'sender_company_id' => $processorCompany->getKey(),
+                'type' => 'text',
+                'body' => 'Yes, our kiln has room next week. Please confirm the request in the app.',
+            ]);
+        }
+    }
+
+    /**
+     * A buyer <-> supplier thread with messages on both sides, so the
+     * supplier's inbox opens populated (participants are what the inbox
+     * query scopes on).
+     */
+    private function seedSupplierConversation(User $supplier, Company $company): void
+    {
+        $buyer = User::query()->where('email', config('demo.personas.buyer.email'))->first();
+
+        if ($buyer === null) {
+            return;
+        }
+
+        $conversation = Conversation::query()->firstOrCreate(
+            ['user_id' => $buyer->getKey(), 'company_id' => $company->getKey(), 'subject' => 'Iroko decking, 60 m3 FOB Douala'],
+            ['topic' => 'general', 'status' => 'open', 'last_message_at' => now()->subHours(5)],
+        );
+
+        ConversationParticipant::query()->firstOrCreate(
+            ['conversation_id' => $conversation->getKey(), 'user_id' => $buyer->getKey()],
+            ['role' => ConversationParticipant::ROLE_BUYER],
+        );
+
+        ConversationParticipant::query()->firstOrCreate(
+            ['conversation_id' => $conversation->getKey(), 'user_id' => $supplier->getKey()],
+            ['role' => ConversationParticipant::ROLE_SUPPLIER, 'company_id' => $company->getKey()],
+        );
+
+        if ($conversation->messages()->doesntExist()) {
+            $conversation->messages()->create([
+                'sender_user_id' => $buyer->getKey(),
+                'type' => 'text',
+                'body' => 'Hello, can you supply 60 m3 of Iroko decking boards, FOB Douala?',
+            ]);
+            $conversation->messages()->create([
+                'sender_user_id' => $supplier->getKey(),
+                'sender_company_id' => $company->getKey(),
+                'type' => 'text',
+                'body' => 'Yes, we have the volume available. We will send a formal quote today.',
+            ]);
         }
     }
 
@@ -1389,7 +1533,67 @@ class DemoLoginSeeder extends Seeder
      */
     private function seedLogisticsNotifications(User $logistics): void
     {
-        // Intentionally empty — see the docblock above.
+        // No dedicated class exists for company/fleet documents, but the
+        // carrier IS assigned real shipments (seedLogisticsJobs), so a
+        // "new booking request" for the pending waybill is truthful.
+        $shipment = Shipment::query()->where('waybill_number', 'DEMO-WB-PENDING')->first();
+
+        if ($shipment !== null) {
+            $this->storeNotification($logistics, ShipmentAssignedNotification::class, (new ShipmentAssignedNotification($shipment, true))->toArray($logistics), now()->subHours(8), false);
+        }
+    }
+
+    /**
+     * Processor, carbon developer, carbon buyer and non-trading personas:
+     * an in-app inbox so no reviewer lands on an empty notification centre.
+     * Rows are written straight to the database channel (no mail/push to the
+     * demo addresses). Idempotent: one row per (user, type).
+     */
+    private function seedOtherPersonaNotifications(): void
+    {
+        $processor = User::query()->where('email', config('demo.personas.processor.email'))->first();
+        $request = TransformationRequest::query()->where('notes', self::DEMO_TRANSFORMATION_NOTE)->first();
+
+        if ($processor !== null && $request !== null) {
+            $this->storeNotification($processor, TransformationRequestCreatedNotification::class, (new TransformationRequestCreatedNotification($request))->toArray($processor), now()->subDays(1), false);
+        }
+
+        foreach (['carbon_developer', 'non_trading'] as $key) {
+            $user = User::query()->where('email', config("demo.personas.{$key}.email"))->first();
+            $company = $user?->companies()->first();
+
+            if ($user !== null && $company !== null) {
+                $this->storeNotification($user, CompanyVerifiedNotification::class, (new CompanyVerifiedNotification($company))->toArray($user), now()->subDays(2), false);
+            }
+        }
+
+        $carbonBuyer = User::query()->where('email', config('demo.personas.carbon_buyer.email'))->first();
+
+        if ($carbonBuyer !== null) {
+            $this->storeNotification($carbonBuyer, WelcomeNotification::class, [
+                'type' => 'welcome',
+                'title' => 'Welcome to Cameroon Timber Hub',
+                'body' => 'Browse verified carbon projects and request credits directly from project developers.',
+                'screen' => 'carbon_projects',
+            ], now()->subDays(1), false);
+        }
+    }
+
+    /** One database-notification row per (user, type); skipped when present. */
+    private function storeNotification(User $user, string $type, array $data, \Illuminate\Support\Carbon $at, bool $read): void
+    {
+        if ($user->notifications()->where('type', $type)->exists()) {
+            return;
+        }
+
+        $user->notifications()->create([
+            'id' => (string) Str::uuid(),
+            'type' => $type,
+            'data' => $data,
+            'read_at' => $read ? $at : null,
+            'created_at' => $at,
+            'updated_at' => $at,
+        ]);
     }
 
     /**
@@ -1416,6 +1620,12 @@ class DemoLoginSeeder extends Seeder
     {
         if (Role::query()->doesntExist()) {
             $this->call(RolesAndPermissionsSeeder::class);
+        }
+
+        // Plans carry the feature flags (leads_receive etc.) that put open
+        // requests on the supplier board; a plan-less database hides them.
+        if (Plan::query()->doesntExist()) {
+            $this->call(PlanSeeder::class);
         }
 
         if (DocumentType::query()->doesntExist()) {
