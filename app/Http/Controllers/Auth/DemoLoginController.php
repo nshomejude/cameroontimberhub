@@ -37,7 +37,7 @@ class DemoLoginController extends Controller
     public function __invoke(Request $request, string $persona): RedirectResponse
     {
         /** @var array<string, array{email: string}> $personas */
-        $personas = (array) config('demo.personas', []);
+        $personas = \App\Support\DemoPersonas::allowed();
 
         // Allow-list. Anything that is not one of these three literal keys —
         // an email, `../admin`, an id — never reaches a query.

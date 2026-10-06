@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Logistics\Commands\RecordCheckpointCommand;
 use App\Enums\CompanyStatus;
 use App\Enums\OrderStatus;
+use App\Enums\ShipmentCarrierStatus;
 use App\Enums\OrganisationType;
 use App\Enums\TrackingCheckpointStatus;
 use App\Exceptions\Api\ApiException;
@@ -42,12 +43,31 @@ class SupplierShipmentController extends Controller
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        $page = $this->shipments->visibleTo($request->user())
+        $data = $request->validate([
+            'carrier_status' => ['nullable', Rule::enum(ShipmentCarrierStatus::class)],
+            'order_reference' => ['nullable', 'string', 'max:64'],
+        ]);
+
+        $query = $this->shipments->visibleTo($request->user());
+
+        // Independent of the filters and pagination below.
+        $pendingCount = (clone $query)
+            ->where('carrier_status', ShipmentCarrierStatus::Pending->value)
+            ->count();
+
+        // An unknown or foreign order reference simply matches nothing
+        // (empty list), like every other list filter — visibleTo() already
+        // limits the set to shipments the caller is carrier/supplier of.
+        $page = $query
+            ->when(filled($data['carrier_status'] ?? null), fn ($q) => $q->where('carrier_status', $data['carrier_status']))
+            ->when(filled($data['order_reference'] ?? null), fn ($q) => $q->whereHas('order', fn ($o) => $o->where('reference_code', $data['order_reference'])))
             ->with(['order', 'carrierCompany', 'vehicle', 'driver'])
             ->latest('id')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
-        return SupplierShipmentResource::collection($page);
+        return SupplierShipmentResource::collection($page)
+            ->additional(['meta' => ['pending_count' => $pendingCount]]);
     }
 
     /**

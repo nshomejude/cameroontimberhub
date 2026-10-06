@@ -8,6 +8,14 @@ use App\Enums\OrderPaymentStatus;
 use App\Enums\OrderStatus;
 use App\Enums\OrganisationType;
 use App\Enums\ProductStatus;
+use App\Enums\RfqStatus;
+use App\Enums\RfqType;
+use App\Enums\ShipmentCarrierStatus;
+use App\Enums\TrackingCheckpointStatus;
+use App\Models\CheckpointUpdate;
+use App\Models\Conversation;
+use App\Models\ConversationParticipant;
+use App\Models\Shipment;
 use App\Models\CarbonProject;
 use App\Models\Capacity;
 use App\Models\Company;
@@ -91,6 +99,12 @@ class DemoLoginSeeder extends Seeder
     /** The dedicated demo company the `carbon_developer` persona owns. */
     private const CARBON_DEVELOPER_COMPANY = 'Dja Forest Carbon Sarl';
 
+    /** `carbon_buyer`: a buyer-side organisation (no dedicated carbon-buyer org type exists). */
+    private const CARBON_BUYER_COMPANY = 'Equator Carbon Offsets Ltd';
+
+    /** `non_trading`: a non-trading organisation (training provider, the closest valid OrganisationType). */
+    private const NON_TRADING_COMPANY = 'Cameroon Timber Academy';
+
     public function run(): void
     {
         $this->ensurePrerequisites();
@@ -114,6 +128,8 @@ class DemoLoginSeeder extends Seeder
         $this->wireArtisan($artisan);
         $this->wireRetailer($retailer);
         $this->wireCarbonDeveloper($carbonDeveloper);
+        $this->wireOrgPersona($this->persona('carbon_buyer'), self::CARBON_BUYER_COMPANY, 'Equator Carbon Offsets', OrganisationType::Buyer, 'Douala', 'Littoral', 'offsets@equatorcarbon.example', 'Equator Carbon Offsets buys verified forest carbon credits to offset corporate emissions.');
+        $this->wireOrgPersona($this->persona('non_trading'), self::NON_TRADING_COMPANY, 'Cameroon Timber Academy', OrganisationType::TrainingProvider, 'Yaoundé', 'Centre', 'info@timberacademy.example', 'Cameroon Timber Academy trains sawmill and forestry workers and does not trade timber.');
 
         $this->seedNotifications($buyer, $supplier, $logistics);
 
@@ -356,6 +372,135 @@ class DemoLoginSeeder extends Seeder
         ]);
 
         $this->seedFleet($company);
+        $this->seedLogisticsJobs($company);
+    }
+
+    /**
+     * Carrier-side demo jobs for the logistics persona: three shipments
+     * moved by this company (a pending booking request, one in transit with
+     * two checkpoints, one delivered), one transport RFQ routed to it and a
+     * buyer <-> logistics thread about that RFQ. Everything reuses existing
+     * seeded orders and the demo buyer; every row is keyed on a literal
+     * natural key (waybill / reference code / conversation tuple) so a re-run
+     * creates nothing new. No factories: faker is absent in production.
+     */
+    private function seedLogisticsJobs(Company $carrier): void
+    {
+        $buyer = User::query()->where('email', config('demo.personas.buyer.email'))->first();
+        $orders = Order::query()->orderBy('id')->limit(3)->get();
+
+        if ($orders->isEmpty()) {
+            return;
+        }
+
+        $truck = Vehicle::query()->where('company_id', $carrier->getKey())->where('registration_number', 'CE-4821-A')->first();
+        $driver = Driver::query()->where('company_id', $carrier->getKey())->where('license_number', 'CMR-DL-448120')->first();
+
+        $jobs = [
+            ['DEMO-WB-PENDING', ShipmentCarrierStatus::Pending, 'Douala Port', 'Yaoundé', []],
+            ['DEMO-WB-TRANSIT', ShipmentCarrierStatus::Accepted, 'Kribi Port', 'Douala', [
+                [TrackingCheckpointStatus::Dispatched, 'Kribi Port', 14],
+                [TrackingCheckpointStatus::InTransit, 'Edéa', 6],
+            ]],
+            ['DEMO-WB-DELIVERED', ShipmentCarrierStatus::Accepted, 'Douala Port', 'Bafoussam', [
+                [TrackingCheckpointStatus::Dispatched, 'Douala Port', 96],
+                [TrackingCheckpointStatus::InTransit, 'Nkongsamba', 72],
+                [TrackingCheckpointStatus::Delivered, 'Bafoussam', 48],
+            ]],
+        ];
+
+        foreach ($jobs as $i => [$waybill, $status, $origin, $destination, $checkpoints]) {
+            $order = $orders[$i % $orders->count()];
+            $live = $status === ShipmentCarrierStatus::Accepted;
+
+            $shipment = Shipment::query()->firstOrCreate(
+                ['waybill_number' => $waybill],
+                [
+                    'order_id' => $order->getKey(),
+                    'carrier_company_id' => $carrier->getKey(),
+                    'carrier_status' => $status,
+                    'carrier_responded_at' => $live ? now()->subDays(4) : null,
+                    'vehicle_id' => $live ? $truck?->getKey() : null,
+                    'driver_id' => $live ? $driver?->getKey() : null,
+                    'origin' => $origin,
+                    'destination' => $destination,
+                ],
+            );
+
+            foreach ($checkpoints as $n => [$cpStatus, $location, $hoursAgo]) {
+                CheckpointUpdate::query()->firstOrCreate(
+                    ['trackable_type' => Shipment::class, 'trackable_id' => $shipment->getKey(), 'status' => $cpStatus->value],
+                    [
+                        'tracking_token' => $waybill.'-'.($n + 1),
+                        'location' => $location,
+                        'occurred_at' => now()->subHours($hoursAgo),
+                        'notes' => 'Demo checkpoint',
+                    ],
+                );
+            }
+        }
+
+        $rfq = Rfq::query()->firstOrCreate(
+            ['reference_code' => 'DEMO-TRANSPORT-001'],
+            [
+                'type' => RfqType::Transport,
+                'title' => 'Haul 40 m3 sawn Sapele, Kribi to Douala',
+                'buyer_name' => $buyer?->name ?? 'Demo Buyer',
+                'buyer_email' => $buyer?->email ?? config('demo.personas.buyer.email'),
+                'user_id' => $buyer?->getKey(),
+                'buyer_country_code' => 'CM',
+                'destination_country_code' => 'CM',
+                'notes' => 'Need a flatbed truck for 40 m3 of sawn Sapele from Kribi Port to Douala this week.',
+                'status' => RfqStatus::Approved,
+                'visibility' => 'private',
+                'source' => 'seeder-logistics',
+            ],
+        );
+
+        RfqCompany::query()->firstOrCreate(
+            ['rfq_id' => $rfq->getKey(), 'company_id' => $carrier->getKey()],
+            ['status' => 'sent', 'routed_at' => now()->subDays(1)],
+        );
+
+        if ($buyer === null) {
+            return;
+        }
+
+        $logistics = $carrier->users()->first();
+
+        $conversation = Conversation::query()->firstOrCreate(
+            ['user_id' => $buyer->getKey(), 'company_id' => $carrier->getKey(), 'rfq_id' => $rfq->getKey()],
+            ['subject' => 'Transport request: Kribi to Douala', 'topic' => 'rfq', 'status' => 'open', 'last_message_at' => now()->subHours(3)],
+        );
+
+        ConversationParticipant::query()->firstOrCreate(
+            ['conversation_id' => $conversation->getKey(), 'user_id' => $buyer->getKey()],
+            ['role' => ConversationParticipant::ROLE_BUYER],
+        );
+
+        if ($logistics !== null) {
+            ConversationParticipant::query()->firstOrCreate(
+                ['conversation_id' => $conversation->getKey(), 'user_id' => $logistics->getKey()],
+                ['role' => ConversationParticipant::ROLE_SUPPLIER, 'company_id' => $carrier->getKey()],
+            );
+        }
+
+        if ($conversation->messages()->doesntExist()) {
+            $conversation->messages()->create([
+                'sender_user_id' => $buyer->getKey(),
+                'type' => 'text',
+                'body' => 'Hello, can you move 40 m3 of sawn Sapele from Kribi to Douala this week?',
+            ]);
+
+            if ($logistics !== null) {
+                $conversation->messages()->create([
+                    'sender_user_id' => $logistics->getKey(),
+                    'sender_company_id' => $carrier->getKey(),
+                    'type' => 'text',
+                    'body' => 'Yes, we have a flatbed available Thursday. We will send a rate shortly.',
+                ]);
+            }
+        }
     }
 
     /* ----------------------------------------------------- pending supplier */
@@ -799,6 +944,32 @@ class DemoLoginSeeder extends Seeder
      * logic, factored out of the logistics/pending_supplier blocks above —
      * never steals the primary seat from a real owner.
      */
+    /** A verified company of the given type owned by a persona (idempotent on slug + pivot). */
+    private function wireOrgPersona(User $user, string $legalName, string $tradeName, OrganisationType $type, string $city, string $region, string $email, string $description): void
+    {
+        $company = Company::firstOrCreate(
+            ['slug' => Str::slug($legalName)],
+            [
+                'legal_name' => $legalName,
+                'trade_name' => $tradeName,
+                'type' => $type,
+                'status' => CompanyStatus::Verified,
+                'country_code' => 'CM',
+                'city' => $city,
+                'region' => $region,
+                'email' => $email,
+                'description' => $description,
+                'verified_at' => now(),
+            ],
+        );
+
+        if ($company->type !== $type) {
+            $company->forceFill(['type' => $type])->save();
+        }
+
+        $this->attachPrimary($user, $company);
+    }
+
     private function attachPrimary(User $user, Company $company): void
     {
         $primaryTaken = DB::table('company_user')
