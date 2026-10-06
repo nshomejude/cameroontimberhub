@@ -28,10 +28,10 @@ it('signs in each persona and lands it on the right home screen', function (stri
     'supplier' => ['supplier', '/dashboard'],
 ]);
 
-it('lets every configured persona sign in on the web without a 404', function () {
+it('lets every whitelisted persona sign in on the web without a 404', function () {
     $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
 
-    foreach (array_keys(config('demo.personas')) as $persona) {
+    foreach (array_keys(\App\Support\DemoPersonas::allowed()) as $persona) {
         auth()->logout();
 
         $response = $this->post(route('demo.login', $persona));
