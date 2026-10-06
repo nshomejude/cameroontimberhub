@@ -2,10 +2,12 @@
 
 use App\Enums\DisputeCategory;
 use App\Enums\DisputeStatus;
+use App\Enums\ReportStatus;
 use App\Enums\SupportTicketCategory;
 use App\Enums\SupportTicketStatus;
 use App\Models\Company;
 use App\Models\CompanyDocument;
+use App\Models\ContentReport;
 use App\Models\Dispute;
 use App\Models\Order;
 use App\Models\Quote;
@@ -47,7 +49,7 @@ function staffDashDispute(DisputeStatus $status = DisputeStatus::Opened): Disput
     return $dispute;
 }
 
-it('returns exactly the six integer counters for a super admin', function () {
+it('returns exactly the seven integer counters for a super admin', function () {
     $staff = staffAdminUser('super_admin');
 
     VerificationRequest::factory()->count(2)->create();
@@ -69,18 +71,22 @@ it('returns exactly the six integer counters for a super admin', function () {
     Rfq::factory()->verified()->count(2)->create();
     Rfq::factory()->create();                                         // unverified e-mail
     Rfq::factory()->approved()->create();                             // not new
+    foreach ([ReportStatus::Open, ReportStatus::Open, ReportStatus::Dismissed] as $status) {
+        ContentReport::create(['reporter_id' => User::factory()->create()->id, 'reportable_type' => 'user', 'reportable_id' => $user->id, 'reason' => 'spam', 'status' => $status]);
+    }
 
     $response = $this->getJson('/api/v1/staff/dashboard', staffAdminBearer($staff))->assertOk();
 
     expect(array_keys($response->json('data')))->toBe([
-        'pending_verifications', 'pending_documents', 'open_tickets', 'open_disputes', 'expiring_badges', 'rfqs_to_triage',
+        'pending_verifications', 'pending_documents', 'open_tickets', 'open_disputes', 'expiring_badges', 'rfqs_to_triage', 'open_reports',
     ]);
     $response->assertJsonPath('data.pending_verifications', 3)
         ->assertJsonPath('data.pending_documents', 3)
         ->assertJsonPath('data.open_tickets', 2)
         ->assertJsonPath('data.open_disputes', 1)
         ->assertJsonPath('data.expiring_badges', 2)
-        ->assertJsonPath('data.rfqs_to_triage', 2);
+        ->assertJsonPath('data.rfqs_to_triage', 2)
+        ->assertJsonPath('data.open_reports', 2);
 
     foreach ($response->json('data') as $value) {
         expect($value)->toBeInt();
@@ -92,6 +98,7 @@ it('returns null for sections the caller cannot access and integers for the rest
     $staff = staffAdminUser('moderator');
     CompanyDocument::factory()->create();
     VerificationRequest::factory()->create();
+    ContentReport::create(['reporter_id' => User::factory()->create()->id, 'reportable_type' => 'user', 'reportable_id' => $staff->id, 'reason' => 'spam']);
 
     $this->getJson('/api/v1/staff/dashboard', staffAdminBearer($staff))
         ->assertOk()
@@ -100,7 +107,8 @@ it('returns null for sections the caller cannot access and integers for the rest
         ->assertJsonPath('data.open_tickets', 0)
         ->assertJsonPath('data.open_disputes', null)
         ->assertJsonPath('data.expiring_badges', 0)
-        ->assertJsonPath('data.rfqs_to_triage', null);
+        ->assertJsonPath('data.rfqs_to_triage', null)
+        ->assertJsonPath('data.open_reports', 1);
 });
 
 it('uses a bounded number of queries', function () {

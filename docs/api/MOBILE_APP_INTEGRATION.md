@@ -1097,19 +1097,20 @@ Paginated lists return `{data:[...], meta:{current_page,last_page,per_page,total
 | `GET staff/documents`, `GET staff/documents/{id}/download`, `POST .../approve` · `reject` · `needs-correction` | `documents.review` |
 | `GET staff/moderation/inquiries`, `POST staff/moderation/inquiries/{id}/approve` · `reject` · `spam` | `inquiries.review` |
 | `GET staff/moderation/rfqs`, `POST staff/moderation/rfqs/{id}/approve` · `reject` · `spam` | `rfqs.triage` |
+| `GET staff/moderation/reports`, `GET .../reports/{id}`, `POST .../reports/{id}/dismiss` · `action` | `inquiries.review` |
 | `GET staff/moderation/products`, `POST staff/moderation/products/{id}/publish` · `unpublish` | `products.manage` (or `agent-submissions.moderate` for agent-sourced products) |
 
 #### `GET /staff/dashboard`
 Response `{data:{pending_verifications, pending_documents, open_tickets,
-open_disputes, expiring_badges, rfqs_to_triage}}`. Each value is an integer, or
+open_disputes, expiring_badges, rfqs_to_triage, open_reports}}`. Each value is an integer, or
 **`null` when the caller lacks the permission for that section** (distinct from
 a real `0`): `pending_verifications` and `expiring_badges` need
 `companies.view`; `pending_documents` `documents.review`; `open_tickets`
 `support.manage`; `open_disputes` `disputes.manage`; `rfqs_to_triage`
-`rfqs.triage`. Definitions: open verification requests (pending + in review);
+`rfqs.triage`; `open_reports` `inquiries.review`. Definitions: open verification requests (pending + in review);
 pending documents; support tickets with status `open`; disputes not
 resolved/closed; active badges expiring within 30 days; e-mail-verified RFQs
-with status `new`.
+with status `new`; user reports with status `open`.
 
 #### Companies
 - `GET /staff/companies?status=draft|pending|verified|suspended|rejected|archived&per_page=`
@@ -1158,6 +1159,36 @@ All three only from `pending`; they return `{message, data:<document>}`.
   errors for the listing-quality minimum) and `PublishProductCommand`; clears `needs_review`.
   `POST .../unpublish` — active → draft. The admin has no product "reject" flow,
   so none is exposed.
+
+### Staff: reports
+
+Moderation queue for user reports (messages, listings, companies, users,
+conversations), the twin of the admin "Reports" resource. Permission
+`inquiries.review` (checked before validation); same middleware chain as the
+rest of `/staff/*`; mutations use `throttle:api-decision`. Both endpoints and
+the admin buttons call one service (`ContentReportModerationService`), which
+activity-logs with the staff user as causer.
+
+- `GET /staff/moderation/reports?status=open|dismissed|actioned&reason=spam|harassment|fraud|illegal|inappropriate|other&kind=message|product|company|user|conversation&per_page=`
+  -> paginated rows `{id, kind, reportable_id, reason, status, reporter, reported_user_id, reported_user, created_at}`, newest first.
+- `GET /staff/moderation/reports/{id}` -> the row plus `note` (reporter's note),
+  `content:{source: live|snapshot|unavailable, fields:{...}}` (the live record
+  when it still exists, else the snapshot taken at report time; plain text,
+  escape when rendering), `other_open_reports_about_user`, `reviewed_by`,
+  `reviewed_at`, `resolution`, `resolution_note`.
+- `POST .../{id}/dismiss` `{note?}` -> status `dismissed`, resolution `dismissed`.
+- `POST .../{id}/action` `{resolution, note?}` with `resolution` one of
+  `unpublish_listing` (product reports; active -> draft), `request_suspension`
+  (maps company/product/user/message/conversation to the company; **only records
+  a pending suspension request** for a different staff member to approve),
+  `warn_user` (queues a neutral warning mail + in-app notification to the
+  reported user; **note required**), `other` (**note required**). Notes are
+  10-1000 chars. Stored resolutions: `listing_unpublished`,
+  `suspension_requested`, `user_warned`, `other`; status becomes `actioned`.
+
+Responses `{message, data:<detail>}`. A report that is no longer open, or whose
+target cannot take the action (listing gone / not active, company not verified,
+suspension already pending), is `422 invalid_transition` and the report stays open.
 
 ### Released-app compatibility notes
 

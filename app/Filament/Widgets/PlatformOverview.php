@@ -2,7 +2,9 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\ReportStatus;
 use App\Models\Company;
+use App\Models\ContentReport;
 use App\Models\Rfq;
 use App\Models\VerificationRequest;
 use Filament\Widgets\StatsOverviewWidget;
@@ -17,7 +19,7 @@ class PlatformOverview extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        return [
+        $stats = [
             Stat::make(__('messages.filament.widgets.verified_companies'), Company::where('status', 'verified')->count())
                 ->description(__('messages.filament.widgets.verified_companies_desc'))
                 ->color('success'),
@@ -30,5 +32,13 @@ class PlatformOverview extends StatsOverviewWidget
                 ->description(__('messages.filament.widgets.rfqs_to_triage_desc'))
                 ->color('warning'),
         ];
+
+        if (auth()->user()?->can('inquiries.review')) {
+            $stats[] = Stat::make(__('messages.filament.widgets.open_reports'), ContentReport::where('status', ReportStatus::Open->value)->count())
+                ->description(__('messages.filament.widgets.open_reports_desc'))
+                ->color('warning');
+        }
+
+        return $stats;
     }
 }
