@@ -46,6 +46,14 @@ trait HasCheckpointUpdates
         // occurred_at rows, while an occurred_at that genuinely differs
         // (the offline-sync case this ordering exists for) still wins on
         // the primary sort.
+        // List endpoints eager-load `checkpointUpdates`; pick the same row in
+        // memory (occurred_at desc, id desc) instead of one query per record.
+        if ($this->relationLoaded('checkpointUpdates')) {
+            return $this->checkpointUpdates
+                ->sort(fn (CheckpointUpdate $a, CheckpointUpdate $b) => [$b->occurred_at?->getTimestamp() ?? 0, $b->id] <=> [$a->occurred_at?->getTimestamp() ?? 0, $a->id])
+                ->first();
+        }
+
         return $this->checkpointUpdates()->latest('occurred_at')->latest('id')->first();
     }
 }

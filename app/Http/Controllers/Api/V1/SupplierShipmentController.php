@@ -46,6 +46,7 @@ class SupplierShipmentController extends Controller
         $data = $request->validate([
             'carrier_status' => ['nullable', Rule::enum(ShipmentCarrierStatus::class)],
             'order_reference' => ['nullable', 'string', 'max:64'],
+            'q' => ['nullable', 'string', 'max:64'],
         ]);
 
         $query = $this->shipments->visibleTo($request->user());
@@ -61,7 +62,14 @@ class SupplierShipmentController extends Controller
         $page = $query
             ->when(filled($data['carrier_status'] ?? null), fn ($q) => $q->where('carrier_status', $data['carrier_status']))
             ->when(filled($data['order_reference'] ?? null), fn ($q) => $q->whereHas('order', fn ($o) => $o->where('reference_code', $data['order_reference'])))
-            ->with(['order', 'carrierCompany', 'vehicle', 'driver'])
+            // `q`: case-insensitive contains match on waybill number or order
+            // reference (a prefix match is a contains match too).
+            ->when(filled($data['q'] ?? null), function ($q) use ($data) {
+                $term = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower(trim($data['q']))).'%';
+                $q->where(fn ($w) => $w->whereRaw('lower(shipments.waybill_number) like ?', [$term])
+                    ->orWhereHas('order', fn ($o) => $o->whereRaw('lower(reference_code) like ?', [$term])));
+            })
+            ->with(['order', 'carrierCompany', 'vehicle', 'driver', 'checkpointUpdates'])
             ->latest('id')
             ->paginate(15)
             ->withQueryString();
