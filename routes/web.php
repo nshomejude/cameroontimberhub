@@ -58,6 +58,9 @@ use Illuminate\Support\Facades\Route;
 // withRouting health) stays as the trivial liveness check; this adds the
 // database/cache/queue readiness detail for load balancers and uptime monitors.
 Route::get('/up/health', \App\Http\Controllers\HealthController::class)->name('health');
+Route::get('/health/deep', \App\Http\Controllers\DeepHealthController::class)
+    ->middleware('throttle:30,1')
+    ->name('health.deep');
 
 // Content-Security-Policy violation collector (production-readiness Task A3).
 // Unauthenticated and CSRF-exempt (see bootstrap/app.php validateCsrfTokens) —
