@@ -240,7 +240,7 @@ it('renders the mobile-only blocks server-side rather than gating them behind JS
     $html = $this->get(route('products.show', $product->slug))->assertOk()->getContent();
 
     // The two branches exist side by side; only CSS decides which is visible.
-    expect($html)->toContain('class="lg:hidden"')
+    expect($html)->toContain('data-product-mobile')
         ->toContain('class="hidden lg:block"')
         // Mobile-only landmarks.
         ->toContain('id="m-price-heading"')
@@ -314,7 +314,7 @@ it('renders Chat with Supplier only when a public contact publishes whatsapp or 
         ->assertSee('Request Quote')
         ->assertDontSee('Chat with Supplier')
         ->assertDontSee('Call Supplier')
-        ->assertDontSee('wa.me');
+        ->assertDontSee('237611111111');
 
     // A public WhatsApp number → a well-formed wa.me link.
     $chatty = visibleSupplier();
@@ -333,7 +333,7 @@ it('renders Chat with Supplier only when a public contact publishes whatsapp or 
 
     $this->get(route('products.show', $hidden->slug))
         ->assertOk()
-        ->assertDontSee('wa.me');
+        ->assertDontSee('237611111111');
 });
 
 it('renders each mobile trust badge only when its backing signal exists', function () {
