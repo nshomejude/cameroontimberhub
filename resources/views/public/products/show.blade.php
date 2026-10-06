@@ -756,5 +756,7 @@
     {{-- ============================================================
          MOBILE sticky action bar — sits above the app tab bar
     ============================================================= --}}
+    @include('public.safety.partials.report-link', ['kind' => 'product', 'id' => $product->getKey(), 'ownerCompanyId' => $product->company_id, 'label' => __('safety_web.report_listing')])
+
     <x-product-mobile.actions :product="$product" />
 </x-layouts.app>

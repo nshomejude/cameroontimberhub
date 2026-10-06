@@ -254,6 +254,15 @@ class PageSeeder extends Seeder
 
                     ['type' => 'heading', 'content' => '11. Contact'],
                     ['type' => 'paragraph', 'content' => 'Questions about these Terms can be sent through our Contact page.'],
+
+                    ['type' => 'heading', 'content' => '12. Acceptable use and reporting'],
+                    ['type' => 'paragraph', 'content' => 'You must not post unlawful, deceptive, abusive or infringing content, or offer illegal timber, on the Platform.'],
+                    ['type' => 'list', 'items' => [
+                        'You can block other users, and you can report messages, listings, companies and users, from the website and the mobile app',
+                        'Reports are reviewed by Cameroon Timber Hub staff',
+                        'Staff may remove content and may suspend or restrict accounts',
+                        'To contact us about a report or about content on the Platform, write to info@cameroontimberhub.com',
+                    ]],
                 ],
             ],
         ],

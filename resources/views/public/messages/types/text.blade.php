@@ -60,6 +60,11 @@
                     @click="navigator.clipboard?.writeText($refs.body{{ $message->getKey() }}.textContent.trim())"
                     class="transition hover:text-forest-700">Copy</button>
             <span x-ref="body{{ $message->getKey() }}" class="hidden">{{ $message->body }}</span>
+            @unless ($mine)
+                <a href="{{ route('safety.report.create', ['type' => 'message', 'id' => $message->getKey()]) }}"
+                   class="transition hover:text-red-700"
+                   aria-label="{{ __('safety_web.report_message_label') }}">{{ __('safety_web.report') }}</a>
+            @endunless
             @if ($message->isDeletableBy($user))
                 <button type="button"
                         wire:click="deleteMessage({{ $message->getKey() }})"
