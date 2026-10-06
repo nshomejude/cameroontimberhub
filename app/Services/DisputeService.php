@@ -106,6 +106,62 @@ class DisputeService
         return $evidence;
     }
 
+    /**
+     * Attach several files as evidence in one go (mobile multipart `files[]`):
+     * one evidence row per file, but the lifecycle advances exactly once.
+     * Same party/status/file rules as submitEvidence(); every file is
+     * validated before any row is written, and files already stored are
+     * removed again if a later one fails.
+     *
+     * @param  list<UploadedFile>  $files
+     * @return list<DisputeEvidence>
+     */
+    public function submitEvidenceFiles(Dispute $dispute, User $actor, string $description, array $files): array
+    {
+        if (! $dispute->isParty($actor)) {
+            throw new RuntimeException('You are not a party to this dispute.');
+        }
+
+        if (! in_array($dispute->status, [DisputeStatus::Opened, DisputeStatus::EvidencePending], true)) {
+            throw new RuntimeException('Evidence can only be submitted while the dispute is open or awaiting evidence.');
+        }
+
+        $description = trim($description);
+
+        if ($description === '' || $files === []) {
+            throw new RuntimeException('Please describe the evidence being submitted.');
+        }
+
+        $companyId = $this->companyFor($dispute->order, $actor)?->getKey();
+        $stored = [];
+        $rows = [];
+
+        try {
+            foreach ($files as $file) {
+                $stored[] = $fileData = $this->storeFile($dispute, $file);
+                $rows[] = $dispute->evidence()->create([
+                    'submitted_by_user_id' => $actor->getKey(),
+                    'submitted_by_company_id' => $companyId,
+                    'description' => Str::limit($description, 2000, ''),
+                    ...$fileData,
+                ]);
+            }
+        } catch (\Throwable $e) {
+            foreach ($rows as $row) {
+                $row->delete();
+            }
+            foreach ($stored as $data) {
+                Storage::disk(self::DISK)->delete($data['storage_path']);
+            }
+
+            throw $e;
+        }
+
+        $dispute->submitEvidence($actor);
+
+        return $rows;
+    }
+
     /** Log a threaded reply and advance the lifecycle. */
     public function reply(Dispute $dispute, User $actor, string $body): DisputeMessage
     {
