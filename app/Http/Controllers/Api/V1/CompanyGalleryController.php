@@ -31,6 +31,16 @@ class CompanyGalleryController extends Controller
 {
     public const MAX_EDGE = 1600;
 
+    /** The caller's own company gallery, in display order, capped at 100 items. */
+    public function index(Request $request): JsonResponse
+    {
+        $company = $request->user()->companies()->firstOrFail();
+
+        $items = $company->gallery()->reorder()->orderBy('sort_order')->orderBy('id')->limit(100)->get();
+
+        return response()->json(['data' => $items->map(fn (CompanyGallery $g) => $this->payload($g))->values()]);
+    }
+
     public function store(Request $request): JsonResponse
     {
         $company = $request->user()->companies()->firstOrFail();
@@ -109,12 +119,15 @@ class CompanyGalleryController extends Controller
     {
         return [
             'id' => $g->id,
+            'url' => Storage::disk('public')->url($g->image_path),
             'image_url' => Storage::disk('public')->url($g->image_path),
             'caption' => $g->caption,
             'description' => $g->description,
             'is_portfolio' => (bool) $g->is_portfolio,
             'materials_used' => $g->materials_used,
             'completed_on' => $g->completed_on?->toDateString(),
+            'position' => (int) $g->sort_order,
+            'created_at' => $g->created_at?->toIso8601String(),
         ];
     }
 

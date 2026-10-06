@@ -310,3 +310,23 @@ it('still rejects an unknown product document kind', function () {
         'file' => UploadedFile::fake()->create('doc.pdf', 100, 'application/pdf'),
     ], sellerAs($user))->assertStatus(422);
 });
+
+it('lists only the caller company gallery in position order with the contract keys', function () {
+    [$user, $company] = parityCatalogue();
+    [, $other] = parityCatalogue();
+    CompanyGallery::create(['company_id' => $company->id, 'image_path' => 'companies/gallery/b.jpg', 'sort_order' => 2, 'caption' => 'Second', 'is_portfolio' => true, 'materials_used' => 'Oak']);
+    CompanyGallery::create(['company_id' => $company->id, 'image_path' => 'companies/gallery/a.jpg', 'sort_order' => 1, 'caption' => 'First']);
+    CompanyGallery::create(['company_id' => $other->id, 'image_path' => 'companies/gallery/x.jpg', 'sort_order' => 1, 'caption' => 'Foreign']);
+
+    $res = $this->getJson('/api/v1/company/gallery', sellerAs($user))->assertOk()->assertJsonCount(2, 'data');
+
+    expect(collect($res->json('data'))->pluck('caption')->all())->toBe(['First', 'Second'])
+        ->and($res->json('data.1'))->toHaveKeys(['id', 'url', 'caption', 'is_portfolio', 'completed_on', 'materials_used', 'position', 'created_at'])
+        ->and($res->json('data.1.is_portfolio'))->toBeTrue();
+
+    $this->getJson('/api/v1/company/gallery', sellerAs(User::factory()->create()))->assertForbidden();
+});
+
+it('requires a token to list the gallery', function () {
+    $this->getJson('/api/v1/company/gallery')->assertUnauthorized();
+});

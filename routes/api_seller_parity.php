@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 // BC9 — company gallery (one image at a time).
+Route::get('company/gallery', [CompanyGalleryController::class, 'index'])->name('company.gallery.index');
 Route::post('company/gallery', [CompanyGalleryController::class, 'store'])
     ->middleware('throttle:api-upload')->name('company.gallery.store');
 Route::delete('company/gallery/{gallery}', [CompanyGalleryController::class, 'destroy'])
