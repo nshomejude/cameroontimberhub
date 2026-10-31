@@ -137,7 +137,7 @@ return [
     'footer' => [
         'disclaimer' => 'Tài liệu được Cameroon Timber Hub xem xét dựa trên thông tin do doanh nghiệp cung cấp. Người mua nên tự thực hiện xác minh trước khi giao dịch.',
         'rights' => 'Bảo lưu mọi quyền.',
-        'tagline' => 'Chợ giao dịch B2B hàng đầu kết nối ngành gỗ Cameroon với người mua quốc tế.',
+        'tagline' => 'Sàn giao dịch B2B kết nối ngành gỗ Cameroon với người mua tại Cameroon và trên toàn thế giới.',
         'made_in_cameroon' => 'Sản xuất tại Cameroon 🇨🇲',
         'all_rights_reserved' => ':year Cameroon Timber Hub. Bảo lưu mọi quyền.',
         'col_marketplace' => 'Chợ giao dịch',
@@ -183,7 +183,7 @@ return [
         'meta_description' => 'Tham gia Cameroon Timber Hub với vai trò người mua hoặc nhà cung cấp gỗ.',
         'promo_body' => 'Tạo tài khoản và kết nối với các nhà cung cấp và người mua gỗ đã xác minh trên toàn thế giới.',
         'privacy_note' => 'Dữ liệu của bạn được bảo vệ trong quá trình truyền và các yêu cầu của bạn được giữ riêng tư.',
-        'benefit_1_text' => 'Tài liệu của nhà cung cấp được xem xét trước khi doanh nghiệp được đăng ký.',
+        'benefit_1_text' => 'Nhà cung cấp đã xác minh đã được xem xét tài liệu. Hồ sơ chưa xác minh được đánh dấu rõ ràng.',
         'benefit_2_text' => 'Tiếp cận người mua quốc tế và phát triển hoạt động kinh doanh gỗ của bạn.',
         'benefit_4_title' => 'Phát triển hoạt động kinh doanh',
         'benefit_4_text' => 'Công cụ và phân tích giúp bạn phát triển và thành công.',

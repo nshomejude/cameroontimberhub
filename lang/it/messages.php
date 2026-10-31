@@ -137,7 +137,7 @@ return [
     'footer' => [
         'disclaimer' => "I documenti sono esaminati da Cameroon Timber Hub sulla base delle informazioni fornite dalle aziende. Gli acquirenti devono effettuare la propria due diligence prima di qualsiasi transazione.",
         'rights' => 'Tutti i diritti riservati.',
-        'tagline' => "Il principale marketplace B2B che collega l'industria del legname camerunense agli acquirenti internazionali.",
+        'tagline' => 'Il marketplace B2B che collega l\'industria del legname del Camerun con acquirenti in Camerun e nel mondo.',
         'made_in_cameroon' => 'Made in Cameroon 🇨🇲',
         'all_rights_reserved' => ':year Cameroon Timber Hub. Tutti i diritti riservati.',
         'col_marketplace' => 'Marketplace',
@@ -183,7 +183,7 @@ return [
         'meta_description' => 'Unisciti a Cameroon Timber Hub come acquirente o fornitore di legname.',
         'promo_body' => 'Crea il tuo account e connettiti con fornitori e acquirenti di legname verificati in tutto il mondo.',
         'privacy_note' => 'I tuoi dati sono protetti durante la trasmissione e le tue richieste restano private.',
-        'benefit_1_text' => "I documenti dei fornitori vengono esaminati prima della registrazione di un'azienda.",
+        'benefit_1_text' => 'I fornitori verificati hanno fatto esaminare i propri documenti. Le schede non verificate sono chiaramente indicate.',
         'benefit_2_text' => 'Raggiungi acquirenti internazionali e fai crescere la tua attività nel legname.',
         'benefit_4_title' => 'Fai crescere la tua attività',
         'benefit_4_text' => 'Strumenti e analisi per aiutarti a crescere e avere successo.',

@@ -137,7 +137,7 @@ return [
     'footer' => [
         'disclaimer' => 'Dokumente werden von Cameroon Timber Hub auf Grundlage der von den Unternehmen bereitgestellten Informationen geprüft. Käufer sollten vor jeder Transaktion eine eigene Sorgfaltsprüfung durchführen.',
         'rights' => 'Alle Rechte vorbehalten.',
-        'tagline' => 'Der führende B2B-Marktplatz, der die kamerunische Holzindustrie mit internationalen Käufern verbindet.',
+        'tagline' => 'Der B2B-Marktplatz, der die kamerunische Holzindustrie mit Käufern in Kamerun und weltweit verbindet.',
         'made_in_cameroon' => 'Made in Cameroon 🇨🇲',
         'all_rights_reserved' => ':year Cameroon Timber Hub. Alle Rechte vorbehalten.',
         'col_marketplace' => 'Marktplatz',
@@ -183,7 +183,7 @@ return [
         'meta_description' => 'Treten Sie Cameroon Timber Hub als Käufer oder Holzlieferant bei.',
         'promo_body' => 'Erstellen Sie Ihr Konto und verbinden Sie sich weltweit mit verifizierten Holzlieferanten und Käufern.',
         'privacy_note' => 'Ihre Daten sind bei der Übertragung geschützt, und Ihre Anfragen bleiben privat.',
-        'benefit_1_text' => 'Lieferantendokumente werden vor der Eintragung eines Unternehmens geprüft.',
+        'benefit_1_text' => 'Verifizierte Lieferanten haben ihre Dokumente prüfen lassen. Nicht verifizierte Einträge sind klar gekennzeichnet.',
         'benefit_2_text' => 'Erreichen Sie internationale Käufer und lassen Sie Ihr Holzgeschäft wachsen.',
         'benefit_4_title' => 'Lassen Sie Ihr Geschäft wachsen',
         'benefit_4_text' => 'Werkzeuge und Analysen, die Ihnen beim Wachstum und Erfolg helfen.',

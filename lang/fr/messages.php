@@ -183,7 +183,7 @@ return [
     'footer' => [
         'disclaimer' => 'Les documents sont examinés par Cameroon Timber Hub sur la base des informations fournies par les entreprises. Les acheteurs doivent effectuer leur propre vérification avant toute transaction.',
         'rights' => 'Tous droits réservés.',
-        'tagline' => "La principale place de marché B2B connectant l'industrie du bois camerounaise aux acheteurs internationaux.",
+        'tagline' => 'La place de marché B2B qui relie la filière bois camerounaise aux acheteurs au Cameroun et dans le monde.',
         'made_in_cameroon' => 'Fabriqué au Cameroun 🇨🇲',
         'all_rights_reserved' => ':year Cameroon Timber Hub. Tous droits réservés.',
         'col_marketplace' => 'Marché',
@@ -231,7 +231,7 @@ return [
         'promo_body' => 'Créez votre compte et connectez-vous à des fournisseurs et acheteurs de bois vérifiés dans le monde entier.',
         'privacy_note' => 'Vos données sont protégées en transit et vos demandes restent privées.',
         'benefit_1_title' => 'Fournisseurs aux documents examinés',
-        'benefit_1_text' => "Les documents des fournisseurs sont examinés avant l'inscription d'une entreprise.",
+        'benefit_1_text' => 'Les fournisseurs vérifiés ont fait examiner leurs documents. Les fiches non vérifiées sont clairement signalées.',
         'benefit_2_title' => 'Touchez des acheteurs internationaux',
         'benefit_2_text' => 'Touchez des acheteurs internationaux et développez votre activité de bois.',
         'benefit_3_title' => 'Devis directs',

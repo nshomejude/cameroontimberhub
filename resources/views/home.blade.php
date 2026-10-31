@@ -93,7 +93,7 @@
 @endphp
 
 <x-layouts.app
-    title="Cameroon Timber Hub | Verified Cameroon Timber Suppliers"
+    title="Cameroon Timber Hub | Cameroon Timber Suppliers and Buyers"
     description="Source Iroko, Sapele, Tali and Ayous from verified Cameroon exporters. Request quotes and get export documentation support."
     :schema="$schema"
     :image="asset('img/hero/timber-logs-forest.jpg')">

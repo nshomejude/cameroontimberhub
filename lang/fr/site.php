@@ -19,7 +19,7 @@ return [
         'heading' => 'Comment nous vérifions les fournisseurs',
         'intro' => "Un fournisseur peut obtenir un badge de vérification une fois que notre équipe conformité a examiné les documents qu'il soumet.",
         'step_1' => "Documents d'immatriculation de l'entreprise examinés par notre équipe conformité",
-        'step_2' => "Permis d'exportation et certificats phytosanitaires au dossier",
+        'step_2' => 'Permis d\'exportation et certificats phytosanitaires contrôlés lorsque le fournisseur les transmet',
         'step_3' => "Chaque badge indique sa date d'émission, sa date de validité et un rappel de diligence raisonnable",
         'step_4' => "Une preuve expirée ou retirée entraîne la révocation du badge",
         'read_more' => 'Lire notre norme de vérification',

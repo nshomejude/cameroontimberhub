@@ -27,7 +27,7 @@ return [
         'heading' => 'How we verify suppliers',
         'intro' => 'A supplier can earn a verification badge once our compliance team has reviewed the documents it submits.',
         'step_1' => 'Business registration documents reviewed by our compliance team',
-        'step_2' => 'Export permits and phytosanitary certificates on file',
+        'step_2' => 'Export permits and phytosanitary certificates checked when the supplier submits them',
         'step_3' => 'Badges include issue date, valid-until date, and a due-diligence reminder',
         'step_4' => 'Expired or withdrawn evidence results in badge revocation',
         'read_more' => 'Read our verification standard',

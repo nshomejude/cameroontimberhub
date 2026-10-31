@@ -177,7 +177,7 @@ return [
     'footer' => [
         'disclaimer' => 'Documents are reviewed by Cameroon Timber Hub based on information submitted by the companies. Buyers should conduct final due diligence before any transaction.',
         'rights' => 'All rights reserved.',
-        'tagline' => "The leading B2B marketplace connecting Cameroon's timber industry with global buyers.",
+        'tagline' => 'The B2B marketplace connecting Cameroon\'s timber industry with buyers in Cameroon and worldwide.',
         'made_in_cameroon' => 'Made in Cameroon 🇨🇲',
         'all_rights_reserved' => ':year Cameroon Timber Hub. All rights reserved.',
         'col_marketplace' => 'Marketplace',
@@ -226,7 +226,7 @@ return [
         'promo_body' => 'Create your account and connect with verified timber suppliers and buyers worldwide.',
         'privacy_note' => 'Your data is protected in transit and your enquiries stay private to you.',
         'benefit_1_title' => 'Document-reviewed suppliers',
-        'benefit_1_text' => 'Supplier documents are reviewed before a company is listed.',
+        'benefit_1_text' => 'Verified suppliers have had their documents reviewed. Unverified listings are clearly labelled.',
         'benefit_2_title' => 'Reach international buyers',
         'benefit_2_text' => 'Reach international buyers and grow your timber business.',
         'benefit_3_title' => 'Direct quotes',

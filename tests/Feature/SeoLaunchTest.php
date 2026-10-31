@@ -16,7 +16,7 @@ it('does not repeat the brand in the home title and uses the Page | Brand patter
     $html = $this->get('/')->assertOk()->getContent();
 
     preg_match('#<title>(.*?)</title>#s', $html, $m);
-    expect(html_entity_decode($m[1]))->toBe('Cameroon Timber Hub | Verified Cameroon Timber Suppliers');
+    expect(html_entity_decode($m[1]))->toBe('Cameroon Timber Hub | Cameroon Timber Suppliers and Buyers');
     expect(substr_count($m[1], 'Cameroon Timber Hub'))->toBe(1);
 
     $this->get(route('species.index'))->assertOk()

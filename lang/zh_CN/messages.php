@@ -143,7 +143,7 @@ return [
     'footer' => [
         'disclaimer' => '相关文件由 Cameroon Timber Hub 根据企业提供的信息进行审核。买家在进行任何交易前应自行开展尽职调查。',
         'rights' => '版权所有。',
-        'tagline' => '连接喀麦隆木材行业与国际买家的领先B2B交易市场。',
+        'tagline' => '连接喀麦隆木材行业与喀麦隆及全球买家的B2B交易市场。',
         'made_in_cameroon' => '喀麦隆制造 🇨🇲',
         'all_rights_reserved' => ':year Cameroon Timber Hub。版权所有。',
         'col_marketplace' => '市场',
@@ -189,7 +189,7 @@ return [
         'meta_description' => '以买家或木材供应商身份加入 Cameroon Timber Hub。',
         'promo_body' => '创建您的账户，与全球经验证的木材供应商及买家建立联系。',
         'privacy_note' => '您的数据在传输过程中受到保护，您的询价请求保持私密。',
-        'benefit_1_text' => '在企业注册前，供应商文件将经过审核。',
+        'benefit_1_text' => '已认证供应商的文件均经过审核；未认证的企业信息均有明确标注。',
         'benefit_2_text' => '触达国际买家，拓展您的木材业务。',
         'benefit_4_title' => '拓展您的业务',
         'benefit_4_text' => '借助工具与数据分析助力成长与成功。',
