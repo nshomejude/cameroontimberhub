@@ -493,7 +493,7 @@ return [
 
     'directory' => [
         'title' => 'Supplier Directory',
-        'intro' => 'Find and connect with verified timber suppliers, exporters and manufacturers across Cameroon.',
+        'intro' => 'Find timber suppliers, exporters and manufacturers across Cameroon. Look for the Verified badge; unverified listings come from public directories and have not been checked.',
         'intro_mobile' => 'Connect with verified timber suppliers, exporters and manufacturers in Cameroon.',
         'suppliers_found' => ':count Suppliers Found',
         'filter_suppliers' => 'Filter suppliers',

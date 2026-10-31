@@ -46,6 +46,8 @@
                     </a>
                     @if ($verified)
                         <span class="inline-flex items-center rounded-full bg-forest-700 px-2 py-0.5 text-[0.8125rem] font-semibold text-white">{{ __('messages.common.verified') }}</span>
+                    @elseif ($company->isUnverifiedListing())
+                        <span class="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[0.8125rem] font-semibold text-amber-900">Unverified listing</span>
                     @endif
                     @if ($company->supplier_type)
                         <span class="inline-flex items-center rounded-full bg-sand-200 px-2 py-0.5 text-[0.8125rem] font-semibold text-ink-soft">{{ $company->supplier_type->label() }}</span>

@@ -151,7 +151,7 @@ class SitemapController extends Controller
         $articleMax = $atom(Article::published()->max('updated_at'));
         $termMax = $atom(GlossaryTerm::published()->max('updated_at'));
         $speciesMax = $atom(Species::published()->max('updated_at'));
-        $companyMax = $atom(Company::publiclyVisible()->max('updated_at'));
+        $companyMax = $atom(Company::listedPublicly()->max('updated_at'));
         $products = app(ProductCatalogueService::class)->base();
         $productMax = $atom((clone $products)->max('products.updated_at'));
         $siteMax = collect([$articleMax, $termMax, $speciesMax, $companyMax, $productMax])->filter()->sort()->last()
@@ -235,7 +235,7 @@ class SitemapController extends Controller
         }
 
         // Company profiles — only those publicly visible (the single gate).
-        foreach (Company::publiclyVisible()->get(['slug', 'updated_at']) as $company) {
+        foreach (Company::listedPublicly()->get(['slug', 'updated_at']) as $company) {
             $urls[] = [
                 'loc' => route('companies.show', $company->slug),
                 'lastmod' => $atom($company->updated_at) ?? $siteMax,

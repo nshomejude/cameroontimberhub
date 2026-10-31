@@ -135,7 +135,7 @@ class SearchSuggestService
     /** @param list<string> $tokens @return list<array<string, mixed>> */
     private function suppliers(array $tokens, string $q, int $limit): array
     {
-        $query = Company::publiclyVisible()->select(['companies.id', 'slug', 'legal_name', 'trade_name', 'logo_path', 'city', 'region', 'verified_at', 'status']);
+        $query = Company::listedPublicly()->select(['companies.id', 'slug', 'legal_name', 'trade_name', 'logo_path', 'city', 'region', 'verified_at', 'status']);
 
         foreach ($tokens as $token) {
             $this->companyMatch($query, $token);

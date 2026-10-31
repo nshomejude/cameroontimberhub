@@ -39,7 +39,7 @@ class SupplierController extends Controller
 
     public function show(string $slug): SupplierDetailResource
     {
-        $company = Company::publiclyVisible()
+        $company = Company::listedPublicly()
             ->where('slug', $slug)
             ->with(['species:id,slug,common_name', 'exportMarkets', 'activeBadges', 'contacts'])
             ->withCount(['products' => fn ($p) => $p->active(), 'followers'])

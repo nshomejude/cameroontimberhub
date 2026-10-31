@@ -38,7 +38,7 @@ class SearchService
         $species = (string) ($filters['species'] ?? '');
         $market = (string) ($filters['market'] ?? '');
 
-        $query = Company::publiclyVisible()
+        $query = Company::listedPublicly()
             ->with([
                 'species:id,slug,common_name',
                 'exportMarkets:id,company_id,country_code',
@@ -75,7 +75,7 @@ class SearchService
     {
         $q = trim($q);
 
-        return Company::publiclyVisible()
+        return Company::listedPublicly()
             ->when($region !== '', fn ($query) => $query->where('region', $region))
             ->when($q !== '', fn ($query) => $query->whereRaw("search_vector @@ plainto_tsquery('english', ?)", [$q]));
     }
@@ -293,7 +293,7 @@ class SearchService
 
     private function crossCompanyQuery(string $q): Builder
     {
-        $query = Company::publiclyVisible()->with('species:id,slug,common_name')->withCount(['products' => fn ($p) => $p->active()]);
+        $query = Company::listedPublicly()->with('species:id,slug,common_name')->withCount(['products' => fn ($p) => $p->active()]);
 
         if ($q !== '') {
             $this->matches($query, 'legal_name', $q);

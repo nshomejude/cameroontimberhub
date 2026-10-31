@@ -498,7 +498,7 @@ return [
 
     'directory' => [
         'title' => 'Annuaire des fournisseurs',
-        'intro' => 'Trouvez et contactez des fournisseurs, exportateurs et fabricants de bois vérifiés à travers le Cameroun.',
+        'intro' => 'Trouvez des fournisseurs, exportateurs et fabricants de bois à travers le Cameroun. Repérez le badge Vérifié ; les fiches non vérifiées proviennent d’annuaires publics et n’ont pas été contrôlées.',
         'intro_mobile' => 'Contactez des fournisseurs, exportateurs et fabricants de bois vérifiés au Cameroun.',
         'suppliers_found' => ':count fournisseurs trouvés',
         'filter_suppliers' => 'Filtrer les fournisseurs',

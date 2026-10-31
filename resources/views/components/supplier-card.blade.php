@@ -67,6 +67,8 @@
             </a>
             @if ($verified && ! $compact)
                 <span class="inline-flex items-center rounded-full bg-forest-700 px-2 py-0.5 text-[0.8125rem] font-semibold text-white" title="{{ $tier->scopeDescription() }}">{{ $tier->label() }}</span>
+            @elseif ($company->isUnverifiedListing())
+                <span class="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[0.8125rem] font-semibold text-amber-900">Unverified listing</span>
             @endif
         </h3>
 

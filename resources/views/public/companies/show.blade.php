@@ -69,6 +69,9 @@
         ['label' => 'Export experience', 'value' => $company->years_experience ? $company->years_experience.'+ years' : null],
     ])->filter(fn ($r) => filled($r['value']))->values();
 
+    // Unverified listings have no account behind them: no on-platform messaging, inquiry or quote channel.
+    $listing = $company->isUnverifiedListing();
+
     // ---- Contact information (company-level + public contacts) -----------
     $contactRows = collect([
         ['icon' => 'envelope', 'label' => 'Email', 'value' => $company->email, 'href' => $company->email ? 'mailto:'.$company->email : null],
@@ -179,6 +182,12 @@
                                 How verification works
                             </a>
                             <p class="mt-1 max-w-md text-[0.8125rem] text-forest-200">{{ $tier->scopeDescription() }}</p>
+                        @elseif ($company->isUnverifiedListing())
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[0.9375rem] font-semibold text-amber-900">
+                                <x-heroicon-s-exclamation-triangle class="h-4 w-4" aria-hidden="true" />
+                                Unverified listing
+                            </span>
+                            <p class="mt-1 max-w-md text-[0.8125rem] text-forest-200">Compiled from public directories. Cameroon Timber Hub has not checked this company's documents. Confirm details independently before trading.</p>
                         @endif
 
                         <h1 class="mt-2 font-display text-[1.75rem] font-semibold leading-tight text-white lg:text-[2.5rem]">
@@ -250,11 +259,13 @@
                 </a>
             @endif
             <x-save-supplier :company="$company" :class="$btnGhost" />
+            @unless ($listing)
             <x-message-supplier :company="$company" :class="$btnGhost" />
             <a href="{{ $quoteUrl }}" class="{{ $btnPrimary }}">
                 <x-heroicon-o-paper-airplane class="h-5 w-5" aria-hidden="true" />
                 Request Quote
             </a>
+            @endunless
         </div>
 
 
@@ -265,10 +276,12 @@
         ============================================================= --}}
         <div class="space-y-4 px-4 py-4 lg:hidden">
             <div class="grid gap-2 @if ($chat) grid-cols-1 @endif">
+                @unless ($listing)
                 <a href="#contact-supplier" class="{{ $btnPrimary }} w-full">
                     <x-heroicon-o-chat-bubble-left-right class="h-5 w-5" aria-hidden="true" />
                     Message Supplier
                 </a>
+                @endunless
                 <x-save-supplier :company="$company" :class="$btnGhost.' w-full'" />
             </div>
 
@@ -429,7 +442,7 @@
                                                     Verification
                                                 </h2>
                                                 <dl class="mt-3 space-y-2 text-[1.0625rem]">
-                                                    <div class="flex justify-between gap-3"><dt class="text-ink-soft">Status</dt><dd class="font-semibold text-forest-700">Verified profile</dd></div>
+                                                    <div class="flex justify-between gap-3"><dt class="text-ink-soft">Status</dt>@if ($company->isUnverifiedListing())<dd class="font-semibold text-amber-700">Unverified listing</dd>@else<dd class="font-semibold text-forest-700">Verified profile</dd>@endif</div>
                                                     @if ($badge?->issued_at)
                                                         <div class="flex justify-between gap-3"><dt class="text-ink-soft">Verification date</dt><dd class="text-ink">{{ $badge->issued_at->format('d M Y') }}</dd></div>
                                                     @endif
@@ -441,8 +454,12 @@
                                                     @endif
                                                 </dl>
                                                 <p class="mt-4 border-t border-sand-200 pt-3 text-[0.9375rem] leading-relaxed text-ink-soft">
+                                                    @if ($listing)
+                                                        This profile was compiled from public directories and has not been reviewed by Cameroon Timber Hub. Verify the company independently before any transaction.
+                                                    @else
                                                     Documents reviewed by Cameroon Timber Hub based on information submitted by the company.
                                                     Buyers should conduct final due diligence before any transaction.
+                                                    @endif
                                                 </p>
                                         </section>
 
@@ -737,6 +754,12 @@
                                         @endif
                                     </section>
 
+                                    @if ($listing)
+                                    <section id="contact-supplier" class="{{ $card }} p-5">
+                                        <h2 class="text-[1.0625rem] font-bold text-ink">Contact {{ $company->name }} directly</h2>
+                                        <p class="mt-2 text-[1.0625rem] text-ink-soft">This company has not joined Cameroon Timber Hub yet, so messages and quote requests can't be sent here. Use the published contact details above. They come from public directories and have not been checked.</p>
+                                    </section>
+                                    @else
                                     {{-- Inquiry form: the real, throttled, double-opt-in channel. --}}
                                     <section id="contact-supplier" class="{{ $card }} p-5">
                                         <h2 class="text-[1.0625rem] font-bold text-ink">Work with {{ $company->name }}</h2>
@@ -780,6 +803,7 @@
                                             Or request a multi-supplier quote &rarr;
                                         </a>
                                     </section>
+                                    @endif
                                 </div>
                                 @break
 
@@ -797,6 +821,7 @@
         <div class="fixed inset-x-0 z-30 border-t border-sand-200 bg-white px-4 py-3 lg:hidden"
              style="bottom: calc(4.5rem + env(safe-area-inset-bottom))">
             <div class="flex gap-3">
+                @unless ($listing)
                 <a href="{{ $quoteUrl }}"
                    @class([
                        'flex items-center justify-center gap-2 rounded-lg border border-forest-700 px-4 py-3 text-[1.125rem] font-semibold text-forest-800 transition hover:bg-forest-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2',
@@ -806,6 +831,7 @@
                     <x-heroicon-o-paper-airplane class="h-5 w-5" aria-hidden="true" />
                     Request Quote
                 </a>
+                @endunless
 
                 @if ($chat)
                     <a href="{{ $chat['url'] }}"

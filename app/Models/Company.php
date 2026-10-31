@@ -386,6 +386,38 @@ class Company extends Model
             );
     }
 
+    public const UNVERIFIED_LISTING_SOURCE = 'directory_research';
+
+    /**
+     * Researched directory entries the owner chose to publish before any
+     * verification. They are shown labelled as unverified and never count
+     * towards "verified supplier" figures. needs_review = true keeps a
+     * listing hidden (e.g. one with an unresolved fraud flag).
+     */
+    public function scopeUnverifiedListing(Builder $query): Builder
+    {
+        return $query
+            ->where('status', CompanyStatus::Draft->value)
+            ->where('source', self::UNVERIFIED_LISTING_SOURCE)
+            ->where('needs_review', false);
+    }
+
+    /** Verified companies plus labelled unverified listings — directory, profile, search, sitemap. */
+    public function scopeListedPublicly(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $q) => $q
+            ->where(fn (Builder $v) => $v->publiclyVisible())
+            ->orWhere(fn (Builder $u) => $u->unverifiedListing())
+        );
+    }
+
+    public function isUnverifiedListing(): bool
+    {
+        return $this->status === CompanyStatus::Draft
+            && $this->source === self::UNVERIFIED_LISTING_SOURCE
+            && ! $this->needs_review;
+    }
+
     /**
      * Whether buyers may open a conversation with this company. Deliberately
      * looser than publiclyVisible(): new suppliers awaiting verification must
@@ -394,7 +426,8 @@ class Company extends Model
      */
     public function canReceiveMessages(): bool
     {
-        return ! in_array($this->status, [CompanyStatus::Suspended, CompanyStatus::Rejected, CompanyStatus::Archived], true);
+        return ! in_array($this->status, [CompanyStatus::Suspended, CompanyStatus::Rejected, CompanyStatus::Archived], true)
+            && $this->source !== self::UNVERIFIED_LISTING_SOURCE;
     }
 
     /**

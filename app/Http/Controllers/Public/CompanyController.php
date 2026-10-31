@@ -23,7 +23,7 @@ class CompanyController extends Controller
     {
         // Resolve only through the public-visibility scope; anything else is a
         // 404 (we do not disclose the existence of hidden/pending companies).
-        $company = Company::publiclyVisible()
+        $company = Company::listedPublicly()
             ->where('slug', $slug)
             ->with([
                 'species',
@@ -113,7 +113,7 @@ class CompanyController extends Controller
      */
     public function portfolio(string $slug): View
     {
-        $company = Company::publiclyVisible()
+        $company = Company::listedPublicly()
             ->where('slug', $slug)
             ->where('type', OrganisationType::Artisan->value)
             ->with(['portfolioItems'])
