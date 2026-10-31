@@ -22,7 +22,7 @@ it('does not repeat the brand in the home title and uses the Page | Brand patter
     $this->get(route('species.index'))->assertOk()
         ->assertSee('<title>Cameroon Timber Species Directory | Cameroon Timber Hub</title>', false);
     $this->get(route('directory'))->assertOk()
-        ->assertSee('<title>Verified Cameroon Timber Suppliers Directory | Cameroon Timber Hub</title>', false);
+        ->assertSee('<title>Cameroon Timber Suppliers Directory | Cameroon Timber Hub</title>', false);
     $this->get(route('marketplace'))->assertOk()
         ->assertSee('<title>Cameroon Timber Marketplace: Sawn Timber, Logs, Veneer | Cameroon Timber Hub</title>', false);
 });
