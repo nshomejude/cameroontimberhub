@@ -70,7 +70,7 @@
     ])->filter(fn ($r) => filled($r['value']))->values();
 
     // Unverified listings have no account behind them: no on-platform messaging, inquiry or quote channel.
-    $listing = $company->isUnverifiedListing();
+    $listing = $company->isUnclaimedListing();
 
     // ---- Contact information (company-level + public contacts) -----------
     $contactRows = collect([

@@ -295,6 +295,14 @@ Route::get('/certificates/{certificateNumber}', [CertificateVerificationControll
 Route::post('/companies/{company:slug}/inquiries', [InquiryController::class, 'store'])->middleware('throttle:inquiry-submit')->name('inquiry.store');
 Route::get('/inquiry/{inquiry}/verify', [InquiryController::class, 'verify'])->name('inquiry.verify');
 
+// Claim a researched directory listing from an emailed, signed link.
+Route::middleware(['signed', 'throttle:20,1'])->group(function () {
+    Route::get('/claim/{invite}', [\App\Http\Controllers\Public\ListingClaimController::class, 'show'])->name('listing-claim.show');
+    Route::post('/claim/{invite}', [\App\Http\Controllers\Public\ListingClaimController::class, 'claim'])->name('listing-claim.claim');
+    Route::get('/claim/{invite}/unsubscribe', [\App\Http\Controllers\Public\ListingClaimController::class, 'unsubscribeShow'])->name('listing-claim.unsubscribe');
+    Route::post('/claim/{invite}/unsubscribe', [\App\Http\Controllers\Public\ListingClaimController::class, 'unsubscribe'])->name('listing-claim.unsubscribe.confirm');
+});
+
 // Static marketing pages (CMS-backed via the pages table).
 Route::get('/about', [PageController::class, 'show'])->defaults('slug', 'about')->name('about');
 Route::get('/verification', [PageController::class, 'show'])->defaults('slug', 'verification')->name('verification.info');

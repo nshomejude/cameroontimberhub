@@ -397,7 +397,7 @@ class Company extends Model
     public function scopeUnverifiedListing(Builder $query): Builder
     {
         return $query
-            ->where('status', CompanyStatus::Draft->value)
+            ->whereIn('status', [CompanyStatus::Draft->value, CompanyStatus::Pending->value])
             ->where('source', self::UNVERIFIED_LISTING_SOURCE)
             ->where('needs_review', false);
     }
@@ -413,9 +413,15 @@ class Company extends Model
 
     public function isUnverifiedListing(): bool
     {
-        return $this->status === CompanyStatus::Draft
+        return in_array($this->status, [CompanyStatus::Draft, CompanyStatus::Pending], true)
             && $this->source === self::UNVERIFIED_LISTING_SOURCE
             && ! $this->needs_review;
+    }
+
+    /** A researched listing nobody has claimed yet: no account behind it. */
+    public function isUnclaimedListing(): bool
+    {
+        return $this->source === self::UNVERIFIED_LISTING_SOURCE && ! $this->users()->exists();
     }
 
     /**
@@ -427,7 +433,7 @@ class Company extends Model
     public function canReceiveMessages(): bool
     {
         return ! in_array($this->status, [CompanyStatus::Suspended, CompanyStatus::Rejected, CompanyStatus::Archived], true)
-            && $this->source !== self::UNVERIFIED_LISTING_SOURCE;
+            && ! $this->isUnclaimedListing();
     }
 
     /**
