@@ -89,6 +89,16 @@ it('queues invitations once per address and then the articles follow-up', functi
     Mail::assertQueued(ListingArticlesMail::class, 1);
 });
 
+it('drops a queued articles email if the address unsubscribed meanwhile', function () {
+    Mail::fake();
+    $invite = CompanyClaimInvite::issue(claimableListing(), 'gone@example.cm');
+    $invite->update(['unsubscribed_at' => now()]);
+
+    (new ListingArticlesMail($invite))->send(app('mail.manager'));
+
+    Mail::assertNothingSent();
+});
+
 it('renders both emails with claim and unsubscribe links', function () {
     $invite = CompanyClaimInvite::issue(claimableListing(), 'info@example.cm');
 

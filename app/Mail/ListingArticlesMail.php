@@ -25,6 +25,16 @@ class ListingArticlesMail extends Mailable implements ShouldQueue
 
     public function __construct(public CompanyClaimInvite $invite) {}
 
+    /** Queued a day ahead, so honour unsubscribes made in the meantime. */
+    public function send($mailer)
+    {
+        if (CompanyClaimInvite::isSuppressed($this->invite->email)) {
+            return null;
+        }
+
+        return parent::send($mailer);
+    }
+
     public function envelope(): Envelope
     {
         return new Envelope(subject: 'Guides for Cameroonian timber sellers: EUDR, Incoterms and container loading');
