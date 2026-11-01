@@ -656,7 +656,7 @@ class Company extends Model
      *
      * @return array{channel: string, url: string, label: string}|null
      */
-    public function chatLink(): ?array
+    public function chatLink(?Product $product = null): ?array
     {
         $public = $this->contacts->filter(fn (CompanyContact $c) => $c->is_public);
 
@@ -664,7 +664,14 @@ class Company extends Model
 
         foreach ($public as $contact) {
             if ($number = $digits($contact->whatsapp)) {
-                return ['channel' => 'whatsapp', 'url' => 'https://wa.me/'.$number, 'label' => 'Chat with Supplier'];
+                return ['channel' => 'whatsapp', 'url' => $this->whatsappUrl($number, $product), 'label' => 'Chat with Supplier'];
+            }
+        }
+
+        // Cameroonian mobile numbers (+237 6XX XXX XXX) are WhatsApp numbers in practice.
+        foreach ($public as $contact) {
+            if (($number = self::cameroonMobile($contact->phone)) !== null) {
+                return ['channel' => 'whatsapp', 'url' => $this->whatsappUrl($number, $product), 'label' => 'Chat with Supplier'];
             }
         }
 
@@ -675,6 +682,50 @@ class Company extends Model
         }
 
         return null;
+    }
+
+    /** "2376XXXXXXXX" for a Cameroonian mobile number, else null. */
+    public static function cameroonMobile(?string $phone): ?string
+    {
+        $d = preg_replace('/\D+/', '', (string) $phone);
+        $d = preg_replace('/^00/', '', $d);
+        if (preg_match('/^6\d{8}$/', $d)) {
+            $d = '237'.$d;
+        }
+
+        return preg_match('/^2376\d{8}$/', $d) ? $d : null;
+    }
+
+    /**
+     * Opening line a buyer sends when contacting this company from the site,
+     * so the seller knows the enquiry came through Cameroon Timber Hub.
+     */
+    public function contactMessage(?Product $product = null): string
+    {
+        $fr = str_starts_with(app()->getLocale(), 'fr');
+        $url = $product ? route('products.show', $product->slug) : route('companies.show', $this->slug);
+
+        if ($product) {
+            return $fr
+                ? "Bonjour {$this->name}, j'ai vu votre annonce « {$product->name} » sur Cameroon Timber Hub ({$url}) et je souhaite avoir plus d'informations (prix, quantités, délais)."
+                : "Hello {$this->name}, I found your listing \"{$product->name}\" on Cameroon Timber Hub ({$url}) and would like more details (price, quantities, lead time).";
+        }
+
+        return $fr
+            ? "Bonjour {$this->name}, j'ai trouvé votre entreprise sur Cameroon Timber Hub ({$url}) et je souhaite discuter d'un approvisionnement en bois."
+            : "Hello {$this->name}, I found your company on Cameroon Timber Hub ({$url}) and would like to discuss a timber supply.";
+    }
+
+    public function whatsappUrl(string $digits, ?Product $product = null): string
+    {
+        return 'https://wa.me/'.$digits.'?text='.rawurlencode($this->contactMessage($product));
+    }
+
+    public function mailtoUrl(string $email, ?Product $product = null): string
+    {
+        $subject = ($product ? $product->name : $this->name).' — enquiry via Cameroon Timber Hub';
+
+        return 'mailto:'.$email.'?subject='.rawurlencode($subject).'&body='.rawurlencode($this->contactMessage($product));
     }
 
     /**

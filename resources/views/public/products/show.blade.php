@@ -464,6 +464,14 @@
                                                     label="Send Message"
                                                     :fallback="route('companies.show', $company->slug).'#contact'"
                                                     :class="$btnPrimary" />
+                                @if ($directChat = $company->chatLink($product))
+                                    <a href="{{ $directChat['url'] }}" @if ($directChat['channel'] === 'whatsapp') target="_blank" rel="noopener noreferrer" @endif class="{{ $btnGhost }}">
+                                        {{ $directChat['channel'] === 'whatsapp' ? 'WhatsApp Supplier' : 'Call Supplier' }}
+                                    </a>
+                                @endif
+                                @if ($company->email)
+                                    <a href="{{ $company->mailtoUrl($company->email, $product) }}" class="{{ $btnGhost }}">Email Supplier</a>
+                                @endif
                             </div>
 
                             @if ($supplierMeta->isNotEmpty())

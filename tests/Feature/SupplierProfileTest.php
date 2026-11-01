@@ -135,9 +135,11 @@ it('hides rating and every zero/null stat rather than rendering an empty one', f
         ->not->toContain('Orders completed')
         ->not->toContain('Rated 0')
         // A null percentage metric now reads as "Not enough history yet",
-        // never a fabricated "0%".
-        ->not->toContain('0%')
+        // never a fabricated "0%". Checked against visible text: URL-encoded
+        // link hrefs legitimately contain "%20".
         ->toContain('Not enough history yet');
+
+    expect(strip_tags($html))->not->toMatch('/(?<![\w%])0%(?![0-9A-F]{2})/');
 });
 
 it('renders the rating only when real rating data exists', function () {

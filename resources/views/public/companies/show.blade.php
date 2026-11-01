@@ -74,7 +74,7 @@
 
     // ---- Contact information (company-level + public contacts) -----------
     $contactRows = collect([
-        ['icon' => 'envelope', 'label' => 'Email', 'value' => $company->email, 'href' => $company->email ? 'mailto:'.$company->email : null],
+        ['icon' => 'envelope', 'label' => 'Email', 'value' => $company->email, 'href' => $company->email ? $company->mailtoUrl($company->email) : null],
         ['icon' => 'phone', 'label' => 'Phone', 'value' => $company->phone, 'href' => $company->phone ? 'tel:'.preg_replace('/[^\d+]/', '', $company->phone) : null],
         ['icon' => 'globe-alt', 'label' => 'Website', 'value' => $company->website_url, 'href' => $company->website_url],
         ['icon' => 'map-pin', 'label' => 'Address', 'value' => collect([$company->address_line, $location])->filter()->implode(', ') ?: null, 'href' => null],
@@ -732,8 +732,14 @@
                                                 @foreach ($company->contacts as $contact)
                                                     <li>
                                                         <p class="font-medium text-ink">{{ $contact->name }}@if ($contact->title)<span class="font-normal text-ink-soft"> · {{ $contact->title }}</span>@endif</p>
-                                                        @if ($contact->email)<p class="mt-0.5 text-ink-soft">{{ $contact->email }}</p>@endif
-                                                        @if ($contact->phone)<p class="mt-0.5 text-ink-soft">{{ $contact->phone }}</p>@endif
+                                                        @if ($contact->email)<p class="mt-0.5"><a href="{{ $company->mailtoUrl($contact->email) }}" class="text-ink-soft underline-offset-2 hover:text-forest-700 hover:underline">{{ $contact->email }}</a></p>@endif
+                                                        @if ($contact->phone)
+                                                            <p class="mt-0.5 text-ink-soft">{{ $contact->phone }}
+                                                                @if ($mobile = \App\Models\Company::cameroonMobile($contact->phone))
+                                                                    · <a href="{{ $company->whatsappUrl($mobile) }}" target="_blank" rel="noopener noreferrer" class="font-medium text-forest-700 hover:underline">WhatsApp</a>
+                                                                @endif
+                                                            </p>
+                                                        @endif
                                                     </li>
                                                 @endforeach
                                             </ul>

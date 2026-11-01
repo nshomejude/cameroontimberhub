@@ -3,7 +3,7 @@
 @php
     $species = $product->species;
     // Only rendered when a PUBLIC contact really publishes WhatsApp or a phone.
-    $chat = $product->company?->chatLink();
+    $chat = $product->company?->chatLink($product);
 
     $quoteUrl = route('rfq.create').($species ? '?species='.$species->slug : '');
 @endphp

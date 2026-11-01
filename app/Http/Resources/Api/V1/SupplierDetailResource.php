@@ -51,6 +51,10 @@ class SupplierDetailResource extends SupplierResource
                     'role' => $c->role,
                     'email' => $c->email,
                     'phone' => $c->phone,
+                    // Prefilled so the seller sees the enquiry came via Cameroon Timber Hub.
+                    'email_url' => $c->email ? $this->resource->mailtoUrl($c->email) : null,
+                    'whatsapp_url' => ($wa = preg_replace('/\D+/', '', (string) $c->whatsapp) ?: \App\Models\Company::cameroonMobile($c->phone))
+                        ? $this->resource->whatsappUrl($wa) : null,
                 ])->values(),
             ),
         ]);
