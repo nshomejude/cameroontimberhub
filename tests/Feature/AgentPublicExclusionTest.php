@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 /*
  * Agent Ingestion Gateway: agent-created companies/products are moderation
