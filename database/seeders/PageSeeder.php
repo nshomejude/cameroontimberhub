@@ -44,7 +44,7 @@ class PageSeeder extends Seeder
                     ['type' => 'heading', 'content' => 'Our verification standard'],
                     ['type' => 'list', 'items' => [
                         'Business registration documents reviewed by our compliance team',
-                        'Export permits and phytosanitary certificates on file',
+                        'Export permits and phytosanitary certificates checked when the supplier submits them',
                         'Badges include issue date, valid-until date, and a due-diligence reminder',
                         'Expired or withdrawn evidence results in badge revocation',
                     ]],
