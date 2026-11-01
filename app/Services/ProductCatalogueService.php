@@ -43,7 +43,7 @@ class ProductCatalogueService
         // both of which also have `status` / `slug` columns.
         return Product::query()
             ->where('products.status', ProductStatus::Active->value)
-            ->whereHas('company', fn ($c) => $c->publiclyVisible());
+            ->whereHas('company', fn ($c) => $c->listedPublicly());
     }
 
     /** @param array<string, mixed> $filters */

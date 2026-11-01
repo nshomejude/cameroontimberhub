@@ -34,6 +34,8 @@
                         <x-heroicon-o-check-badge class="h-4 w-4" aria-hidden="true" />
                         Verified Supplier
                     </span>
+                @elseif ($company->isUnverifiedListing())
+                    <span class="font-semibold text-amber-800">Unverified listing</span>
                 @endif
                 @if ($company->city)
                     @if ($verified)<span aria-hidden="true">&bull;</span>@endif

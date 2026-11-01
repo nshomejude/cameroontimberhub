@@ -96,7 +96,7 @@ class SearchSuggestService
                 'company_name' => Company::query()->select(DB::raw('coalesce(trade_name, legal_name)'))->whereColumn('companies.id', 'products.company_id')->limit(1),
             ])
             ->where('products.status', ProductStatus::Active)
-            ->whereIn('products.company_id', Company::publiclyVisible()->select('companies.id'))
+            ->whereIn('products.company_id', Company::listedPublicly()->select('companies.id'))
             ->with('images:id,product_id,path,alt,sort_order');
 
         foreach ($tokens as $token) {

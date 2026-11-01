@@ -72,6 +72,8 @@
                 @if ($verified)
                     <x-heroicon-s-check-badge class="h-3.5 w-3.5 shrink-0 text-forest-600" />
                     <span class="sr-only">Verified supplier</span>
+                @elseif ($company->isUnverifiedListing())
+                    <span class="shrink-0 rounded-full bg-amber-100 px-1.5 text-[0.75rem] font-semibold text-amber-900">Unverified</span>
                 @endif
             </p>
         @endif

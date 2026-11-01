@@ -39,6 +39,23 @@ it('keeps review-flagged listings and other draft companies hidden', function ()
     $this->get(route('companies.show', $draft->slug))->assertNotFound();
 });
 
+it('shows a listing company\'s products in the marketplace, labelled unverified', function () {
+    $company = unverifiedListing();
+    $product = \App\Models\Product::factory()->create([
+        'company_id' => $company->id,
+        'status' => \App\Enums\ProductStatus::Active,
+        'product_type' => \App\Enums\ProductType::Other,
+        'name' => 'Hardwood pallets',
+    ]);
+
+    expect(app(\App\Services\ProductCatalogueService::class)->base()->whereKey($product->id)->exists())->toBeTrue();
+
+    $this->get(route('products.show', $product->slug))
+        ->assertOk()
+        ->assertSee('Unverified listing')
+        ->assertDontSee('Verified Supplier');
+});
+
 it('refuses messages and inquiries to unverified listings', function () {
     $company = unverifiedListing();
 

@@ -234,6 +234,8 @@
                                 <x-heroicon-s-check-badge class="h-4 w-4" />
                                 Verified Supplier
                             </span>
+                        @elseif ($company?->isUnverifiedListing())
+                            <span class="mt-1 inline-flex shrink-0 items-center rounded-full bg-amber-100 px-3 py-1 text-[0.9375rem] font-semibold text-amber-900">Unverified listing</span>
                         @endif
                     </div>
 
@@ -428,6 +430,8 @@
                                                 <x-heroicon-s-check-badge class="h-3.5 w-3.5" />
                                                 Verified Supplier
                                             </span>
+                                        @elseif ($company?->isUnverifiedListing())
+                                            <span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-[0.875rem] font-semibold text-amber-900">Unverified listing</span>
                                         @endif
                                     </div>
 

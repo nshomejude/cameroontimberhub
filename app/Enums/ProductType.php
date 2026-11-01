@@ -28,6 +28,7 @@ enum ProductType: string
     case Slabs = 'slabs';
     case LaminatedPanels = 'laminated_panels';
     case Charcoal = 'charcoal';
+    case Other = 'other';
 
     public function label(): string
     {
@@ -48,6 +49,7 @@ enum ProductType: string
             self::Slabs => 'Live-edge Slabs',
             self::LaminatedPanels => 'Laminated / Edge-glued Panels',
             self::Charcoal => 'Charcoal & Biomass',
+            self::Other => 'Other / form on request',
         };
     }
 
@@ -71,6 +73,7 @@ enum ProductType: string
             self::Slabs => 'Full-width slabs with the natural edge retained, for tabletops and feature pieces.',
             self::LaminatedPanels => 'Edge-glued or laminated solid-wood panels for worktops, stair treads and shelving.',
             self::Charcoal => 'Charcoal, briquettes and wood biomass produced from timber residues and offcuts.',
+            self::Other => 'Wood products outside the standard forms, or where the supplier has not stated the form.',
         };
     }
 
@@ -82,7 +85,7 @@ enum ProductType: string
             self::Logs, self::Boules, self::Poles => 'warning',
             self::Veneer, self::Plywood, self::LaminatedPanels => 'info',
             self::Sleepers, self::Charcoal => 'danger',
-            self::Flooring, self::Decking, self::Mouldings, self::Slabs => 'gray',
+            self::Flooring, self::Decking, self::Mouldings, self::Slabs, self::Other => 'gray',
         };
     }
 

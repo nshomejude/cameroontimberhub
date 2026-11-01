@@ -74,7 +74,7 @@ class ProductController extends Controller
         // else 404s — except for a signed-in member of the owning company,
         // who gets a clearly-labelled, noindexed preview of their own listing.
         $isPublic = $product->status === ProductStatus::Active
-            && Company::query()->whereKey($product->company_id)->publiclyVisible()->exists();
+            && Company::query()->whereKey($product->company_id)->listedPublicly()->exists();
         $isPreview = false;
 
         if (! $isPublic) {
@@ -96,12 +96,12 @@ class ProductController extends Controller
         $similar = Product::query()
             ->active()
             ->whereKeyNot($product->getKey())
-            ->whereHas('company', fn ($c) => $c->publiclyVisible())
+            ->whereHas('company', fn ($c) => $c->listedPublicly())
             ->where(function ($q) use ($product) {
                 $q->when($product->species_id, fn ($s) => $s->orWhere('species_id', $product->species_id))
                     ->orWhere('product_type', $product->product_type->value);
             })
-            ->with(['company:id,slug,legal_name,trade_name,status,logo_path', 'species:id,slug,common_name', 'images'])
+            ->with(['company:id,slug,legal_name,trade_name,status,logo_path,source,needs_review', 'species:id,slug,common_name', 'images'])
             ->orderByRaw('CASE WHEN species_id = ? THEN 0 ELSE 1 END', [$product->species_id])
             ->orderByDesc('is_best_seller')
             ->orderByDesc('is_featured')

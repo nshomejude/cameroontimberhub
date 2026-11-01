@@ -16,6 +16,7 @@
     messaging requires an account and we would rather send them to something
     that works than to a login wall from a product page.
 --}}
+@if (! $company->isUnclaimedListing())
 @if (auth()->check())
     <form method="POST" action="{{ route('account.messages.start') }}" class="contents">
         @csrf
@@ -34,4 +35,5 @@
         <x-heroicon-o-envelope class="h-5 w-5" aria-hidden="true" />
         {{ $label }}
     </a>
+@endif
 @endif

@@ -56,7 +56,7 @@ class ProductController extends Controller
         $product = Product::query()
             ->where('slug', $slug)
             ->where('status', ProductStatus::Active)
-            ->whereHas('company', fn ($c) => $c->publiclyVisible())
+            ->whereHas('company', fn ($c) => $c->listedPublicly())
             ->with([
                 'company.activeBadges',
                 'company.exportMarkets',
