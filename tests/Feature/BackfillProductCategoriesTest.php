@@ -37,9 +37,10 @@ it('is idempotent and never overwrites an already-set category_id', function () 
 
 it('leaves products whose product_type has no map entry uncategorized', function () {
     // Every ProductType value must be mapped (see CategoryMigrationMap); this
-    // test guards against the map's coverage silently regressing.
-    expect(array_diff(
+    // test guards against the map's coverage silently regressing. `other`
+    // (form not stated) has no honest form category, so it stays unmapped.
+    expect(array_values(array_diff(
         array_map(fn ($c) => $c->value, ProductType::cases()),
         array_keys(CategoryMigrationMap::MAP)
-    ))->toBe([]);
+    )))->toBe([ProductType::Other->value]);
 });
