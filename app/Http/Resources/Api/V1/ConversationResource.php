@@ -77,6 +77,10 @@ class ConversationResource extends JsonResource
             // Either direction; blocked_by_me only when the viewer did the blocking.
             'blocked' => $blockState['blocked'],
             'blocked_by_me' => $blockState['blocked_by_me'],
+            // The user a viewer can block (null: nobody yet / staff). Batched by the list controller.
+            'counterparty_user_id' => array_key_exists('counterparty_user_id', $this->resource->getAttributes())
+                ? $this->resource->getAttribute('counterparty_user_id')
+                : ($user ? app(\App\Services\UserBlockService::class)->counterpartyUserIds($user, [$this->resource])[(int) $this->id] ?? null : null),
             'composer_actions' => $user ? $this->composerActions($user) : [],
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

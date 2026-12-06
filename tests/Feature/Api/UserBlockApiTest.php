@@ -594,3 +594,78 @@ it('skips blocking companies in the RouteRfqToCompanies action too', function ()
 
     expect($routed)->toBe(0)->and(RfqCompany::where('rfq_id', $rfq->id)->count())->toBe(0);
 });
+
+/* ===================================================== counterparty_user_id */
+
+it('exposes counterparty_user_id: null for a buyer until the company replies, then the latest replier', function () {
+    $company = Company::factory()->publiclyVisible()->create();
+    $staffA = User::factory()->create();
+    $staffB = User::factory()->create();
+    $company->users()->attach($staffA, ['role' => 'owner', 'is_primary' => true]);
+    $company->users()->attach($staffB, ['role' => 'member', 'is_primary' => false]);
+    $buyer = User::factory()->create(['email_verified_at' => now()]);
+
+    $conversation = app(MessagingService::class)->start($buyer, $company);
+    app(MessagingService::class)->post($conversation, $buyer, 'hello?');
+
+    $this->getJson("/api/v1/conversations/{$conversation->id}", ubkAs($buyer))->assertJsonPath('data.counterparty_user_id', null);
+    expect($this->getJson('/api/v1/conversations', ubkAs($buyer))->json('data.0.counterparty_user_id'))->toBeNull();
+
+    app(MessagingService::class)->post($conversation, $staffA, 'hi');
+    app(MessagingService::class)->post($conversation, $staffB, 'latest reply');
+
+    $this->getJson("/api/v1/conversations/{$conversation->id}", ubkAs($buyer))->assertJsonPath('data.counterparty_user_id', $staffB->id);
+    expect($this->getJson('/api/v1/conversations', ubkAs($buyer))->json('data.0.counterparty_user_id'))->toBe($staffB->id);
+});
+
+it('exposes the buyer id to a company-side viewer, and never a staff account', function () {
+    [$conversation, $buyer, , $staff] = ubkScene();
+
+    $this->getJson("/api/v1/conversations/{$conversation->id}", ubkAs($staff))->assertJsonPath('data.counterparty_user_id', $buyer->id);
+    expect($this->getJson('/api/v1/conversations', ubkAs($staff))->json('data.0.counterparty_user_id'))->toBe($buyer->id);
+
+    $buyer->assignRole('admin');
+    $this->getJson("/api/v1/conversations/{$conversation->id}", ubkAs($staff))->assertJsonPath('data.counterparty_user_id', null);
+});
+
+it('does not expose a replying staff account as counterparty_user_id', function () {
+    [$conversation, $buyer, , $staff] = ubkScene();
+    app(MessagingService::class)->post($conversation, $staff, 'reply');
+    $staff->assignRole('moderator');
+
+    $this->getJson("/api/v1/conversations/{$conversation->id}", ubkAs($buyer))->assertJsonPath('data.counterparty_user_id', null);
+});
+
+it('keeps counterparty_user_id N+1 safe on the list', function () {
+    $buyer = User::factory()->create(['email_verified_at' => now()]);
+    $headers = ubkAs($buyer);
+
+    $make = function () use ($buyer) {
+        $other = Company::factory()->publiclyVisible()->create();
+        $member = User::factory()->create();
+        $other->users()->attach($member, ['role' => 'owner', 'is_primary' => true]);
+        $c = app(MessagingService::class)->start($buyer, $other);
+        app(MessagingService::class)->post($c, $member, 'reply');
+    };
+    $make();
+    $this->getJson('/api/v1/conversations', $headers)->assertOk();
+
+    $count = function () use ($headers) {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $r = $this->getJson('/api/v1/conversations', $headers)->assertOk();
+        $n = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        return [$n, $r];
+    };
+
+    [$small] = $count();
+    foreach (range(1, 4) as $_) {
+        $make();
+    }
+    [$large, $response] = $count();
+
+    expect($large)->toBeLessThanOrEqual($small)
+        ->and(collect($response->json('data'))->pluck('counterparty_user_id')->filter()->count())->toBe(5);
+});

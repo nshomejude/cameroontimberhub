@@ -149,6 +149,67 @@ class UserBlockService
         return $this->conversationState(null, $conversation)['blocked'];
     }
 
+    /**
+     * The other participant a viewer can block, per conversation, in at most
+     * two queries for the whole page. Buyer viewer: the company-side user who
+     * most recently sent a message (null until someone replied). Company-side
+     * viewer: the buyer. Staff accounts are never exposed (null).
+     *
+     * @param  iterable<Conversation>  $conversations
+     * @return array<int, int|null> conversation id => user id
+     */
+    public function counterpartyUserIds(User $viewer, iterable $conversations): array
+    {
+        $viewerId = (int) $viewer->getKey();
+        $out = [];
+        $buyerViewed = [];
+
+        foreach ($conversations as $c) {
+            if ((int) $c->user_id === $viewerId) {
+                $buyerViewed[] = (int) $c->getKey();
+                $out[(int) $c->getKey()] = null;
+            } else {
+                $out[(int) $c->getKey()] = (int) $c->user_id;
+            }
+        }
+
+        if ($buyerViewed !== []) {
+            $rows = DB::table('messages as m')
+                ->join('conversations as c', 'c.id', '=', 'm.conversation_id')
+                ->join('company_user as cu', fn ($j) => $j->on('cu.company_id', '=', 'c.company_id')->on('cu.user_id', '=', 'm.sender_user_id'))
+                ->whereIn('m.conversation_id', $buyerViewed)
+                ->whereNull('m.deleted_at')
+                ->orderBy('m.conversation_id')
+                ->orderByDesc('m.id')
+                ->selectRaw('distinct on (m.conversation_id) m.conversation_id, m.sender_user_id')
+                ->get();
+
+            foreach ($rows as $row) {
+                $out[(int) $row->conversation_id] = (int) $row->sender_user_id;
+            }
+        }
+
+        $candidates = array_values(array_unique(array_filter($out)));
+        if ($candidates !== []) {
+            $staff = DB::table('model_has_roles as mhr')
+                ->join('roles as r', 'r.id', '=', 'mhr.role_id')
+                ->where('mhr.model_type', (new User)->getMorphClass())
+                ->whereIn('mhr.model_id', $candidates)
+                ->whereIn('r.name', User::STAFF_ROLES)
+                ->pluck('mhr.model_id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+
+            foreach ($out as $id => $uid) {
+                if ($uid !== null && in_array($uid, $staff, true)) {
+                    $out[$id] = null;
+                }
+            }
+        }
+
+        return $out;
+    }
+
     /** Would a thread between this buyer and company be blocked (either direction, any member)? */
     public function isBuyerBlockedWithCompany(User $buyer, int $companyId): bool
     {

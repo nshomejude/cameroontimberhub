@@ -1248,6 +1248,8 @@ Errors: `404 not_found` for an unknown user; `422 cannot_block` for blocking you
 4. **RFQ routing.** When an RFQ is routed to supplier companies, any company where a member has blocked the RFQ's buyer is skipped (staff see a neutral "supplier unavailable for this buyer" reason; the buyer is not told). Those RFQs also drop off that company's open-requests board.
 5. **History is kept.** Messages already sent stay stored. No notification or email is produced for a refused message; a recipient who has blocked the sender is never notified.
 
+**`counterparty_user_id`** (nullable int, on the same conversation resource, list and detail): the user id to pass to `POST /users/{id}/block`. For the buyer it is the company-side user who most recently sent a message (`null` until someone from the company has replied); for a company-side viewer it is the buyer's user id. It is `null` whenever that user is a platform staff account (staff cannot be blocked). Computed in one batched query per list page.
+
 Unblocking restores everything immediately.
 
 ---
