@@ -308,14 +308,21 @@ Personas and what they demonstrate:
 | `non_trading` | buyer | Account owning a `company.type: "training_provider"` company, the closest valid non-trading organisation type; it does not trade timber. |
 
 **Whitelist.** Only keys in `config/demo.php` `whitelist` (`buyer`, `supplier`,
-`processor`, `logistics`, `carbon_developer`, `carbon_buyer`, `non_trading`)
+`processor`, `logistics`, `carbon_developer`, `carbon_buyer`, `non_trading`, `admin`)
 are listed by `demo-personas` and accepted by `demo-login/{persona}` (and the
 web `/demo-login/{persona}`); any other key is a `404`, even if still defined
 in `personas` (e.g. `pending_supplier`, `manufacturer`, `artisan`,
 `retailer`). `demo-personas` returns only whitelisted personas that are also
-defined in config and actually seeded. There is deliberately **no `admin`
-persona**: the demo admin login was removed by the owner and must not be
-re-added without their say-so.
+defined in config and actually seeded.
+
+**The `admin` persona (SECURITY).** `admin` (`demo.admin@cameroontimberhub.com`,
+"Demo Admin", role `staff`) is a **real `super_admin` with full, writable access
+to the staff `/admin` panel** — it is not read-only. It is publicly reachable
+by design, on the owner's explicit instruction of 2026-10-06, who accepted the
+risk. Its staff 2FA is pre-confirmed with seeded throwaway data, and every demo
+login re-asserts the role and 2FA state. Kill switch: `DEMO_LOGINS_ENABLED=false`
+or remove `admin` from `config/demo.php` `whitelist`. The token carries the same
+abilities as every other demo persona.
 
 The `logistics` persona also carries carrier-side jobs: shipments (one
 `carrier_status: pending` booking request, one `in_transit` with two
@@ -1095,7 +1102,7 @@ The per-resource sections above go deep on the original surface. This map lists 
 | Fleet and shipments | `supplier/fleet/vehicles`, `fleet/drivers`, `supplier/shipments` (+ checkpoints, `accept`, `decline`), `supplier/carriers`, `supplier/orders/{reference}/shipments` | supplier |
 | Agent gateway | `agent/reference`, `agent/suppliers` (lookup, show, store, batch, logo), `agent/suppliers/{id}/products`, `agent/products/{id}/image`; scoped keys `agent:read` / `agent:ingest`, idempotency header; see `docs/api/AGENT_INGESTION.md` | agent |
 
-**Personas.** The `buyer`, `supplier`, `admin` (staff) populations above plus the seeded demo personas `buyer`, `supplier`, `admin`, `logistics`, `pending_supplier`, `processor`, `manufacturer`, `artisan`, `retailer`, `carbon_developer` (`config/demo.php`; `demo-personas` lists only those actually seeded). Company `type` (supplier, logistics, processor, manufacturer, artisan, retailer, ...) decides which supplier-gate features make sense (fleet for logistics, `transformation/requests` `received` box for processor/manufacturer/artisan).
+**Personas.** The `buyer`, `supplier`, `admin` (staff) populations above plus the seeded demo personas `buyer`, `supplier`, `admin` (real super_admin, see Demo logins), `logistics`, `pending_supplier`, `processor`, `manufacturer`, `artisan`, `retailer`, `carbon_developer` (`config/demo.php`; `demo-personas` lists only those actually seeded). Company `type` (supplier, logistics, processor, manufacturer, artisan, retailer, ...) decides which supplier-gate features make sense (fleet for logistics, `transformation/requests` `received` box for processor/manufacturer/artisan).
 
 **Certificates and passports** are read-only and public so a buyer can verify a lot or certificate by number or QR; supplier-side issuance is web/admin only.
 

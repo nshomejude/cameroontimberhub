@@ -30,19 +30,35 @@ it('lists personas from config when enabled', function () {
         ->and($response->json('data.0'))->toHaveKeys(['key', 'label', 'description', 'icon']);
 });
 
-it('lists exactly the 7 whitelisted personas and nothing else', function () {
+it('lists exactly the 8 whitelisted personas and nothing else', function () {
     $keys = collect($this->getJson('/api/v1/auth/demo-personas')->assertOk()->json('data'))->pluck('key')->all();
 
-    expect($keys)->toHaveCount(7)
+    expect($keys)->toHaveCount(8)
         ->and($keys)->toEqualCanonicalizing([
-            'buyer', 'supplier', 'processor', 'logistics', 'carbon_developer', 'carbon_buyer', 'non_trading',
+            'buyer', 'supplier', 'processor', 'logistics', 'carbon_developer', 'carbon_buyer', 'non_trading', 'admin',
         ])
-        ->and($keys)->not->toContain('admin', 'pending_supplier', 'manufacturer', 'artisan', 'retailer', 'financier', 'training_provider');
+        ->and($keys)->not->toContain('pending_supplier', 'manufacturer', 'artisan', 'retailer', 'financier', 'training_provider');
 });
 
-it('keeps admin out of the whitelist and the personas config', function () {
-    expect(config('demo.whitelist'))->not->toContain('admin')
-        ->and(config('demo.personas'))->not->toHaveKey('admin');
+it('whitelists the admin persona on purpose (owner instruction 2026-10-06)', function () {
+    expect(config('demo.whitelist'))->toContain('admin')
+        ->and(config('demo.personas'))->toHaveKey('admin');
+});
+
+it('logs in the demo admin via API as staff with a token and super_admin role', function () {
+    $response = $this->postJson('/api/v1/auth/demo-login/admin')->assertOk()
+        ->assertJsonStructure(['data' => ['token', 'user']]);
+
+    $token = $response->json('data.token');
+    $me = $this->withHeader('Authorization', 'Bearer '.$token)->getJson('/api/v1/auth/me')->assertOk();
+
+    expect($me->json('data.email'))->toBe('demo.admin@cameroontimberhub.com')
+        ->and($me->json('data.role'))->toBe('staff')
+        ->and($me->json('data.roles'))->toContain('super_admin');
+});
+
+it('still 404s a non-whitelisted persona via API', function () {
+    $this->postJson('/api/v1/auth/demo-login/manufacturer')->assertNotFound();
 });
 
 it('only lists whitelisted personas that exist in config', function () {
@@ -68,11 +84,6 @@ it('returns an empty persona list when disabled, never an error', function () {
 });
 
 /* ------------------------------------------------------------------- login */
-
-it('refuses the admin persona even when enabled', function () {
-    $this->postJson('/api/v1/auth/demo-login/admin')->assertNotFound();
-    expect(\App\Models\User::where('email', 'demo.admin@cameroontimberhub.com')->exists())->toBeFalse();
-});
 
 it('logs in each persona with a valid token and matching seeded state', function (string $persona) {
     $response = $this->postJson("/api/v1/auth/demo-login/{$persona}")

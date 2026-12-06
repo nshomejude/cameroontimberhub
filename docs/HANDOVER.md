@@ -37,7 +37,7 @@ Full procedure, rollback and go-live checklist: `docs/ops/RUNBOOK.md` (sections 
 
 ## 5. Demo personas
 
-One-click demo accounts (web `/login` and `GET /api/v1/auth/demo-personas`) behind `DEMO_LOGINS_ENABLED`, which must be **false** in production (`launch:check` fails otherwise). Defined in `config/demo.php`, seeded by `DemoDataSeeder` / `DemoLoginSeeder` (refuse to run in production): `buyer`, `supplier`, `admin` (real super_admin), `logistics`, `pending_supplier`, `processor`, `manufacturer`, `artisan`, `retailer`, `carbon_developer`. Emails follow `demo.<persona>@cameroontimberhub.com`. No password is ever shown or sent.
+One-click demo accounts (web `/login` and `GET /api/v1/auth/demo-personas`) behind `DEMO_LOGINS_ENABLED`, which must be **false** in production (`launch:check` fails otherwise). Defined in `config/demo.php`, seeded by `DemoDataSeeder` / `DemoLoginSeeder` (refuse to run in production): `buyer`, `supplier`, `admin` (real, writable super_admin with pre-confirmed 2FA, publicly clickable by the owner's explicit decision of 2026-10-06; kill switch: `DEMO_LOGINS_ENABLED=false` or drop `admin` from `config('demo.whitelist')`), `logistics`, `pending_supplier`, `processor`, `manufacturer`, `artisan`, `retailer`, `carbon_developer`. Emails follow `demo.<persona>@cameroontimberhub.com`. No password is ever shown or sent.
 
 ## 6. How agents and worktrees were used
 

@@ -11,8 +11,18 @@ return [
     | account" buttons and POST /demo-login/{persona} signs the visitor in as
     | the matching seeded account.
     |
-    | SECURITY: there is deliberately NO `admin` persona. Staff/super_admin
-    | accounts must never be reachable through a one-click demo login.
+    | !!! SECURITY — READ THIS !!!
+    | The `admin` persona is a REAL `super_admin` with FULL, WRITABLE access to
+    | the /admin panel (it is NOT read-only). It is publicly reachable by
+    | design, on the owner's explicit instruction of 2026-10-06, who accepted
+    | the risk. Anyone who can reach the login page while demo logins are on
+    | can administer the platform. Its staff two-factor requirement is
+    | satisfied by seeded literal data (see DemoLoginSeeder::wireAdmin()).
+    |
+    | KILL SWITCH — either one closes it completely:
+    |   1. DEMO_LOGINS_ENABLED=false (hides all buttons AND refuses the
+    |      web and API routes), or
+    |   2. remove 'admin' from the `whitelist` array below.
     |
     */
 
@@ -38,6 +48,13 @@ return [
             'label' => 'Demo Supplier',
             'description' => 'A verified exporter’s panel',
             'icon' => 'building-office-2',
+        ],
+        'admin' => [
+            'email' => 'demo.admin@cameroontimberhub.com',
+            'name' => 'Demo Admin',
+            'label' => 'Demo Admin',
+            'description' => 'The staff admin panel',
+            'icon' => 'shield-check',
         ],
         'logistics' => [
             'email' => 'demo.logistics@cameroontimberhub.com',
@@ -107,12 +124,13 @@ return [
     /*
      * The only personas reachable through the one-click demo logins (web and
      * API) and listed by GET /api/v1/auth/demo-personas. A persona may exist
-     * in `personas` (and be seeded) without being whitelisted. `admin` is
-     * deliberately absent and must stay absent unless the owner says so.
+     * in `personas` (and be seeded) without being whitelisted. `admin` is a real
+     * super_admin and is whitelisted ON PURPOSE (owner instruction 2026-10-06);
+     * remove it from this list to close the admin demo (see the SECURITY block).
      */
     'whitelist' => [
         'buyer', 'supplier', 'processor', 'logistics',
-        'carbon_developer', 'carbon_buyer', 'non_trading',
+        'carbon_developer', 'carbon_buyer', 'non_trading', 'admin',
     ],
 
 ];

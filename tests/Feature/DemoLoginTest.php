@@ -53,13 +53,47 @@ it('gives the demo supplier a company and the demo buyer none', function () {
         ->and($buyer->companies()->exists())->toBeFalse();
 });
 
-it('has no admin persona and cannot log in as admin', function () {
-    expect(config('demo.personas'))->not->toHaveKey('admin');
-    expect(User::where('email', 'demo.admin@cameroontimberhub.com')->exists())->toBeFalse();
+it('logs the demo admin in and lands it on a working /admin dashboard', function () {
+    $this->post('/demo-login/admin')->assertStatus(302)->assertRedirect('/admin');
 
-    $this->post('/demo-login/admin')->assertNotFound();
+    expect(auth()->check())->toBeTrue()
+        ->and(auth()->user()->email)->toBe('demo.admin@cameroontimberhub.com');
+
+    $this->get('/admin')->assertOk();
+});
+
+it('gives the demo admin the real super_admin role and confirmed 2FA', function () {
+    $admin = User::where('email', 'demo.admin@cameroontimberhub.com')->firstOrFail();
+
+    expect($admin->hasRole('super_admin'))->toBeTrue()
+        ->and($admin->isStaff())->toBeTrue()
+        ->and($admin->hasTwoFactorEnabled())->toBeTrue();
+});
+
+it('self-heals the demo admin role, 2FA and locale on login', function () {
+    $admin = User::where('email', 'demo.admin@cameroontimberhub.com')->firstOrFail();
+    $admin->removeRole('super_admin');
+    $admin->disableTwoFactor();
+    $admin->forceFill(['locale' => 'zh_CN'])->save();
+
+    $this->post('/demo-login/admin')->assertRedirect('/admin');
+
+    $admin->refresh();
+    expect($admin->hasRole('super_admin'))->toBeTrue()
+        ->and($admin->hasTwoFactorEnabled())->toBeTrue()
+        ->and($admin->locale)->toBe('en');
+});
+
+it('does not touch non-persona users when resetting', function () {
+    $real = User::factory()->create(['locale' => 'fr']);
+
+    expect(app(\App\Services\DemoStateReset::class)->resetUser($real))->toBeFalse();
+    expect($real->fresh()->locale)->toBe('fr')->and($real->fresh()->hasTwoFactorEnabled())->toBeFalse();
+});
+
+it('still 404s a non-whitelisted persona key', function () {
+    $this->post('/demo-login/pending_supplier')->assertNotFound();
     expect(auth()->check())->toBeFalse();
-    $this->get('/login')->assertDontSee('Demo Admin');
 });
 
 /* ------------------------------------------------------------- kill switch */
@@ -72,6 +106,7 @@ it('hides the buttons and refuses the route when disabled', function () {
 
     // ...but hiding a control is not the boundary: the route itself refuses.
     $this->post(route('demo.login', 'admin'))->assertNotFound();
+    $this->post(route('demo.login', 'buyer'))->assertNotFound();
 
     expect(auth()->check())->toBeFalse();
 });
@@ -82,7 +117,7 @@ it('renders the buttons when enabled', function () {
         ->assertSee('Explore a demo account')
         ->assertSee('Demo Buyer')
         ->assertSee('Demo Supplier')
-        ->assertDontSee('Demo Admin');
+        ->assertSee('Demo Admin');
 });
 
 /* ------------------------------------------------------- abuse resistance */

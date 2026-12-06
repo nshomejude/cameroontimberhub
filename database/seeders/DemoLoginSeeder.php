@@ -59,8 +59,8 @@ use Spatie\Permission\Models\Role;
  * *attached* to the data the existing demo seeders already produce. The buyer
  * adopts the seeded RFQs (and the orders awarded on them) exactly the way
  * RegisterController adopts an account-free RFQ; the supplier joins the
- * flagship demo company on the `company_user` pivot.
- * There is deliberately no admin persona.
+ * flagship demo company on the `company_user` pivot; the admin gets the real
+ * `super_admin` role (see wireAdmin() for the SECURITY note).
  *
  * Passwords are strong and random, are never printed, and are irrelevant to
  * the demo buttons — DemoLoginController resolves a persona to an account and
@@ -116,6 +116,7 @@ class DemoLoginSeeder extends Seeder
 
         $buyer = $this->persona('buyer');
         $supplier = $this->persona('supplier');
+        $admin = $this->persona('admin');
         $logistics = $this->persona('logistics');
         $pendingSupplier = $this->persona('pending_supplier');
         $processor = $this->persona('processor');
@@ -126,6 +127,7 @@ class DemoLoginSeeder extends Seeder
 
         $this->wireBuyer($buyer);
         $this->wireSupplier($supplier);
+        $this->wireAdmin($admin);
         $this->wireLogistics($logistics);
         $this->wirePendingSupplier($pendingSupplier);
         $this->wireProcessor($processor);
@@ -347,6 +349,38 @@ class DemoLoginSeeder extends Seeder
                 'expires_at' => now()->addYears(2),
             ]);
         }
+    }
+
+    /* ---------------------------------------------------------------- admin */
+
+    /**
+     * SECURITY: a real super_admin with FULL, writable access to /admin,
+     * publicly reachable through the demo login by the owner's explicit
+     * instruction of 2026-10-06. Kill switch: DEMO_LOGINS_ENABLED=false or
+     * remove 'admin' from config('demo.whitelist').
+     *
+     * Staff 2FA (EnsureStaffTwoFactor) is satisfied by DATA, not by weakening
+     * the middleware: a throwaway TOTP secret nobody knows plus a confirmed_at
+     * timestamp make hasTwoFactorEnabled() true. Because a demo login calls
+     * Auth::login() directly (no password/TOTP step), no challenge ever runs.
+     * DemoStateReset re-applies this on every demo login.
+     */
+    private function wireAdmin(User $admin): void
+    {
+        $role = Role::where('name', 'super_admin')->where('guard_name', 'web')->first()
+            ?? Role::where('name', 'admin')->where('guard_name', 'web')->first();
+
+        if ($role === null) {
+            $this->command?->warn('DemoLoginSeeder: no super_admin/admin role — run RolesAndPermissionsSeeder first.');
+
+            return;
+        }
+
+        if (! $admin->hasRole($role)) {
+            $admin->assignRole($role);
+        }
+
+        \App\Services\DemoStateReset::ensureAdminTwoFactor($admin);
     }
 
     /* ----------------------------------------------------------- logistics */

@@ -8,6 +8,7 @@ use App\Models\Driver;
 use App\Models\NotificationPreference;
 use App\Models\User;
 use App\Models\Vehicle;
+use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -53,6 +54,10 @@ class DemoStateReset
             return false;
         }
 
+        if ($user->email === (string) config('demo.personas.admin.email')) {
+            self::ensureAdminRoleAndTwoFactor($user);
+        }
+
         DB::transaction(function () use ($user): void {
             if ($user->locale !== self::LOCALE) {
                 User::query()->whereKey($user->getKey())->update(['locale' => self::LOCALE]);
@@ -73,5 +78,43 @@ class DemoStateReset
         });
 
         return true;
+    }
+
+    /**
+     * Self-heal for the demo admin persona only: keep the real super_admin
+     * role (falling back to `admin` if the seeder has not created it) and a
+     * confirmed 2FA state, so the demo login always reaches /admin without a
+     * challenge. Never called for any other user.
+     */
+    private static function ensureAdminRoleAndTwoFactor(User $user): void
+    {
+        if (! $user->hasAnyRole(['super_admin'])) {
+            $role = Role::where('name', 'super_admin')->where('guard_name', 'web')->first()
+                ?? Role::where('name', 'admin')->where('guard_name', 'web')->first();
+
+            if ($role !== null && ! $user->hasRole($role)) {
+                $user->assignRole($role);
+            }
+        }
+
+        self::ensureAdminTwoFactor($user);
+    }
+
+    /**
+     * Make the demo admin's staff 2FA "confirmed" using a throwaway TOTP
+     * secret that is random, never printed and never known to anyone. Only
+     * written when not already confirmed, so it is idempotent.
+     */
+    public static function ensureAdminTwoFactor(User $user): void
+    {
+        if ($user->hasTwoFactorEnabled()) {
+            return;
+        }
+
+        $user->forceFill([
+            'two_factor_secret' => app(\PragmaRX\Google2FA\Google2FA::class)->generateSecretKey(),
+            'two_factor_confirmed_at' => now(),
+            'two_factor_recovery_codes' => null,
+        ])->save();
     }
 }
